@@ -407,23 +407,39 @@ input:focus, select:focus {
 }
 
 @media(max-width: 768px) {
-    html, body {
+    html {
         max-width: 100% !important;
-        overflow-x: hidden !important;
-        box-sizing: border-box !important;
+        overflow-x: clip !important;
+        -webkit-text-size-adjust: 100%;
     }
     body {
-        padding: 8px !important;
+        max-width: 100% !important;
+        overflow-x: clip !important;
+        padding: 6px !important;
+        box-sizing: border-box !important;
+        touch-action: pan-y pinch-zoom;
     }
     .studio-header {
+        position: static !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 10px !important;
-        padding: 12px !important;
+        gap: 8px !important;
+        padding: 10px !important;
+        border-radius: 10px !important;
+        margin-bottom: 10px !important;
     }
     .studio-brand {
         justify-content: center;
         text-align: center;
+        flex-wrap: wrap;
+        gap: 8px !important;
+    }
+    .studio-brand-title {
+        font-size: 1.05rem !important;
+    }
+    .studio-system-badge {
+        margin-left: 0 !important;
+        font-size: 0.72rem !important;
     }
     .studio-header-controls {
         flex-direction: column !important;
@@ -435,22 +451,63 @@ input:focus, select:focus {
     .studio-mode-switch {
         width: 100% !important;
         justify-content: center !important;
+        flex-wrap: wrap !important;
     }
     .header-project-picker select {
         width: 100% !important;
     }
-    .deal-studio-grid {
-        grid-template-columns: 1fr !important;
-        gap: 12px !important;
+    .deal-studio-container {
+        padding: 4px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
     }
-    .deal-summary-drawer {
+    .deal-studio-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .deal-builder-column,
+    .deal-summary-drawer,
+    .deal-card {
         position: static !important;
         width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+    }
+    .deal-card-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 6px !important;
+        width: 100% !important;
+    }
+    .deal-specs-grid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .input-group,
+    .input-group > *,
+    .deal-card input,
+    .deal-card select {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .summary-actions-grid {
+        grid-template-columns: 1fr !important;
     }
     .payment-tabs-bar {
         display: grid !important;
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 6px !important;
+        width: 100% !important;
     }
     .pm-tab-btn {
         width: 100% !important;
@@ -470,6 +527,10 @@ input:focus, select:focus {
     }
     .pm-module-card {
         padding: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
     }
     .pm-module-header {
         flex-direction: column !important;
@@ -487,10 +548,12 @@ input:focus, select:focus {
         padding: 8px 6px !important;
     }
     .table-container {
+        width: 100% !important;
+        max-width: 100% !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
     }
-    input, select {
+    input, select, textarea {
         font-size: 16px !important;
         min-height: 40px;
     }
