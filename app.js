@@ -5395,7 +5395,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: getMonthsDiff(delivDate, contractDateStr), isDP: true, defaultPct: dPct });
 
-        } else if (years >= 3) {
+        } else if (!isDelivMelted && years >= 3) {
 
             flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: 37, isDP: true, defaultPct: 0.05 });
 
@@ -6210,8 +6210,8 @@ function calculateCustomFlows(price, template, options = {}) {
 
             } 
 
-            // If milestone is melted in meltState:
-            else if (!isPure && window.meltState && window.meltState[f.id]) {
+            // If milestone is melted in meltState (never zero merged installment rows!):
+            else if (!isPure && !f.isInst && !f.isMerged && window.meltState && window.meltState[f.id]) {
                 f.amount = 0;
                 f.exactPct = 0;
                 f.defaultPct = 0;
@@ -6472,9 +6472,11 @@ function calculateCustomFlows(price, template, options = {}) {
     let _durY = parseInt(document.getElementById('duration-years')?.value) || 8;
     allInstFlows.forEach((f, idx) => {
 
-        f._instYear = (typeof f.months === 'number' && !isNaN(f.months))
-            ? Math.min(_durY, Math.max(1, Math.ceil(f.months / 12)))
-            : (Math.floor(idx / instsPerYear) + 1);
+        if (currentProject === 'Perla' && instsPerYear === 4 && typeof f.months === 'number' && !isNaN(f.months)) {
+            f._instYear = Math.min(_durY, Math.max(1, Math.ceil(f.months / 12)));
+        } else {
+            f._instYear = Math.floor(idx / instsPerYear) + 1;
+        }
 
         f._instNum = idx + 1;
 
@@ -7153,35 +7155,45 @@ function calculateCustomFlows(price, template, options = {}) {
     if (!isPure && hasFixedInst && fixedTargetMode === 'annual_balloon') {
         let durYears = parseInt(document.getElementById('duration-years')?.value) || (flows.some(f => f._instYear) ? Math.max(...flows.filter(f => f._instYear).map(f => f._instYear)) : 8);
         let totalInstCnt = Math.max(1, allInstFlows.length);
-        let totalDpPct = 0.10;
-        let addlFlowObj = flows.find(f => f.id === 'addl');
-        let addlPct = (currentProject === 'Zomra' && addlFlowObj) ? (addlFlowObj.defaultPct || 0.05) : 0.0;
-        let delivFlowObj = flows.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
-        let delivPct = delivFlowObj ? (delivFlowObj._delivDefaultPct !== undefined ? delivFlowObj._delivDefaultPct : (delivFlowObj.defaultPct || 0.05)) : 0.0;
-        if (currentProject === 'Zomra' && delivFlowObj && !delivFlowObj.isMerged) delivPct = delivFlowObj.defaultPct || 0.05;
-        let delivYear = (delivFlowObj && delivFlowObj._instYear) ? delivFlowObj._instYear : Math.max(1, Math.min(durYears, Math.ceil(delivMonth / 12)));
-        let stdRemInstPct = (1.0 - totalDpPct - addlPct - delivPct) / totalInstCnt;
+        let getMsYear = (f) => Math.min(durYears, Math.max(1, Math.ceil((f.months || 0) / 12)));
+
+        let standaloneMsFlows = flows.filter(f => !f.isMnt && !f.isInst && !f.isMerged);
+        let sumActualMsPct = price > 0 ? standaloneMsFlows.reduce((s, f) => s + ((f.amount || 0) / price), 0) : 0;
+        let sumMergedDelivPct = price > 0 ? flows.filter(f => f.isMerged && !f.isMnt).reduce((s, f) => s + ((f._delivPortionAmt || f._savedMergedDelivAmt || f._mergedDelivAmt || 0) / price), 0) : 0;
+        let stdRemInstPct = Math.max(0, (1.0 - sumActualMsPct - sumMergedDelivPct) / totalInstCnt);
+
+        // Respect active Melt pre/post distribution when Melt is combined with Fixed + Annual Balloon
+        let preInstList = allInstFlows.filter(f => f.months <= delivMonth);
+        let postInstList = allInstFlows.filter(f => f.months > delivMonth);
+        let useMeltSplit = hasMeltActive && window.globalDistState && window.globalDistState.mode === 'custom'
+            && window.globalDistState.typedPrePct !== null && window.globalDistState.typedPostPct !== null
+            && preInstList.length > 0 && postInstList.length > 0;
+        let preEachPct = useMeltSplit ? ((window.globalDistState.typedPrePct / 100.0) / preInstList.length) : stdRemInstPct;
+        let postEachPct = useMeltSplit ? ((window.globalDistState.typedPostPct / 100.0) / postInstList.length) : stdRemInstPct;
 
         for (let y = 1; y <= durYears; y++) {
-            let flowsInYear = flows.filter(f => !f.isMnt && (f._instYear === y || ((f.isDP || f.id === 'addl' || f.isFinishing) && y === 1)));
-            let instsInYear = flowsInYear.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
-            let targetPct_y = (y === 1 ? (totalDpPct + addlPct) : 0) + (y === delivYear ? delivPct : 0) + (instsInYear.length * stdRemInstPct);
+            let msInYear = standaloneMsFlows.filter(f => getMsYear(f) === y);
+            let instsInYear = allInstFlows.filter(f => f._instYear === y);
+            let flowsInYear = [...msInYear, ...instsInYear];
+
+            let msInYearPct = price > 0 ? msInYear.reduce((s, f) => s + ((f.amount || 0) / price), 0) : 0;
+            let mergedDelivInYearPct = price > 0 ? instsInYear.reduce((s, f) => s + ((f._delivPortionAmt || f._savedMergedDelivAmt || f._mergedDelivAmt || 0) / price), 0) : 0;
+            let instYearPctSum = instsInYear.reduce((s, f) => s + (f.months <= delivMonth ? preEachPct : postEachPct), 0);
+            let targetPct_y = msInYearPct + mergedDelivInYearPct + instYearPctSum;
             let targetAmt_y = price * targetPct_y;
 
             let curAlloc_y = flowsInYear.reduce((sum, f) => sum + (f.amount || 0), 0);
             let shortfall_y = targetAmt_y - curAlloc_y;
 
-            if (Math.abs(shortfall_y) >= 0.001) {
-                if (instsInYear.length > 0) {
-                    let lastInst = instsInYear[instsInYear.length - 1];
-                    lastInst._isYearEndBalloon = true;
-                    lastInst._balloonPortionAmt = (lastInst._balloonPortionAmt || 0) + shortfall_y;
-                    lastInst.amount = Math.max(0, (lastInst.amount || 0) + shortfall_y);
-                    if (lastInst._instPortionAmt !== undefined) {
-                        lastInst._instPortionAmt = Math.max(0, (lastInst._instPortionAmt || 0) + shortfall_y);
-                    }
-                    applyDiscountLogic(lastInst);
+            if (Math.abs(shortfall_y) >= 0.001 && instsInYear.length > 0) {
+                let lastInst = instsInYear[instsInYear.length - 1];
+                lastInst._isYearEndBalloon = true;
+                lastInst._balloonPortionAmt = (lastInst._balloonPortionAmt || 0) + shortfall_y;
+                lastInst.amount = Math.max(0, (lastInst.amount || 0) + shortfall_y);
+                if (lastInst._instPortionAmt !== undefined) {
+                    lastInst._instPortionAmt = Math.max(0, (lastInst._instPortionAmt || 0) + shortfall_y);
                 }
+                applyDiscountLogic(lastInst);
             }
         }
     }
@@ -9170,6 +9182,15 @@ function recalcMeltDistribution() {
     let basePostPct = nTotal > 0 ? standardBaselinePool * (nPost / nTotal) : 0;
     
     let getDefMilestonePct = (id) => {
+        let el = document.getElementById(id + '-val');
+        let tp = document.getElementById(id + '-type');
+        if (el && el.value.trim() !== '') {
+            let v = parseFloat(el.value);
+            if (!isNaN(v) && (v > 0 || !(window.meltState && window.meltState[id]))) {
+                if (tp && tp.value === 'amt' && basePriceCache > 0) return (v / basePriceCache) * 100.0;
+                return v;
+            }
+        }
         if (id === 'dp1') return (currentProject === 'Sky Ridge') ? 10.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
         if (id === 'dp2') return (currentProject === 'Sky Ridge') ? 0.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
         if (id === 'addl') return 5.0;
@@ -9182,7 +9203,8 @@ function recalcMeltDistribution() {
     let hasAnyMelt = false;
     
     if (window.meltState) {
-        for (let [mId, scope] of Object.entries(window.meltState)) {
+        for (let [mId, scopeRaw] of Object.entries(window.meltState)) {
+            let scope = (typeof scopeRaw === 'string') ? scopeRaw : (scopeRaw && scopeRaw.target ? scopeRaw.target : 'all');
             let defVal = getDefMilestonePct(mId);
             hasAnyMelt = true;
             if (scope === 'pre') {
@@ -12759,7 +12781,7 @@ function buildExportPlanHtml(opts) {
 
             if (grp.name !== 'Down Payment' || grp.items.length > 1) {
 
-                let exportItemLabel = item.label + (item._isYearEndBalloon && item._balloonPortionAmt ? ' (شامل دفعة نهاية السنة)' : '');
+                let exportItemLabel = item.label;
                 html += `<td style="${bottomBorder} border-right: 1px dotted #888; text-align: center; padding: ${cellPadding};">${exportItemLabel}</td>`;
 
             }
@@ -13620,7 +13642,7 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
             if (isFirst) r.getCell(4).value = grp.name;
 
-            let excelItemLabel = item.label + (item._isYearEndBalloon && item._balloonPortionAmt ? ' (شامل دفعة نهاية السنة)' : '');
+            let excelItemLabel = item.label;
             r.getCell(6).value = excelItemLabel;
 
             r.getCell(7).value = exactRatio;
@@ -14689,17 +14711,27 @@ window.copyExcelPercentages = function(btn) {
         }, 2200);
     }
     let isFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
+    let startRowCell = 'L16';
+    let sStartCell = 'S16';
+    let targetPriceVal = document.getElementById('target-price-val')?.value;
+    let targetPctVal = document.getElementById('target-pct-val')?.value;
+    let hasTarget = (targetPriceVal && parseFloat(targetPriceVal) > 0) || (targetPctVal && parseFloat(targetPctVal) !== 0);
+    let priceCellName = (currentProject === 'Sky Ridge') ? 'M14' : 'M13';
+    let o9CellName = (currentProject === 'Sky Ridge') ? 'O10' : 'O9';
     let modeMsg = isFlex
-        ? '💡 الخطة على نمط FLEXIBLE (مواعيد مخصصة): تأكد من ضبط الخلية O9 = 2 في الإكسيل.'
-        : '💡 الخطة على نمط ADJUST (مواعيد قياسية): تأكد من ضبط الخلية O9 = 1 في الإكسيل.';
+        ? `💡 الخطة على نمط FLEXIBLE: تأكد من ضبط الخلية ${o9CellName} = 2، ثم الصق في ${sStartCell} (أو ${startRowCell}).`
+        : `💡 الخطة على نمط ADJUST: تأكد من ضبط الخلية ${o9CellName} = 1، والصق في عمود ${startRowCell} مباشرة (Paste Values) لأن عمود S يُقرأ فقط عندما ${o9CellName} = 2.`;
+    let step4Msg = hasTarget
+        ? `4. ⚠️ لأنك في وضع (السعر المستهدف): اكتب السعر النهائي (${Math.round(window.lastCalculatedPrice || 0).toLocaleString('en-US')}) يدوياً في الخلية ${priceCellName} ولا تضغط GoalSeek/Calculate حتى لا يرجع السعر لنقطة التعادل.`
+        : `4. اضغط زر Calculate / GoalSeek في الإكسيل لتحديث السعر والمبالغ.`;
 
     let doCopy = () => {
-        let msg = `✅ تم نسخ نسب السداد لعمود الإكسيل (${rowRange}) بنجاح (${lines.length} صف)!\n\n` +
+        let msg = `✅ تم نسخ نسب السداد للإكسيل (${rowRange}) بنجاح (${lines.length} صف)!\n\n` +
                   `1. افتح شيت مشروع ${currentProject} في الإكسيل.\n` +
                   `2. ${modeMsg}\n` +
-                  `3. قف على الخلية S16 واضغط Ctrl+V للصق النسب مباشرة.\n` +
-                  `4. اضغط زر Calculate في الإكسيل لتحديث النتائج.\n\n` +
-                  `🎯 مجموع نسب العمود S يساوي 100.000000% بالملي مع تطابق تام للـ NPV!`;
+                  `3. قف على الخلية المستهدفة واضغط Ctrl+V (أو Paste Values) للصق النسب.\n` +
+                  `${step4Msg}\n\n` +
+                  `🎯 مجموع النسب يساوي 100.000000% بالملي مع تطابق تام لكل قسط ودفعة!`;
         if (window.showToast) {
             window.showToast(msg, true, 8000);
         }
@@ -15362,7 +15394,11 @@ window.runORForBalloonShift = function(isRefresh = false) {
             if (f.id === 'dp2') return ctx.dp2Pct;
             if (f.id === 'addl') return ctx.addlPct;
             if (f.id === 'deliv' && !f.isMerged) return ctx.delivPct;
-            let getYear = x => Math.min(totalYears, Math.max(1, Math.ceil((x.months || 0) / 12)));
+            let getYear = x => {
+                if (ctx.proj === 'Perla' && qPerYear === 4) return Math.min(totalYears, Math.max(1, Math.ceil((x.months || 0) / 12)));
+                let i = ctx.instPeriods.findIndex(p => p.id === x.id);
+                return Math.floor(Math.max(0, i) / qPerYear) + 1;
+            };
             let yNum = getYear(f);
             let yIdx = yNum - 1;
             let yearList = ctx.instPeriods.filter(x => getYear(x) === yNum);
@@ -16103,7 +16139,11 @@ window.generateAndRenderORFacilities = function() {
     let qPerYear = Math.round(12 / ctxAdjust.freqMonths);
     let totalYears = ctxAdjust.years;
 
-    let getPkgYear = x => Math.min(totalYears, Math.max(1, Math.ceil((x.months || 0) / 12)));
+    let getPkgYear = x => {
+        if (ctxAdjust.proj === 'Perla' && qPerYear === 4) return Math.min(totalYears, Math.max(1, Math.ceil((x.months || 0) / 12)));
+        let i = ctxAdjust.instPeriods.findIndex(p => p.id === x.id);
+        return Math.floor(Math.max(0, i) / qPerYear) + 1;
+    };
 
     // Package 1: ADJUST - Commercial Investment 70/30 Balloon
     let sc1 = ctxAdjust.solve(f => {

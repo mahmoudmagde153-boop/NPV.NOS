@@ -407,8 +407,92 @@ input:focus, select:focus {
 }
 
 @media(max-width: 768px) {
-    .custom-controls {
+    html, body {
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+    body {
+        padding: 8px !important;
+    }
+    .studio-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+    .studio-brand {
+        justify-content: center;
+        text-align: center;
+    }
+    .studio-header-controls {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .header-project-picker,
+    .studio-mode-switch {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+    .header-project-picker select {
+        width: 100% !important;
+    }
+    .deal-studio-grid {
         grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .deal-summary-drawer {
+        position: static !important;
+        width: 100% !important;
+    }
+    .payment-tabs-bar {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+    }
+    .pm-tab-btn {
+        width: 100% !important;
+        font-size: 0.78rem !important;
+        padding: 8px 6px !important;
+        text-align: center !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+    }
+    #pm-btn-all {
+        grid-column: 1 / -1 !important;
+    }
+    .custom-controls,
+    .pm-module-card [style*="grid-template-columns"],
+    .deal-card [style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+    }
+    .pm-module-card {
+        padding: 12px !important;
+    }
+    .pm-module-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    .schedule-toolbar {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+    }
+    .toolbar-btn {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 8px 6px !important;
+    }
+    .table-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    input, select {
+        font-size: 16px !important;
+        min-height: 40px;
     }
 }
 
