@@ -572,6 +572,7 @@
                                     <option value="specific_insts">تحميل الفرق على أرقام أقساط معينة</option>
                                     <option value="specific_years">تحميل الفرق على سنة / سنوات معينة</option>
                                     <option value="delivery_milestone">تحميل الفرق على دفعة الاستلام (Delivery)</option>
+                                    <option value="specific_milestones">⭐ تحميل الفرق على المقدمات / الدفعات المحددة (DP1 / DP2 / 6M / استلام)</option>
                                 </select>
 
                             </div>
@@ -648,6 +649,18 @@
 
                                 </div>
 
+                            </div>
+
+                            <!-- Specific Target Milestones Container -->
+                            <div id="fixed-inst-target-milestones-container" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dotted rgba(212, 175, 55, 0.3);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                                    <span style="font-size: 0.8rem; color: #38bdf8; font-weight: bold;">🏦 اختر المقدمات / الدفعات التي ستتحمل الفرق بالتساوي فيما بينها:</span>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="btn btn-outline" onclick="selectFixedTargetMilestonesPreset('all')" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(56, 189, 248, 0.5); color: #38bdf8; cursor: pointer;">تحديد الكل</button>
+                                        <button type="button" class="btn btn-outline" onclick="selectFixedTargetMilestonesPreset('none')" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(255,255,255,0.2); cursor: pointer;">مسح</button>
+                                    </div>
+                                </div>
+                                <div id="fixed-inst-target-milestones-checkboxes" style="display: flex; gap: 10px; flex-wrap: wrap; padding: 4px 0;"></div>
                             </div>
 
 
@@ -1199,6 +1212,7 @@
                     
                             <button type="button" class="btn btn-secondary toolbar-btn" onclick="copyRawPercentages(this)" title="نسخ نسب الجدول الحالية فقط بشكل متسلسل مباشر">📑 نسخ نسب الجدول</button>
                             <button type="button" class="btn btn-secondary toolbar-btn" onclick="copyExcelPercentages(this)" style="background-color: #0d6efd; color: white;" title="نسخ عمود النسب لجدول الأقساط متوافقاً مع ترتيب شيت الإكسيل الماستر">📋 نسخ نسب الإكسيل (ماستر)</button>
+                            <button type="button" class="btn btn-secondary toolbar-btn" onclick="copyExcelDates(this)" style="background-color: #7c3aed; color: white;" title="نسخ عمود التواريخ متوافقاً مع ترتيب شيت الإكسيل لوضع Flexible (R16 / D16)">📅 نسخ التواريخ للإكسيل (Flexible)</button>
                             <button type="button" class="btn btn-secondary toolbar-btn" onclick="copyFullTableTSV(this)" style="background-color: #17a2b8; color: white;" title="نسخ جدول الدفعات والتواريخ بالكامل">📊 نسخ جدول الدفعات</button>
                             <button type="button" class="btn btn-outline toolbar-btn" id="base-plan-toggle-btn" onclick="toggleBasePlanComparison()" style="border-color: var(--gold); color: var(--gold);">👁️ مقارنة بخطة الأساس</button>
                         </div>
@@ -1642,7 +1656,7 @@
 
 
 
-    <script src="app_v46.js?v=20261128_v79_melt_pdf_mobile"></script>
+    <script src="app_v46.js?v=20261129_v82_target_ms"></script>
 
 
 

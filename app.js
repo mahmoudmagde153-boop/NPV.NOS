@@ -1058,6 +1058,8 @@ window.onFixedTargetModeChange = function() {
 
     let targetYearsContainer = document.getElementById('fixed-inst-target-years-container');
 
+    let targetMilestonesContainer = document.getElementById('fixed-inst-target-milestones-container');
+
     let noteEl = document.getElementById('fixed-inst-target-note');
 
     let years = parseInt(document.getElementById('duration-years')?.value) || 8;
@@ -1069,6 +1071,8 @@ window.onFixedTargetModeChange = function() {
     if (targetInstsContainer) targetInstsContainer.style.display = (mode === 'specific_insts') ? 'block' : 'none';
 
     if (targetYearsContainer) targetYearsContainer.style.display = (mode === 'specific_years') ? 'block' : 'none';
+
+    if (targetMilestonesContainer) targetMilestonesContainer.style.display = (mode === 'specific_milestones') ? 'block' : 'none';
 
 
 
@@ -1092,6 +1096,10 @@ window.onFixedTargetModeChange = function() {
 
             noteEl.innerHTML = '🏢 <strong style="color: var(--gold);">تحميل على الاستلام:</strong> سيتم ترحيل كامل فرق التثبيت وإضافته إلى دفعة الاستلام، وتظل باقي سنين الأقساط عند قسطها الأصلي الطبيعي دون أي زيادة.';
 
+        } else if (mode === 'specific_milestones') {
+
+            noteEl.innerHTML = '🏦 <strong style="color: #38bdf8;">تحميل على المقدمات / الدفعات المحددة:</strong> سيتم توزيع فرق التثبيت بالتساوي على المقدمات والدفعات المختارة أعلاه، وتظل باقي الأقساط عند قيمتها المثبتة أو الأصلية بدقة 100%.';
+
         } else {
 
             noteEl.innerHTML = '🔄 <strong style="color: var(--text-muted);">توزيع متساوي:</strong> يتوزع فرق التثبيت بالتساوي على جميع الأقساط غير المثبتة.';
@@ -1112,8 +1120,48 @@ window.onFixedTargetModeChange = function() {
 
         window.renderFixedTargetYearCheckboxes(years);
 
+    } else if (mode === 'specific_milestones') {
+
+        window.renderFixedTargetMilestonesCheckboxes();
+
     }
 
+};
+
+window.renderFixedTargetMilestonesCheckboxes = function() {
+    let container = document.getElementById('fixed-inst-target-milestones-checkboxes');
+    if (!container) return;
+    let prevChecked = new Set(Array.from(container.querySelectorAll('.fixed-target-milestone-chk:checked')).map(c => c.value));
+    let items = [{ id: 'dp1', label: (currentProject === 'Sky Ridge') ? 'المقدم (10%)' : ((currentProject === 'Zomra') ? 'المقدم الأول (2.5%)' : 'المقدم الأول (5%)') }];
+    if (currentProject !== 'Sky Ridge') {
+        items.push({ id: 'dp2', label: (currentProject === 'Zomra') ? 'المقدم الثاني (2.5%)' : 'المقدم الثاني (5%)' });
+    }
+    if (currentProject === 'Zomra') {
+        items.push({ id: 'addl', label: 'دفعة 6 شهور (5%)' });
+        items.push({ id: 'deliv', label: 'دفعة الاستلام (5%)' });
+    }
+    if (window.customMilestonesState && Array.isArray(window.customMilestonesState.extraPayments)) {
+        window.customMilestonesState.extraPayments.forEach((ex, i) => {
+            items.push({ id: ex.id || ('extra_' + i), label: ex.label || ('دفعة إضافية ' + (i + 1)) });
+        });
+    }
+    let hasPrev = prevChecked.size > 0;
+    container.innerHTML = items.map((it, idx) => {
+        let chk = hasPrev ? prevChecked.has(it.id) : (idx === 0);
+        return `<label style="display:inline-flex; align-items:center; gap:5px; font-size:0.8rem; color:#e2e8f0; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); padding:4px 9px; border-radius:6px; cursor:pointer;"><input type="checkbox" class="fixed-target-milestone-chk" value="${it.id}" ${chk ? 'checked' : ''} onchange="delayedCalculate()" style="accent-color:#38bdf8;"> ${it.label}</label>`;
+    }).join('');
+};
+
+window.getFixedTargetMilestones = function() {
+    let chks = document.querySelectorAll('.fixed-target-milestone-chk:checked');
+    if (!chks || chks.length === 0) return ['dp1'];
+    return Array.from(chks).map(c => c.value);
+};
+
+window.selectFixedTargetMilestonesPreset = function(preset) {
+    let chks = document.querySelectorAll('.fixed-target-milestone-chk');
+    chks.forEach((c, idx) => { c.checked = (preset === 'all') ? true : (idx === 0 && preset !== 'none'); });
+    delayedCalculate();
 };
 
 
@@ -6627,11 +6675,13 @@ function calculateCustomFlows(price, template, options = {}) {
 
     let fixedTargetMode = document.getElementById('fixed-inst-target-mode')?.value || 'all_remaining';
 
-    let targetYears = (fixedTargetMode === 'specific_years' && window.getFixedTargetYears) ? window.getFixedTargetYears().filter(y => !fixedSelectedYears.includes(y)) : [];
+    let targetYears = (fixedTargetMode === 'specific_years' && window.getFixedTargetYears) ? window.getFixedTargetYears() : [];
 
-    let targetInsts = (fixedTargetMode === 'specific_insts' && window.getFixedTargetInsts) ? window.getFixedTargetInsts().filter(n => !fixedSelectedInsts.includes(n)) : [];
+    let targetInsts = (fixedTargetMode === 'specific_insts' && window.getFixedTargetInsts) ? window.getFixedTargetInsts() : [];
 
     let singleTargetInst = (fixedTargetMode === 'single_inst' && window.getFixedSingleTargetInst) ? window.getFixedSingleTargetInst() : 8;
+
+    let targetMilestoneIds = (fixedTargetMode === 'specific_milestones' && window.getFixedTargetMilestones) ? window.getFixedTargetMilestones() : [];
 
 
 
@@ -6641,13 +6691,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
     let targetIsDelivery = (fixedTargetMode === 'delivery_milestone');
 
+    let targetIsMilestones = (fixedTargetMode === 'specific_milestones' && targetMilestoneIds.length > 0);
+
     
 
     let targetFlows = [];
 
     if (hasFixedInst) {
 
-        if (targetIsDelivery) {
+        if (targetIsDelivery || targetIsMilestones) {
 
             targetFlows = [];
 
@@ -6657,21 +6709,16 @@ function calculateCustomFlows(price, template, options = {}) {
 
         } else if (fixedTargetMode === 'single_inst') {
 
-            targetFlows = allInstFlows.filter(f => f._instNum === singleTargetInst && !isFlowFixedInst(f));
+            targetFlows = allInstFlows.filter(f => f._instNum === singleTargetInst);
             if (targetFlows.length === 0 && unfixedFlows.length > 0) targetFlows = [unfixedFlows[0]];
-            if (targetFlows.length === 0) targetFlows = allInstFlows.filter(f => f._instNum === singleTargetInst);
 
         } else if (fixedTargetMode === 'specific_insts') {
 
-            targetFlows = allInstFlows.filter(f => targetInsts.includes(f._instNum) && !isFlowFixedInst(f));
-            if (targetFlows.length === 0 && unfixedFlows.length > 0) targetFlows = unfixedFlows;
-            if (targetFlows.length === 0) targetFlows = allInstFlows.filter(f => targetInsts.includes(f._instNum));
+            targetFlows = allInstFlows.filter(f => targetInsts.includes(f._instNum));
 
         } else if (fixedTargetMode === 'specific_years') {
 
-            targetFlows = allInstFlows.filter(f => targetYears.includes(f._instYear) && !isFlowFixedInst(f));
-
-            if (targetFlows.length === 0 && unfixedFlows.length > 0) targetFlows = unfixedFlows;
+            targetFlows = allInstFlows.filter(f => targetYears.includes(f._instYear));
 
         } else {
 
@@ -6919,9 +6966,31 @@ function calculateCustomFlows(price, template, options = {}) {
 
 
 
+    let targetMsFlows = [];
+    if (hasFixedInst && targetIsMilestones) {
+        targetMsFlows = flows.filter(f => !f.isMnt && (targetMilestoneIds.includes(f.id) || (f.mergedIds && f.mergedIds.some(mid => targetMilestoneIds.includes(mid)))));
+    }
+    let msSharePerTarget = (targetMsFlows.length > 0) ? (remForTarget / targetMsFlows.length) : 0;
+
     flows.forEach(f => {
 
-        if (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt)) {
+        if (hasFixedInst && targetIsMilestones && targetMsFlows.includes(f)) {
+            if (f.isMerged) {
+                let baseDeliv = price * (f._delivDefaultPct || 0.05);
+                let augmentedDeliv = Math.max(0, baseDeliv + msSharePerTarget);
+                f._mergedDelivAmt = augmentedDeliv;
+                f._savedMergedDelivAmt = augmentedDeliv;
+                f._delivPortionAmt = augmentedDeliv;
+                f._isTargetDeliv = true;
+                f._isTargetMilestone = true;
+            } else {
+                f.amount = Math.max(0, (f.amount || 0) + msSharePerTarget);
+                f._isTargetMilestone = true;
+                f._isFixedCash = true;
+                delete f._exactFixedPct;
+                f.exactPct = null;
+            }
+        } else if (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt)) {
 
             if (hasFixedInst && targetIsDelivery) {
 
@@ -6953,7 +7022,7 @@ function calculateCustomFlows(price, template, options = {}) {
 
         if ((f.isInst || f.isMerged) && !f.isFixedOverride) {
 
-            let isTarget = (hasFixedInst && !targetIsDelivery) ? targetFlows.includes(f) : false;
+            let isTarget = (hasFixedInst && !targetIsDelivery && !targetIsMilestones) ? targetFlows.includes(f) : false;
 
             let isFixed = (hasFixedInst && !isTarget) ? isFlowFixedInst(f) : false;
 
@@ -7185,7 +7254,7 @@ function calculateCustomFlows(price, template, options = {}) {
             let curAlloc_y = flowsInYear.reduce((sum, f) => sum + (f.amount || 0), 0);
             let shortfall_y = targetAmt_y - curAlloc_y;
 
-            if (Math.abs(shortfall_y) >= 0.001 && instsInYear.length > 0) {
+            if (Math.abs(shortfall_y) >= 0.001 && instsInYear.length > 0 && instsInYear.some(f => f._isFixedInst)) {
                 let lastInst = instsInYear[instsInYear.length - 1];
                 lastInst._isYearEndBalloon = true;
                 lastInst._balloonPortionAmt = (lastInst._balloonPortionAmt || 0) + shortfall_y;
@@ -7552,7 +7621,9 @@ function reconcileIntegerInstallments(flows, targetTotalPrice) {
 
     let sumNonInst = 0;
     nonInstFlows.forEach(f => {
-        if (f._exactFixedVal !== undefined && f._exactFixedVal > 0) {
+        if (f._isTargetMilestone) {
+            f.amount = Math.round(f.amount || 0);
+        } else if (f._exactFixedVal !== undefined && f._exactFixedVal > 0) {
             f.amount = Math.round(f._exactFixedVal);
         } else if (f._exactFixedPct !== undefined && f._exactFixedPct > 0) {
             f.amount = Math.round(targetTotal * (f._exactFixedPct / 100.0));
@@ -7640,7 +7711,21 @@ function reconcileIntegerInstallments(flows, targetTotalPrice) {
     let remForDyn = targetTotal - sumNonInst - fixedInstSum;
 
     let targetIsDelivFlow = flows.some(f => f._isTargetDeliv);
-    if (targetIsDelivFlow) {
+    let targetIsMsFlows = flows.filter(f => f._isTargetMilestone);
+    if (targetIsMsFlows.length > 0) {
+        let addEach = Math.trunc(remForDyn / targetIsMsFlows.length);
+        let remExtra = remForDyn - (addEach * targetIsMsFlows.length);
+        targetIsMsFlows.forEach((f, idx) => {
+            let add = addEach + (idx === 0 ? remExtra : 0);
+            if (f.isMerged) {
+                f._delivPortionAmt = Math.max(0, (f._delivPortionAmt || 0) + add);
+                f.amount = (f._instPortionAmt || 0) + f._delivPortionAmt;
+            } else {
+                f.amount = Math.max(0, (f.amount || 0) + add);
+            }
+        });
+        remForDyn = 0;
+    } else if (targetIsDelivFlow) {
         let delivFlow = flows.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
         if (delivFlow) {
             if (delivFlow.isMerged) {
@@ -8041,9 +8126,11 @@ function applyPerfectPercentages(flows, totalAmt) {
 
             } else {
 
-                let adjustable = activeNonMnt.filter(f => (f.isInst || f.isMerged) && !f._isFixedInst && !f.isFixedOverride);
+                let adjustable = activeNonMnt.filter(f => (f.isInst || f.isMerged) && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon));
 
-                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => !f.isDP && !f._isFixedInst && !f.isFixedOverride);
+                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => f._isTargetMilestone);
+
+                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => !f.isDP && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon));
 
                 if (adjustable.length === 0) adjustable = activeNonMnt;
 
@@ -8101,7 +8188,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         if (finalGap !== 0 && activeNonMnt.length > 0) {
 
-            let lastActive = activeNonMnt.filter(f => (f.isInst || f.isMerged) && !f._isFixedInst && !f.isFixedOverride).pop() || activeNonMnt[activeNonMnt.length - 1];
+            let lastActive = activeNonMnt.filter(f => (f.isInst || f.isMerged) && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon)).pop() || activeNonMnt[activeNonMnt.length - 1];
 
             lastActive._cents = Math.round(parseFloat(lastActive.displayPct) * 100) + finalGap;
 
@@ -14459,145 +14546,144 @@ window.showToast = function(msg, isSuccess = true) {
 
 
 
-window.formatFlowsToExcelRows = function(flows, offerPrice) {
-    if (!flows || flows.length === 0) return '';
+window.mapFlowsToExcelGrid = function(flows) {
+    let isZomra = (currentProject === 'Zomra');
+    let totalTemplateRows = isZomra ? 43 : 42;
+    let grid = new Array(totalTemplateRows).fill(null);
+    if (!flows || flows.length === 0) return grid;
+
     let nonMnt = flows.filter(f => !f.isMnt);
     let freqMonths = window.getFreqMonths('payment-frequency');
-    let isZomra = (currentProject === 'Zomra');
-    let totalTemplateRows = isZomra ? 43 : 42; // Row 16 to 58 = 43 rows for Zomra, Row 16 to 57 = 42 rows for Others
 
+    let dp1Flow = nonMnt.find(f => f.id === 'dp1') || nonMnt.find(f => f.id === 'dp1_a') || nonMnt[0];
+    let dp1SplitB = nonMnt.find(f => f.id === 'dp1_b');
+    let dp2Flow = nonMnt.find(f => f.id === 'dp2') || nonMnt.find(f => f.id === 'dp2_a') || (currentProject !== 'Sky Ridge' ? nonMnt.find(f => f !== dp1Flow && f !== dp1SplitB && f.isDP && !f.isExtra && f.id !== 'addl' && f.id !== 'deliv') : null);
+    let dp2SplitB = nonMnt.find(f => f.id === 'dp2_b');
+    let addlFlow = nonMnt.find(f => f.id === 'addl');
+    let instFlows = nonMnt.filter(f => (f.isInst || f.isMerged) && f !== dp1Flow && f !== dp2Flow && f !== addlFlow);
+    let standaloneDeliv = nonMnt.find(f => f.id === 'deliv' && !f.isInst && !f.isMerged && !f._isZeroShifted && (f.amount || 0) > 0);
+    let standaloneExtras = nonMnt.filter(f =>
+        ((f.isExtra && !f.isInst && !f.isMerged) || f === dp1SplitB || f === dp2SplitB || f === standaloneDeliv)
+        && !f._isZeroShifted && (f.amount || 0) > 0
+    );
+
+    if (currentProject === 'Sky Ridge') {
+        if (dp1Flow) grid[1] = dp1Flow; // S17 is DP1 (S16 is blank)
+        if (standaloneExtras.length === 0) {
+            let startOffset = (freqMonths === 12) ? 5 : ((freqMonths === 6) ? 3 : 2);
+            let step = (freqMonths === 12) ? 4 : ((freqMonths === 6) ? 2 : 1);
+            instFlows.forEach((inst, idx) => {
+                let targetIdx = startOffset + (idx * step);
+                if (targetIdx < totalTemplateRows) grid[targetIdx] = inst;
+            });
+        } else {
+            let chrono = [...instFlows, ...standaloneExtras].sort((a, b) => (a.months - b.months) || (new Date(a.date) - new Date(b.date)));
+            chrono.forEach((f, idx) => {
+                let targetIdx = 2 + idx;
+                if (targetIdx < totalTemplateRows) grid[targetIdx] = f;
+            });
+        }
+    } else {
+        if (dp1Flow) grid[0] = dp1Flow;
+        if (dp2Flow) grid[1] = dp2Flow;
+
+        if (standaloneExtras.length === 0) {
+            if (freqMonths === 12) {
+                if (isZomra) {
+                    if (addlFlow) grid[3] = addlFlow;
+                    instFlows.forEach((inst, idx) => {
+                        let targetIdx = 6 + (idx * 4);
+                        if (targetIdx < totalTemplateRows) grid[targetIdx] = inst;
+                    });
+                } else {
+                    instFlows.forEach((inst, idx) => {
+                        let targetIdx = 5 + (idx * 4);
+                        if (targetIdx < totalTemplateRows) grid[targetIdx] = inst;
+                    });
+                }
+            } else if (freqMonths === 6) {
+                if (isZomra) {
+                    if (addlFlow) grid[3] = addlFlow;
+                    instFlows.forEach((inst, idx) => {
+                        let targetIdx = 4 + (idx * 2);
+                        if (targetIdx < totalTemplateRows) grid[targetIdx] = inst;
+                    });
+                } else {
+                    instFlows.forEach((inst, idx) => {
+                        let targetIdx = 3 + (idx * 2);
+                        if (targetIdx < totalTemplateRows) grid[targetIdx] = inst;
+                    });
+                }
+            } else {
+                if (isZomra) {
+                    if (instFlows.length > 0) grid[2] = instFlows[0];
+                    if (addlFlow) grid[3] = addlFlow;
+                    for (let i = 1; i < instFlows.length; i++) {
+                        let targetIdx = 3 + i;
+                        if (targetIdx < totalTemplateRows) grid[targetIdx] = instFlows[i];
+                    }
+                } else {
+                    instFlows.forEach((inst, idx) => {
+                        let targetIdx = 2 + idx;
+                        if (targetIdx < totalTemplateRows) grid[targetIdx] = inst;
+                    });
+                }
+            }
+        } else {
+            // Chronological order starting from row index 2 (after DP1 & DP2) so Extra/Split payments stay in time order instead of jumping to the bottom
+            let rest = [...instFlows, ...standaloneExtras];
+            if (isZomra && addlFlow) rest.push(addlFlow);
+            rest.sort((a, b) => (a.months - b.months) || (new Date(a.date) - new Date(b.date)));
+            rest.forEach((f, idx) => {
+                let targetIdx = 2 + idx;
+                if (targetIdx < totalTemplateRows) grid[targetIdx] = f;
+            });
+        }
+    }
+
+    return grid;
+};
+
+window.formatFlowsToExcelRows = function(flows, offerPrice) {
+    if (!flows || flows.length === 0) return '';
+    let isZomra = (currentProject === 'Zomra');
+    let totalTemplateRows = isZomra ? 43 : 42;
     let price = offerPrice || window.lastCalculatedPrice || basePriceCache || 0;
 
     let formatFlowPct = (f) => {
         if (!f || f._isZeroShifted || f.amount === 0) return '0%';
         let exactPct = null;
 
-        // 1. Scenario flow (OR)
         if (f.scenarioPct !== undefined && f.scenarioPct !== null) {
             exactPct = f.scenarioPct * 100;
-        }
-        // 2. Explicit percentage override in table or milestone input
-        else if (!f.isMerged && f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash) {
+        } else if (!f.isMerged && f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash) {
             exactPct = f._exactFixedPct;
-        }
-        // 3. Milestone default percentage (when NOT cash fixed)
-        else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
+        } else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
             exactPct = f.defaultPct * 100;
-        }
-        // 4. Exact unrounded mathematical ratio on flow (for exact Excel parity!)
-        else if (price > 0 && f.amount > 0) {
-            // Use raw amount / price so pasted Excel % * M13 == exact cash amount, or _trueExactPct if uniform exact match
+        } else if (price > 0 && f.amount > 0) {
             let ratioPct = (f.amount / price) * 100;
             let truePct = (f._trueExactPct !== undefined && f._trueExactPct !== null && f._trueExactPct > 0) ? (f._trueExactPct * 100) : ratioPct;
             exactPct = Math.abs(truePct - ratioPct) < 0.002 ? truePct : ratioPct;
-        }
-        else if (f._trueExactPct !== undefined && f._trueExactPct !== null && f._trueExactPct > 0 && !f._isFixedCash) {
+        } else if (f._trueExactPct !== undefined && f._trueExactPct !== null && f._trueExactPct > 0 && !f._isFixedCash) {
             exactPct = f._trueExactPct * 100;
-        }
-        else if (f.exactPct !== undefined && f.exactPct !== null && f.exactPct > 0 && !f._isFixedCash) {
+        } else if (f.exactPct !== undefined && f.exactPct !== null && f.exactPct > 0 && !f._isFixedCash) {
             exactPct = f.exactPct * 100;
-        }
-        // 5. Fallback: derive from amount and price
-        else {
+        } else {
             let amt = Math.round(f.amount || 0);
-            if (price > 0 && amt > 0) {
-                exactPct = (amt / price) * 100;
-            } else {
-                exactPct = 0;
-            }
+            exactPct = (price > 0 && amt > 0) ? (amt / price) * 100 : 0;
         }
 
         if (exactPct <= 0) return '0%';
-
         let cleanRound = Math.round(exactPct * 100) / 100;
         if (Math.abs(exactPct - cleanRound) < 1e-5) {
             return cleanRound.toFixed(2) + '%';
         }
-
-        let s = exactPct.toFixed(8);
-        s = s.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.00+$/, '');
+        let s = exactPct.toFixed(8).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.00+$/, '');
         return s + '%';
     };
 
-    let excelRows = new Array(totalTemplateRows).fill('0%');
-
-    let dp1Flow = nonMnt.find(f => f.id === 'dp1') || nonMnt[0];
-    let dp2Flow = nonMnt.find(f => f.id === 'dp2') || nonMnt[1];
-    let addlFlow = nonMnt.find(f => f.id === 'addl');
-    let instFlows = nonMnt.filter(f => (f.isInst || f.isMerged));
-
-    if (currentProject === 'Sky Ridge') {
-        excelRows[0] = '0%'; // S16 is blank
-        if (dp1Flow) excelRows[1] = formatFlowPct(dp1Flow); // S17 is DP1
-        let startOffset = (freqMonths === 12) ? 5 : ((freqMonths === 6) ? 3 : 2);
-        let step = (freqMonths === 12) ? 4 : ((freqMonths === 6) ? 2 : 1);
-        instFlows.forEach((inst, idx) => {
-            let targetIdx = startOffset + (idx * step);
-            if (targetIdx < totalTemplateRows) {
-                excelRows[targetIdx] = formatFlowPct(inst);
-            }
-        });
-    } else {
-        if (dp1Flow) excelRows[0] = formatFlowPct(dp1Flow);
-        if (dp2Flow) excelRows[1] = formatFlowPct(dp2Flow);
-
-        if (freqMonths === 12) {
-            // Annual Mode
-            if (isZomra) {
-                if (addlFlow) excelRows[3] = formatFlowPct(addlFlow);
-                instFlows.forEach((inst, idx) => {
-                    let targetIdx = 6 + (idx * 4);
-                    if (targetIdx < totalTemplateRows) {
-                        excelRows[targetIdx] = formatFlowPct(inst);
-                    }
-                });
-            } else {
-                instFlows.forEach((inst, idx) => {
-                    let targetIdx = 5 + (idx * 4);
-                    if (targetIdx < totalTemplateRows) {
-                        excelRows[targetIdx] = formatFlowPct(inst);
-                    }
-                });
-            }
-        } else if (freqMonths === 6) {
-            // Semi-Annual Mode
-            if (isZomra) {
-                if (addlFlow) excelRows[3] = formatFlowPct(addlFlow);
-                instFlows.forEach((inst, idx) => {
-                    let targetIdx = 4 + (idx * 2);
-                    if (targetIdx < totalTemplateRows) {
-                        excelRows[targetIdx] = formatFlowPct(inst);
-                    }
-                });
-            } else {
-                instFlows.forEach((inst, idx) => {
-                    let targetIdx = 3 + (idx * 2);
-                    if (targetIdx < totalTemplateRows) {
-                        excelRows[targetIdx] = formatFlowPct(inst);
-                    }
-                });
-            }
-        } else {
-            // Quarterly Mode
-            if (isZomra) {
-                if (instFlows.length > 0) excelRows[2] = formatFlowPct(instFlows[0]);
-                if (addlFlow) excelRows[3] = formatFlowPct(addlFlow);
-                for (let i = 1; i < instFlows.length; i++) {
-                    let targetIdx = 3 + i;
-                    if (targetIdx < totalTemplateRows) {
-                        excelRows[targetIdx] = formatFlowPct(instFlows[i]);
-                    }
-                }
-            } else {
-                instFlows.forEach((inst, idx) => {
-                    let targetIdx = 2 + idx;
-                    if (targetIdx < totalTemplateRows) {
-                        excelRows[targetIdx] = formatFlowPct(inst);
-                    }
-                });
-            }
-        }
-    }
+    let grid = window.mapFlowsToExcelGrid(flows);
+    let excelRows = grid.map(f => f ? formatFlowPct(f) : '0%');
 
     // Reconcile any microscopic fractional discrepancy at the 8th decimal place across installments
     let sumCheck = excelRows.reduce((s, r) => s + (parseFloat(r.replace('%', '')) || 0) / 100.0, 0);
@@ -14616,6 +14702,20 @@ window.formatFlowsToExcelRows = function(flows, offerPrice) {
     }
 
     return excelRows.join('\r\n');
+};
+
+window.formatFlowsToExcelDates = function(flows) {
+    if (!flows || flows.length === 0) return '';
+    let grid = window.mapFlowsToExcelGrid(flows);
+    let contractDateStr = document.getElementById('contract-date')?.value || formatDate(new Date());
+    let lastValidDate = contractDateStr;
+    return grid.map(f => {
+        if (f && f.date) {
+            lastValidDate = f.date;
+            return f.date;
+        }
+        return lastValidDate;
+    }).join('\r\n');
 };
 
 window.getExcelPercentagesText = function(isRawActiveOnly = false) {
@@ -14738,6 +14838,50 @@ window.copyExcelPercentages = function(btn) {
         alert(msg);
     };
 
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).then(doCopy).catch(() => {
+            window.copyFallback(textToCopy);
+            doCopy();
+        });
+    } else {
+        window.copyFallback(textToCopy);
+        doCopy();
+    }
+};
+
+window.copyExcelDates = function(btn) {
+    if (!btn && window.event && window.event.currentTarget) {
+        btn = window.event.currentTarget;
+    }
+    if (!window.globalCustomFlows || window.globalCustomFlows.length === 0) {
+        window.showToast('⚠️ لا توجد بيانات جدول لنسخ تواريخها حالياً.', false);
+        return;
+    }
+    let textToCopy = window.formatFlowsToExcelDates(window.globalCustomFlows);
+    if (!textToCopy) {
+        window.showToast('⚠️ تعذر استخراج التواريخ.', false);
+        return;
+    }
+    let lines = textToCopy.split('\r\n').filter(Boolean);
+    let isZomra = (currentProject === 'Zomra');
+    let dateRange = isZomra ? 'R16:R58 أو D16:D58 (43 صف)' : 'R16:R57 أو D16:D57 (42 صف)';
+    let originalBtnText = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.innerHTML = '✓ تم نسخ التواريخ!';
+        btn.style.backgroundColor = '#198754';
+        setTimeout(() => {
+            btn.innerHTML = originalBtnText;
+            btn.style.backgroundColor = '#7c3aed';
+        }, 2200);
+    }
+    let doCopy = () => {
+        let msg = `📅 تم نسخ تواريخ السداد للإكسيل (${dateRange}) بنجاح (${lines.length} صف)!\n\n` +
+                  `1. تأكد أن الخلية ${(currentProject === 'Sky Ridge') ? 'O10' : 'O9'} = 2 (نمط Flexible) في الإكسيل.\n` +
+                  `2. قف على الخلية R16 (في شيتات Smart) أو D16 (في الشيت الرئيسي) واضغط Ctrl+V للصق التواريخ.\n` +
+                  `3. ثم انسخ النسب والصقها في S16 (أو L16) واضغط Calculate.`;
+        if (window.showToast) window.showToast(msg, true, 7000);
+        alert(msg);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(textToCopy).then(doCopy).catch(() => {
             window.copyFallback(textToCopy);
