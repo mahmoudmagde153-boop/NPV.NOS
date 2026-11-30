@@ -247,6 +247,11 @@
 
                         <input type="date" id="first-inst-date" onchange="calculate()">
 
+                        <select id="first-inst-end-mode" onchange="calculate()" style="margin-top:6px;">
+                            <option value="shift_all">ترحيل نهاية الخطة (نفس عدد الأقساط)</option>
+                            <option value="compress_to_end">ضغط الأقساط لتقفل في نفس ميعاد النهاية الأصلي</option>
+                        </select>
+
                     </div>
 
                 </div>
@@ -1656,7 +1661,7 @@
 
 
 
-    <script src="app_v46.js?v=20261130_v83_edate_chain"></script>
+    <script src="app_v46.js?v=20261130_v85_compress_end"></script>
 
 
 

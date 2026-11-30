@@ -3626,6 +3626,10 @@ function resetCustomInputs() {
 
     if (firstInstDateEl) firstInstDateEl.value = '';
 
+    let firstInstEndModeEl = document.getElementById('first-inst-end-mode');
+
+    if (firstInstEndModeEl) firstInstEndModeEl.value = 'shift_all';
+
     window.globalTableOverrides = {};
 
     window.meltState = {};
@@ -3965,7 +3969,7 @@ function renderCustomInputs() {
 
     let dp1Label = currentProject === 'Sky Ridge' ? 'المقدم (Down Payment 10%)' : (currentProject === 'Jirian' ? 'Down Payment (5%)' : 'المقدم الأول (Down Payment 1)');
 
-    let dp2Label = currentProject === 'Sky Ridge' ? 'لا يوجد دفعة ثانية (N/A)' : (currentProject === 'Jirian' ? '1st Dec Payment (5%)' : (isZomra ? 'الدفعة الثانية بعد شهر (DP 2)' : 'الدفعة الثانية بعد 3 شهور (DP 2)'));
+    let dp2Label = currentProject === 'Sky Ridge' ? 'لا يوجد دفعة ثانية (N/A)' : ((isZomra || currentProject === 'Jirian') ? 'الدفعة الثانية بعد شهر (DP 2)' : 'الدفعة الثانية بعد 3 شهور (DP 2)');
 
 
 
@@ -4625,6 +4629,17 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
     }
 
+    let resolveCompressedCount = (stdCount, startM, diffM) => {
+        if (!isBase && !isPureStandard && overrideInstCount === null && customFirstDateStr) {
+            let endMode = document.getElementById('first-inst-end-mode')?.value || 'shift_all';
+            if (endMode === 'compress_to_end') {
+                let origEndMonth = startM + (stdCount - 1) * freqMonths;
+                return Math.max(1, Math.floor((origEndMonth - diffM) / freqMonths) + 1);
+            }
+        }
+        return stdCount;
+    };
+
     let cDate = new Date(contractDateStr);
 
     
@@ -4896,23 +4911,27 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
                 if (pmt <= 4) {
 
-                    f.rate = (discountRates[1] !== undefined ? discountRates[1] : 18) / 100;
+                    f.rate = 0.19;
 
                 } else if (pmt <= 8) {
 
-                    f.rate = (discountRates[2] !== undefined ? discountRates[2] : 15) / 100;
+                    f.rate = 0.16;
 
                 } else if (pmt <= 12) {
 
-                    f.rate = (discountRates[3] !== undefined ? discountRates[3] : 13) / 100;
+                    f.rate = 0.14;
 
                 } else if (pmt <= 20) {
 
-                    f.rate = (discountRates[4] !== undefined ? discountRates[4] : 10) / 100;
+                    f.rate = 0.11;
+
+                } else if (pmt <= 36) {
+
+                    f.rate = 0.10;
 
                 } else {
 
-                    f.rate = (discountRates[6] !== undefined ? discountRates[6] : 9) / 100;
+                    f.rate = 0.09;
 
                 }
 
@@ -5187,6 +5206,17 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
         contractDateStr = formatDate(new Date());
 
     }
+
+    let resolveCompressedCount = (stdCount, startM, diffM) => {
+        if (!isBase && !isPureStandard && overrideInstCount === null && customFirstDateStr) {
+            let endMode = document.getElementById('first-inst-end-mode')?.value || 'shift_all';
+            if (endMode === 'compress_to_end') {
+                let origEndMonth = startM + (stdCount - 1) * freqMonths;
+                return Math.max(1, Math.floor((origEndMonth - diffM) / freqMonths) + 1);
+            }
+        }
+        return stdCount;
+    };
 
     let cDate = new Date(contractDateStr);
 
@@ -5507,16 +5537,6 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         
 
-        let numInst = overrideInstCount !== null ? overrideInstCount : (years * (12 / freqMonths));
-
-        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
-
-        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
-
-        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
-
-        
-
         let startMonth = (freqMonths === 12) ? 13 : ((freqMonths === 6) ? 7 : 4);
 
         let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
@@ -5524,6 +5544,16 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
         let diffMonths = firstDate ? Math.round((firstDate - cDate) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
 
         if (diffMonths < 0) diffMonths = startMonth;
+
+        let stdNumInst = years * (12 / freqMonths);
+
+        let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
+
+        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
+
+        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
+
+        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
 
         
 
@@ -5541,21 +5571,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         pushDP1(0.05, 'Down Payment (5%)');
 
-        
-
-        let cDateObj = new Date(contractDateStr);
-
-        let dp2Year = (cDateObj.getMonth() >= 11 && cDateObj.getDate() > 1) ? cDateObj.getFullYear() + 1 : cDateObj.getFullYear();
-
-        let dp2Date = formatDate(new Date(dp2Year, 11, 1));
-
-        let dp2Months = (dp2Year - cDateObj.getFullYear()) * 12 + 11 - cDateObj.getMonth();
-
-        if (dp2Months < 0) dp2Months = 1;
-
-        flows.push({ id: 'dp2', label: '1st Dec Payment (5%)', date: dp2Date, months: dp2Months, isDP: true, defaultPct: getOverridePct('dp2', 0.05) });
-
-        
+        pushDP2(0.05, 1, '2nd Payment (After 1 Month)');
 
         let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 48));
 
@@ -5573,23 +5589,23 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-        let numInst = overrideInstCount !== null ? overrideInstCount : (years * (12 / freqMonths));
+        let startMonth = (freqMonths === 12) ? 12 : ((freqMonths === 6) ? 6 : 3);
+
+        let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
+
+        let diffMonths = firstDate ? Math.round((firstDate - cDate) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
+
+        if (diffMonths < 0) diffMonths = startMonth;
+
+        let stdNumInst = years * (12 / freqMonths);
+
+        let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
 
         let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
 
         let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
 
         let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
-
-
-
-        let startMonth = (freqMonths === 12) ? 12 : ((freqMonths === 6) ? 6 : 3);
-
-        let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
-
-        let diffMonths = firstDate ? Math.round((firstDate - cDateObj) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
-
-        if (diffMonths < 0) diffMonths = startMonth;
 
         
 
@@ -5640,16 +5656,6 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-        let numInst = overrideInstCount !== null ? overrideInstCount : (years * (12 / freqMonths));
-
-        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
-
-        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
-
-        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
-
-        
-
         let startMonth = (freqMonths === 12) ? 15 : ((freqMonths === 6) ? 9 : 6);
 
         let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
@@ -5657,6 +5663,16 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
         let diffMonths = firstDate ? Math.round((firstDate - cDate) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
 
         if (diffMonths < 0) diffMonths = startMonth;
+
+        let stdNumInst = years * (12 / freqMonths);
+
+        let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
+
+        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
+
+        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
+
+        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
 
         
 
@@ -5701,14 +5717,6 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         pushExtraPayments();
 
-        let numInst = overrideInstCount !== null ? overrideInstCount : (years * (12 / freqMonths));
-
-        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
-
-        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
-
-        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
-
         let startMonth = (freqMonths === 12) ? 12 : ((freqMonths === 6) ? 6 : 3);
 
         let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
@@ -5716,6 +5724,16 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
         let diffMonths = firstDate ? Math.round((firstDate - cDate) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
 
         if (diffMonths < 0) diffMonths = startMonth;
+
+        let stdNumInst = years * (12 / freqMonths);
+
+        let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
+
+        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
+
+        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
+
+        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
 
         for (let i = 0; i < numInst; i++) {
 
@@ -5762,16 +5780,6 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-        let numInst = overrideInstCount !== null ? overrideInstCount : (freqMonths === 3 ? (years * 4 - 1) : (years * (12 / freqMonths)));
-
-        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
-
-        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
-
-        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
-
-        
-
         let startMonth = (freqMonths === 12) ? 15 : ((freqMonths === 6) ? 9 : 6);
 
         let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
@@ -5779,6 +5787,16 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
         let diffMonths = firstDate ? Math.round((firstDate - cDate) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
 
         if (diffMonths < 0) diffMonths = startMonth;
+
+        let stdNumInst = freqMonths === 3 ? (years * 4 - 1) : (years * (12 / freqMonths));
+
+        let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
+
+        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
+
+        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
+
+        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
 
         
 
@@ -6564,7 +6582,8 @@ function calculateCustomFlows(price, template, options = {}) {
     let _durY = parseInt(document.getElementById('duration-years')?.value) || 8;
     allInstFlows.forEach((f, idx) => {
 
-        if (currentProject === 'Perla' && instsPerYear === 4 && typeof f.months === 'number' && !isNaN(f.months)) {
+        let _hasCustomFirst = !!(document.getElementById('first-inst-date')?.value);
+        if (currentProject === 'Perla' && instsPerYear === 4 && !_hasCustomFirst && typeof f.months === 'number' && !isNaN(f.months)) {
             f._instYear = Math.min(_durY, Math.max(1, Math.ceil(f.months / 12)));
         } else {
             f._instYear = Math.floor(idx / instsPerYear) + 1;
