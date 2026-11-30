@@ -614,6 +614,17 @@ function setProject(proj) {
 
     window.currentProject = currentProject;
 
+    let excelChainedDate = (baseStr, totalMonths, step = 3) => {
+        let cur = baseStr;
+        let rem = totalMonths;
+        while (rem >= step) {
+            cur = formatDate(addMonths(cur, step));
+            rem -= step;
+        }
+        if (rem > 0) cur = formatDate(addMonths(cur, rem));
+        return cur;
+    };
+
     if (currentProject === 'Zomra') {
 
         discountRates = {
@@ -1136,6 +1147,17 @@ window.renderFixedTargetMilestonesCheckboxes = function() {
     if (currentProject !== 'Sky Ridge') {
         items.push({ id: 'dp2', label: (currentProject === 'Zomra') ? 'المقدم الثاني (2.5%)' : 'المقدم الثاني (5%)' });
     }
+    let excelChainedDate = (baseStr, totalMonths, step = 3) => {
+        let cur = baseStr;
+        let rem = totalMonths;
+        while (rem >= step) {
+            cur = formatDate(addMonths(cur, step));
+            rem -= step;
+        }
+        if (rem > 0) cur = formatDate(addMonths(cur, rem));
+        return cur;
+    };
+
     if (currentProject === 'Zomra') {
         items.push({ id: 'addl', label: 'دفعة 6 شهور (5%)' });
         items.push({ id: 'deliv', label: 'دفعة الاستلام (5%)' });
@@ -4651,6 +4673,17 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
     
 
+    let excelChainedDate = (baseStr, totalMonths, step = 3) => {
+        let cur = baseStr;
+        let rem = totalMonths;
+        while (rem >= step) {
+            cur = formatDate(addMonths(cur, step));
+            rem -= step;
+        }
+        if (rem > 0) cur = formatDate(addMonths(cur, rem));
+        return cur;
+    };
+
     if (currentProject === 'Zomra') {
 
         if (f.isMnt) {
@@ -5407,6 +5440,17 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
+    let excelChainedDate = (baseStr, totalMonths, step = 3) => {
+        let cur = baseStr;
+        let rem = totalMonths;
+        while (rem >= step) {
+            cur = formatDate(addMonths(cur, step));
+            rem -= step;
+        }
+        if (rem > 0) cur = formatDate(addMonths(cur, rem));
+        return cur;
+    };
+
     if (currentProject === 'Zomra') {
 
         pushDP1(0.025, 'Down Payment');
@@ -5487,7 +5531,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             let m = diffMonths + i * freqMonths;
 
-            let dStr = customFirstDateStr ? formatDate(addMonths(customFirstDateStr, i * freqMonths)) : formatDate(addMonths(contractDateStr, m));
+            let dStr = customFirstDateStr ? excelChainedDate(customFirstDateStr, i * freqMonths, freqMonths) : (m >= 1 ? excelChainedDate(formatDate(addMonths(contractDateStr, 1)), m - 1, 3) : formatDate(addMonths(contractDateStr, m)));
 
             flows.push({ id: 'inst_' + i, label: 'Installment ' + (i+1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct });
 
@@ -5553,7 +5597,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             let m = diffMonths + i * freqMonths;
 
-            let dStr = customFirstDateStr ? formatDate(addMonths(customFirstDateStr, i * freqMonths)) : formatDate(addMonths(contractDateStr, m));
+            let dStr = customFirstDateStr ? excelChainedDate(customFirstDateStr, i * freqMonths, freqMonths) : excelChainedDate(contractDateStr, m, 3);
 
             let stdInstPct = (currentProject === 'Zomra') ? (0.85 / numInst) : (0.90 / numInst);
         flows.push({ id: 'inst_' + i, label: 'Installment ' + (i+1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct, exactPct: defaultInstPct, _standardBasePct: stdInstPct });
@@ -5620,7 +5664,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             let m = diffMonths + i * freqMonths;
 
-            let dStr = customFirstDateStr ? formatDate(addMonths(customFirstDateStr, i * freqMonths)) : formatDate(addMonths(contractDateStr, m));
+            let dStr = customFirstDateStr ? excelChainedDate(customFirstDateStr, i * freqMonths, freqMonths) : excelChainedDate(contractDateStr, m, 3);
 
             let stdInstPct = (currentProject === 'Zomra') ? (0.85 / numInst) : (0.90 / numInst);
         flows.push({ id: 'inst_' + i, label: 'Installment ' + (i+1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct, exactPct: defaultInstPct, _standardBasePct: stdInstPct });
@@ -5677,7 +5721,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             let m = diffMonths + i * freqMonths;
 
-            let dStr = customFirstDateStr ? formatDate(addMonths(customFirstDateStr, i * freqMonths)) : formatDate(addMonths(contractDateStr, m));
+            let dStr = customFirstDateStr ? excelChainedDate(customFirstDateStr, i * freqMonths, freqMonths) : excelChainedDate(contractDateStr, m, 3);
 
             let stdInstPct = (currentProject === 'Zomra') ? (0.85 / numInst) : (0.90 / numInst);
         flows.push({ id: 'inst_' + i, label: 'Installment ' + (i+1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct, exactPct: defaultInstPct, _standardBasePct: stdInstPct });
@@ -5742,7 +5786,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             let m = diffMonths + i * freqMonths;
 
-            let dStr = customFirstDateStr ? formatDate(addMonths(customFirstDateStr, i * freqMonths)) : formatDate(addMonths(contractDateStr, m));
+            let dStr = customFirstDateStr ? excelChainedDate(customFirstDateStr, i * freqMonths, freqMonths) : excelChainedDate(contractDateStr, m, 3);
 
             let stdInstPct = (currentProject === 'Zomra') ? (0.85 / numInst) : (0.90 / numInst);
         flows.push({ id: 'inst_' + i, label: 'Installment ' + (i+1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct, exactPct: defaultInstPct, _standardBasePct: stdInstPct });
@@ -9112,6 +9156,17 @@ window.meltState = window.meltState || {};
 
 function getMilestoneDefs() {
     let years = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let excelChainedDate = (baseStr, totalMonths, step = 3) => {
+        let cur = baseStr;
+        let rem = totalMonths;
+        while (rem >= step) {
+            cur = formatDate(addMonths(cur, step));
+            rem -= step;
+        }
+        if (rem > 0) cur = formatDate(addMonths(cur, rem));
+        return cur;
+    };
+
     if (currentProject === 'Zomra') {
         let list = [];
         list.push({ id: 'dp1', label: 'المقدم الأول (DP1)', defaultPct: 2.5, month: 0 });
