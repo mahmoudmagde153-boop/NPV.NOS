@@ -4869,9 +4869,8 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
             let [fy, fm, fd] = f.date.split('-').map(Number);
 
-            let [cy, cm, cd] = contractDateStr.split('-').map(Number);
-
-            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - Date.UTC(cy, cm - 1, cd)) / 86400000);
+            // NPV Calculator-Jirian.xlsm Sheet1!A5 is fixed at 2025-12-29 (serial 46020)
+            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - Date.UTC(2025, 11, 29)) / 86400000);
 
             if (diffDays < 0) diffDays = 0;
 
@@ -14629,7 +14628,8 @@ window.showToast = function(msg, isSuccess = true) {
 
 window.mapFlowsToExcelGrid = function(flows) {
     let isZomra = (currentProject === 'Zomra');
-    let totalTemplateRows = isZomra ? 43 : 42;
+    let isSky = (currentProject === 'Sky Ridge');
+    let totalTemplateRows = isZomra ? 43 : (isSky ? 41 : 42);
     let grid = new Array(totalTemplateRows).fill(null);
     if (!flows || flows.length === 0) return grid;
 
@@ -14649,9 +14649,9 @@ window.mapFlowsToExcelGrid = function(flows) {
     );
 
     if (currentProject === 'Sky Ridge') {
-        if (dp1Flow) grid[1] = dp1Flow; // S17 is DP1 (S16 is blank)
+        if (dp1Flow) grid[0] = dp1Flow; // Row 17 is DP1 in SKY RIDGE sheet (rows 17..57 = 41 rows)
         if (standaloneExtras.length === 0) {
-            let startOffset = (freqMonths === 12) ? 5 : ((freqMonths === 6) ? 3 : 2);
+            let startOffset = (freqMonths === 12) ? 4 : ((freqMonths === 6) ? 2 : 1);
             let step = (freqMonths === 12) ? 4 : ((freqMonths === 6) ? 2 : 1);
             instFlows.forEach((inst, idx) => {
                 let targetIdx = startOffset + (idx * step);
@@ -14660,7 +14660,7 @@ window.mapFlowsToExcelGrid = function(flows) {
         } else {
             let chrono = [...instFlows, ...standaloneExtras].sort((a, b) => (a.months - b.months) || (new Date(a.date) - new Date(b.date)));
             chrono.forEach((f, idx) => {
-                let targetIdx = 2 + idx;
+                let targetIdx = 1 + idx;
                 if (targetIdx < totalTemplateRows) grid[targetIdx] = f;
             });
         }
@@ -14728,7 +14728,8 @@ window.mapFlowsToExcelGrid = function(flows) {
 window.formatFlowsToExcelRows = function(flows, offerPrice) {
     if (!flows || flows.length === 0) return '';
     let isZomra = (currentProject === 'Zomra');
-    let totalTemplateRows = isZomra ? 43 : 42;
+    let isSky = (currentProject === 'Sky Ridge');
+    let totalTemplateRows = isZomra ? 43 : (isSky ? 41 : 42);
     let price = offerPrice || window.lastCalculatedPrice || basePriceCache || 0;
 
     let formatFlowPct = (f) => {
@@ -14771,7 +14772,7 @@ window.formatFlowsToExcelRows = function(flows, offerPrice) {
     let diff = 1.0 - sumCheck;
     if (Math.abs(diff) > 1e-9 && Math.abs(diff) < 1e-4) {
         for (let i = totalTemplateRows - 1; i >= 0; i--) {
-            let isMilestoneRow = (i === 0 || i === 1 || (isZomra && i === 3));
+            let isMilestoneRow = (i === 0 || (i === 1 && !isSky) || (isZomra && i === 3));
             if (!isMilestoneRow && excelRows[i] !== '0%') {
                 let curVal = parseFloat(excelRows[i].replace('%', ''));
                 let adjVal = curVal + (diff * 100.0);
@@ -14872,8 +14873,9 @@ window.copyExcelPercentages = function(btn) {
         }
     }
     let isZomra = (currentProject === 'Zomra');
-    let totalRows = isZomra ? 43 : 42;
-    let rowRange = isZomra ? 'S16:S58 (43 صف)' : 'S16:S57 (42 صف)';
+    let isSky = (currentProject === 'Sky Ridge');
+    let totalRows = isZomra ? 43 : (isSky ? 41 : 42);
+    let rowRange = isZomra ? 'S16:S58 (43 صف)' : (isSky ? 'S17:S57 (41 صف)' : 'S16:S57 (42 صف)');
     let textToCopy = window.getExcelPercentagesText(false);
     if (!textToCopy) {
         window.showToast('⚠️ لا توجد بيانات جدول لنسخها حالياً.', false);
@@ -14892,8 +14894,8 @@ window.copyExcelPercentages = function(btn) {
         }, 2200);
     }
     let isFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
-    let startRowCell = 'L16';
-    let sStartCell = 'S16';
+    let startRowCell = isSky ? 'L17' : 'L16';
+    let sStartCell = isSky ? 'S17' : 'S16';
     let targetPriceVal = document.getElementById('target-price-val')?.value;
     let targetPctVal = document.getElementById('target-pct-val')?.value;
     let hasTarget = (targetPriceVal && parseFloat(targetPriceVal) > 0) || (targetPctVal && parseFloat(targetPctVal) !== 0);
@@ -14945,7 +14947,11 @@ window.copyExcelDates = function(btn) {
     }
     let lines = textToCopy.split('\r\n').filter(Boolean);
     let isZomra = (currentProject === 'Zomra');
-    let dateRange = isZomra ? 'R16:R58 أو D16:D58 (43 صف)' : 'R16:R57 أو D16:D57 (42 صف)';
+    let isSky = (currentProject === 'Sky Ridge');
+    let dateRange = isZomra ? 'R16:R58 أو D16:D58 (43 صف)' : (isSky ? 'R17:R57 أو D17:D57 (41 صف)' : 'R16:R57 أو D16:D57 (42 صف)');
+    let startDateCell = isSky ? 'R17' : 'R16';
+    let startSheetDateCell = isSky ? 'D17' : 'D16';
+    let startPctCell = isSky ? 'S17 (أو L17)' : 'S16 (أو L16)';
     let originalBtnText = btn ? btn.innerHTML : '';
     if (btn) {
         btn.innerHTML = '✓ تم نسخ التواريخ!';
@@ -14958,8 +14964,8 @@ window.copyExcelDates = function(btn) {
     let doCopy = () => {
         let msg = `📅 تم نسخ تواريخ السداد للإكسيل (${dateRange}) بنجاح (${lines.length} صف)!\n\n` +
                   `1. تأكد أن الخلية ${(currentProject === 'Sky Ridge') ? 'O10' : 'O9'} = 2 (نمط Flexible) في الإكسيل.\n` +
-                  `2. قف على الخلية R16 (في شيتات Smart) أو D16 (في الشيت الرئيسي) واضغط Ctrl+V للصق التواريخ.\n` +
-                  `3. ثم انسخ النسب والصقها في S16 (أو L16) واضغط Calculate.`;
+                  `2. قف على الخلية ${startDateCell} (في شيتات Smart) أو ${startSheetDateCell} (في الشيت الرئيسي) واضغط Ctrl+V للصق التواريخ.\n` +
+                  `3. ثم انسخ النسب والصقها في ${startPctCell} واضغط Calculate.`;
         if (window.showToast) window.showToast(msg, true, 7000);
         alert(msg);
     };
