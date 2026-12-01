@@ -3610,6 +3610,9 @@ function resetCustomInputs() {
 
     if (manualActionEl) manualActionEl.value = 'discount';
 
+    let manualModeEl = document.getElementById('manual-discount-mode');
+    if (manualModeEl) manualModeEl.value = 'stack_npv';
+
     if (window.onManualActionChange) window.onManualActionChange();
 
     let manualInfoEl = document.getElementById('manual-discount-info');
@@ -6755,6 +6758,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
     let targetIsMilestones = (fixedTargetMode === 'specific_milestones' && targetMilestoneIds.length > 0);
 
+    if (hasFixedInst && targetIsDelivery) {
+        let hasDelivInFlows = flows.some(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
+        if (!hasDelivInFlows) {
+            let cdStr = document.getElementById('contract-date')?.value || formatDate(new Date());
+            let dDateStr = formatDate(addMonths(cdStr, delivMonth));
+            flows.push({ id: 'deliv', label: 'Delivery Payment', date: dDateStr, months: delivMonth, isDP: true, defaultPct: 0, exactPct: 0, amount: 0 });
+        }
+    }
+
     
 
     let targetFlows = [];
@@ -8129,7 +8141,7 @@ function applyPerfectPercentages(flows, totalAmt) {
         {
             if (f.scenarioPct !== undefined && f.scenarioPct !== null) {
                 f._trueExactPct = f.scenarioPct;
-            } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash) {
+            } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash && !f._isYearEndBalloon) {
                 f._trueExactPct = f._exactFixedPct / 100.0;
             } else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._exactFixedVal && !f._isFixedCash) {
                 f._trueExactPct = f.defaultPct;
@@ -11388,33 +11400,33 @@ function calculate() {
 
         let manualDiscAmt = 0;
         let manualDiscPct = 0;
+        let manualMode = document.getElementById('manual-discount-mode')?.value || 'stack_npv';
         let finalOfferPrice = bestPrice;
 
-        
-
         if (hasManualDiscount) {
+            let manualRefPrice = (manualMode === 'override_base') ? basePriceCache : bestPrice;
 
             if (manualDiscType === 'pct') {
 
                 manualDiscPct = manualDiscVal;
 
-                manualDiscAmt = bestPrice * (manualDiscVal / 100);
+                manualDiscAmt = manualRefPrice * (manualDiscVal / 100);
 
             } else {
 
                 manualDiscAmt = manualDiscVal;
 
-                manualDiscPct = bestPrice > 0 ? (manualDiscVal / bestPrice) * 100 : 0;
+                manualDiscPct = manualRefPrice > 0 ? (manualDiscVal / manualRefPrice) * 100 : 0;
 
             }
 
             if (manualAction === 'increase') {
 
-                finalOfferPrice = bestPrice + manualDiscAmt;
+                finalOfferPrice = manualRefPrice + manualDiscAmt;
 
             } else {
 
-                finalOfferPrice = Math.max(0, bestPrice - manualDiscAmt);
+                finalOfferPrice = Math.max(0, manualRefPrice - manualDiscAmt);
 
             }
 
@@ -11610,18 +11622,19 @@ function calculate() {
             if (hasManualDiscount) {
 
                 manualInfoEl.style.display = 'block';
+                let modeTag = (manualMode === 'override_base') ? ' (على السعر الأساسي فقط — بدون NPV)' : ' (مدمجة مع نتيجة الـ NPV)';
 
                 if (manualAction === 'increase') {
 
                     manualInfoEl.style.color = '#f39c12';
 
-                    manualInfoEl.innerHTML = `✅ تم تطبيق زيادة يدوية: <strong>+${manualDiscPct.toFixed(2)}%</strong> (+${formatCurr(manualDiscAmt)}) — السعر بعد الزيادة: <strong>${formatCurr(finalOfferPrice)}</strong>`;
+                    manualInfoEl.innerHTML = `✅ تم تطبيق زيادة يدوية${modeTag}: <strong>+${manualDiscPct.toFixed(2)}%</strong> (+${formatCurr(manualDiscAmt)}) — السعر بعد الزيادة: <strong>${formatCurr(finalOfferPrice)}</strong>`;
 
                 } else {
 
                     manualInfoEl.style.color = '#2ecc71';
 
-                    manualInfoEl.innerHTML = `✅ تم تطبيق خصم يدوي: <strong>-${manualDiscPct.toFixed(2)}%</strong> (-${formatCurr(manualDiscAmt)}) — السعر بعد الخصم: <strong>${formatCurr(finalOfferPrice)}</strong>`;
+                    manualInfoEl.innerHTML = `✅ تم تطبيق خصم يدوي${modeTag}: <strong>-${manualDiscPct.toFixed(2)}%</strong> (-${formatCurr(manualDiscAmt)}) — السعر بعد الخصم: <strong>${formatCurr(finalOfferPrice)}</strong>`;
 
                 }
 
@@ -12320,6 +12333,9 @@ window.clearManualDiscount = function() {
 
     if (actionEl) actionEl.value = 'discount';
 
+    let modeEl = document.getElementById('manual-discount-mode');
+    if (modeEl) modeEl.value = 'stack_npv';
+
     if (window.onManualActionChange) window.onManualActionChange();
 
     let info = document.getElementById('manual-discount-info');
@@ -12756,7 +12772,7 @@ function buildExportPlanHtml(opts) {
 
 
 
-    let mntTotal = price * 0.08;
+    let mntTotal = price * (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
 
     let incPct = (price - basePriceCache) / basePriceCache;
 
@@ -13535,7 +13551,7 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
     let basePrice = basePriceCache || 0;
 
-    let mntTotal = basePrice * 0.08;
+    let mntTotal = basePrice * (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
 
     let incAmt = offerPrice - basePrice;
 
@@ -14030,7 +14046,7 @@ function exportExcelFallback(offerPrice) {
 
     let basePrice = basePriceCache || 0;
 
-    let mntTotal = basePrice * 0.08;
+    let mntTotal = basePrice * (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
 
     let incAmt = offerPrice - basePrice;
 
@@ -14738,9 +14754,9 @@ window.formatFlowsToExcelRows = function(flows, offerPrice) {
 
         if (f.scenarioPct !== undefined && f.scenarioPct !== null) {
             exactPct = f.scenarioPct * 100;
-        } else if (!f.isMerged && f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash) {
+        } else if (!f.isMerged && f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash && !f._isYearEndBalloon) {
             exactPct = f._exactFixedPct;
-        } else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
+        } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
             exactPct = f.defaultPct * 100;
         } else if (price > 0 && f.amount > 0) {
             let ratioPct = (f.amount / price) * 100;
@@ -14812,9 +14828,9 @@ window.getExcelPercentagesText = function(isRawActiveOnly = false) {
             let exactPct = null;
             if (f.scenarioPct !== undefined && f.scenarioPct !== null) {
                 exactPct = f.scenarioPct * 100;
-            } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash) {
+            } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash && !f._isYearEndBalloon) {
                 exactPct = f._exactFixedPct;
-            } else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
+            } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
                 exactPct = f.defaultPct * 100;
             } else {
                 let amt = Math.round(f.amount || 0);
@@ -14996,7 +15012,7 @@ window.copyTableTSV = function(btn) {
             exactPct = f.scenarioPct * 100;
         } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash) {
             exactPct = f._exactFixedPct;
-        } else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
+        } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
             exactPct = f.defaultPct * 100;
         } else if (f.exactPct !== undefined && f.exactPct !== null && f.exactPct > 0 && !f._isFixedCash) {
             exactPct = f.exactPct * 100;

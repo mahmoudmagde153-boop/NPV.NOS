@@ -1192,6 +1192,14 @@
 
                     </div>
 
+                    <div class="input-group" style="margin-top: 10px;">
+                        <label style="font-size: 0.85rem;">طريقة تطبيق الخصم / الزيادة اليدوية (Application Mode)</label>
+                        <select id="manual-discount-mode" onchange="delayedCalculate()" style="padding: 8px; font-weight: 500;">
+                            <option value="stack_npv" selected>🔗 دمج مع خصم/زيادة الـ NPV (يُضاف على أو يُخصم من النتيجة المحسوبة)</option>
+                            <option value="override_base">🎯 تطبيق على السعر الأساسي فقط (إلغاء خصم/زيادة الـ NPV واللعب بحرية)</option>
+                        </select>
+                    </div>
+
                     <div id="manual-discount-info" style="margin-top: 8px; font-size: 0.85rem; color: #2ecc71; display: none;"></div>
 
                 </div>
@@ -1661,7 +1669,7 @@
 
 
 
-    <script src="app_v46.js?v=20261201_v87_skyridge_dp_row17"></script>
+    <script src="app_v46.js?v=20261201_v88_fixed_manual_sky"></script>
 
 
 
