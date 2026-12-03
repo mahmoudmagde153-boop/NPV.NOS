@@ -6822,16 +6822,8 @@ function calculateCustomFlows(price, template, options = {}) {
     // In Excel NPV model: Neutral installments retain Price * defaultPct!
     let neutralFlows = allInstFlows.filter(f => !fixedFlows.includes(f) && !targetFlows.includes(f));
     let getNeutralFlowAmt = (f) => {
-        let stdPct = f._standardBasePct || f.defaultPct;
-        if (f.isMerged) {
-            let msPct = (f._mergedDelivAmt !== undefined && price > 0) ? (f._mergedDelivAmt / price) : (f._delivDefaultPct || 0);
-            if (stdPct !== undefined && stdPct > msPct + 1e-6) {
-                return price * (stdPct - msPct);
-            }
-            return normalBaseInstAmt;
-        }
-        if (stdPct !== undefined && stdPct > 0) {
-            return price * stdPct;
+        if (distMode !== 'auto' && nPre > 0 && nPost > 0 && instAmtPre > 0 && instAmtPost > 0) {
+            return (f.months <= delivMonth) ? instAmtPre : instAmtPost;
         }
         return normalBaseInstAmt;
     };
