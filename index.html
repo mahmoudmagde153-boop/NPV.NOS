@@ -59,6 +59,7 @@
                 <button type="button" class="mode-btn active" id="mode-sales-btn" onclick="setStudioMode('sales')" title="عرض مبسط ومنظم للطلب دون تشتت">⚡ وضع المبيعات المنظم</button>
                 <button type="button" class="mode-btn" id="mode-manager-btn" onclick="setStudioMode('manager')" title="عرض كافة الأدوات والتحليلات دفعة واحدة">🔬 وضع التحليل الموسع</button>
             </div>
+            <button class="btn btn-outline" onclick="openExcelUpdaterModal()" style="font-size:0.85rem; padding: 6px 12px; color: #38bdf8; border-color: rgba(56,189,248,0.45);" title="رفع شيت إكسيل NPV لتحديث نسب المشروع تلقائياً">📥 تحديث من الإكسيل</button>
             <button class="btn btn-outline" onclick="openRatesModal()" style="font-size:0.85rem; padding: 6px 12px;">⚙️ Rates</button>
             <button class="btn btn-outline" onclick="resetCustomInputs()" style="font-size:0.85rem; padding: 6px 12px; color: #f59e0b; border-color: rgba(245,158,11,0.4);">🔄 طلب جديد</button>
         </div>
@@ -1616,6 +1617,43 @@
 
     </div>
 
+    <div class="modal-overlay" id="excel-updater-modal">
+        <div class="modal-content" style="max-width: 680px; width: 95%; direction: rtl; text-align: right;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="color: #38bdf8; margin: 0;">📥 تحديث نسب المشروع تلقائياً من شيت الإكسيل</h3>
+                <button class="btn btn-outline" onclick="closeExcelUpdaterModal()" style="padding: 4px 10px;">✕</button>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0; line-height: 1.6;">
+                ارفع أي شيت إكسيل NPV جديد (<code style="color:#93c5fd;">.xlsm / .xlsx</code>) ليقوم السيستم تلقائياً بقراءة نسب الـ <strong>Adjust</strong> ونسب الـ <strong>Flexible</strong> وتاريخ الأساس ومعادلة دفعة الـ 6 شهور ومقارنتها بالحالي وتحديث المشروع فوراً.
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; margin-bottom: 12px;">
+                <div class="input-group">
+                    <label style="font-size: 0.85rem;">المشروع المستهدف للتحديث</label>
+                    <select id="excel-updater-project" style="padding: 8px;">
+                        <option value="Zomra">🏢 زمرة — Zomra</option>
+                        <option value="Perla">💎 بيرلا — Perla</option>
+                        <option value="ORB">🌐 أورب — ORB</option>
+                        <option value="Jirian">🏛️ جيريان — Jirian</option>
+                        <option value="Sky Ridge">🏔️ سكاي ريدج — Sky Ridge</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label style="font-size: 0.85rem;">اختر ملف الإكسيل (.xlsm / .xlsx)</label>
+                    <input type="file" id="excel-updater-file" accept=".xlsm,.xlsx,.xls" onchange="handleExcelUpdaterFile(this)" style="padding: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; color: var(--text-main);">
+                </div>
+            </div>
+            <div id="excel-updater-status" style="display:none; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; margin-bottom: 10px;"></div>
+            <div id="excel-updater-preview" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.2); display: none; font-size: 0.84rem;"></div>
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;">
+                <button type="button" class="btn btn-outline" onclick="resetExcelProjectOverride()" style="font-size: 0.82rem; color: #f59e0b; border-color: rgba(245,158,11,0.4);">↩️ استرجاع الافتراضي لهذا المشروع</button>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-outline" onclick="closeExcelUpdaterModal()">إغلاق</button>
+                    <button type="button" class="btn btn-primary" id="excel-updater-apply-btn" onclick="applyExcelUpdaterChanges()" disabled style="opacity: 0.5;">✅ تطبيق وحفظ التحديث</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 
     <!-- Hidden Export Template -->
@@ -1669,7 +1707,7 @@
 
 
 
-    <script src="app_v46.js?v=20261203_v89_neutral_merged_fix"></script>
+    <script src="app_v46.js?v=20261204_v90_zomra_dec_excel_updater"></script>
 
 
 

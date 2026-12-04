@@ -15,13 +15,25 @@ let typingTimer;
 
 
 
-let discountRates = {
+window.EXCEL_OVERRIDES_KEY = 'nos_npv_excel_overrides_v1';
+window.projectExcelOverrides = (() => {
+    try {
+        let raw = localStorage.getItem(window.EXCEL_OVERRIDES_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+})();
 
-    0: 21, 1: 21, 2: 20, 3: 19, 4: 18, 5: 17,
-
-    6: 16, 7: 15, 8: 14, 9: 13, 10: 12, 11: 12, 12: 12, 13: 12, 14: 12, 15: 12
-
+window.getBuiltinProjectRates = function(proj) {
+    if (proj === 'Zomra') {
+        return { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10, 13: 10, 14: 10, 15: 10 };
+    } else if (proj === 'Jirian') {
+        return { 0: 19, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 };
+    } else {
+        return { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 };
+    }
 };
+
+let discountRates = Object.assign({}, window.getBuiltinProjectRates('Zomra'), (window.projectExcelOverrides['Zomra'] && window.projectExcelOverrides['Zomra'].adjustRates) || {});
 
 
 
@@ -625,37 +637,11 @@ function setProject(proj) {
         return cur;
     };
 
-    if (currentProject === 'Zomra') {
-
-        discountRates = {
-
-            0: 21, 1: 21, 2: 20, 3: 19, 4: 18, 5: 17,
-
-            6: 16, 7: 15, 8: 14, 9: 13, 10: 12, 11: 12, 12: 12, 13: 12, 14: 12, 15: 12
-
-        };
-
-    } else if (currentProject === 'Perla' || currentProject === 'ORB' || currentProject === 'Sky Ridge') {
-
-        discountRates = {
-
-            0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11,
-
-            6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9
-
-        };
-
-    } else {
-
-        discountRates = {
-
-            0: 19, 1: 18, 2: 15, 3: 13, 4: 10,
-
-            5: 10, 6: 9, 7: 9, 8: 9, 9: 9, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9
-
-        };
-
-    }
+    discountRates = Object.assign(
+        {},
+        window.getBuiltinProjectRates(currentProject),
+        (window.projectExcelOverrides && window.projectExcelOverrides[currentProject] && window.projectExcelOverrides[currentProject].adjustRates) || {}
+    );
 
     let basePriceInput = document.getElementById('base-price');
 
@@ -4776,37 +4762,44 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
         if (isFlexible) {
 
+            let ov = window.projectExcelOverrides && window.projectExcelOverrides['Zomra'];
             let [fy, fm, fd] = f.date.split('-').map(Number);
+            let originUtc;
+            if (ov && ov.flexOriginDate) {
+                if (ov.flexOriginDate === 'contract') {
+                    let [cy, cm, cd] = contractDateStr.split('-').map(Number);
+                    originUtc = Date.UTC(cy, cm - 1, cd);
+                } else {
+                    let [oy, om, od] = ov.flexOriginDate.split('-').map(Number);
+                    originUtc = Date.UTC(oy, om - 1, od);
+                }
+            } else {
+                // NPV Calculator-Zomra - Dec New payment plan.xlsm Sheet1!A5 is fixed at 2025-12-29 (serial 46020)
+                originUtc = Date.UTC(2025, 11, 29);
+            }
 
-            // Zomra Excel Sheet1 discount factor is indexed daily starting from serial 46020 (Dec 29, 2025)
-
-            let [cy, cm, cd] = contractDateStr.split('-').map(Number);
-
-            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - Date.UTC(cy, cm - 1, cd)) / 86400000);
-
+            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - originUtc) / 86400000);
             if (diffDays < 0) diffDays = 0;
 
             let r;
-
-            if (diffDays < 368) r = 0.21;
-
-            else if (diffDays < 1068) r = 0.20;
-
-            else if (diffDays < 1433) r = 0.19;
-
-            else if (diffDays < 1798) r = 0.18;
-
-            else if (diffDays < 2163) r = 0.17;
-
-            else if (diffDays < 2529) r = 0.16;
-
-            else if (diffDays < 2894) r = 0.15;
-
-            else if (diffDays < 3349) r = 0.14;
-
-            else if (diffDays < 3715) r = 0.13;
-
-            else r = 0.12;
+            if (ov && Array.isArray(ov.flexCurve) && ov.flexCurve.length > 0) {
+                r = ov.flexCurve[ov.flexCurve.length - 1].r;
+                for (let step of ov.flexCurve) {
+                    if (step.maxDays === null || step.maxDays === undefined || diffDays < step.maxDays) {
+                        r = step.r;
+                        break;
+                    }
+                }
+            } else {
+                if (diffDays < 368) r = 0.21;
+                else if (diffDays < 457) r = 0.20;
+                else if (diffDays < 733) r = 0.19;
+                else if (diffDays < 1068) r = 0.16;
+                else if (diffDays < 1099) r = 0.15;
+                else if (diffDays < 1464) r = 0.14;
+                else if (diffDays < 1798) r = 0.11;
+                else r = 0.10;
+            }
 
             f.rate = r;
 
@@ -4830,9 +4823,11 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
             } else if (f.id === 'addl') {
 
+                let ov = window.projectExcelOverrides && window.projectExcelOverrides['Zomra'];
+                let addlFrac = (ov && ov.addlFraction > 0) ? ov.addlFraction : (6 / 12);
                 f.period = 2;
 
-                f.pvFactor = 1 / Math.pow(1 + rate * 5 / 12, 2);
+                f.pvFactor = 1 / Math.pow(1 + rate * addlFrac, 2);
 
                 f.pv = (f.amount || 0) * f.pvFactor;
 
@@ -4870,26 +4865,43 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
         if (isFlexible) {
 
+            let ov = window.projectExcelOverrides && window.projectExcelOverrides['Jirian'];
             let [fy, fm, fd] = f.date.split('-').map(Number);
+            let originUtc;
+            if (ov && ov.flexOriginDate) {
+                if (ov.flexOriginDate === 'contract') {
+                    let [cy, cm, cd] = contractDateStr.split('-').map(Number);
+                    originUtc = Date.UTC(cy, cm - 1, cd);
+                } else {
+                    let [oy, om, od] = ov.flexOriginDate.split('-').map(Number);
+                    originUtc = Date.UTC(oy, om - 1, od);
+                }
+            } else {
+                // NPV Calculator-Jirian.xlsm Sheet1!A5 is fixed at 2025-12-29 (serial 46020)
+                originUtc = Date.UTC(2025, 11, 29);
+            }
 
-            // NPV Calculator-Jirian.xlsm Sheet1!A5 is fixed at 2025-12-29 (serial 46020)
-            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - Date.UTC(2025, 11, 29)) / 86400000);
+            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - originUtc) / 86400000);
 
             if (diffDays < 0) diffDays = 0;
 
             let r;
-
-            if (diffDays < 54) r = 0.19;
-
-            else if (diffDays < 419) r = 0.18;
-
-            else if (diffDays < 784) r = 0.15;
-
-            else if (diffDays < 1150) r = 0.13;
-
-            else if (diffDays < 1880) r = 0.10;
-
-            else r = 0.09;
+            if (ov && Array.isArray(ov.flexCurve) && ov.flexCurve.length > 0) {
+                r = ov.flexCurve[ov.flexCurve.length - 1].r;
+                for (let step of ov.flexCurve) {
+                    if (step.maxDays === null || step.maxDays === undefined || diffDays < step.maxDays) {
+                        r = step.r;
+                        break;
+                    }
+                }
+            } else {
+                if (diffDays < 54) r = 0.19;
+                else if (diffDays < 419) r = 0.18;
+                else if (diffDays < 784) r = 0.15;
+                else if (diffDays < 1150) r = 0.13;
+                else if (diffDays < 1880) r = 0.10;
+                else r = 0.09;
+            }
 
             f.rate = r;
 
@@ -4913,27 +4925,27 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
                 if (pmt <= 4) {
 
-                    f.rate = 0.19;
+                    f.rate = (discountRates[1] !== undefined ? discountRates[1] : 19) / 100;
 
                 } else if (pmt <= 8) {
 
-                    f.rate = 0.16;
+                    f.rate = (discountRates[2] !== undefined ? discountRates[2] : 16) / 100;
 
                 } else if (pmt <= 12) {
 
-                    f.rate = 0.14;
+                    f.rate = (discountRates[3] !== undefined ? discountRates[3] : 14) / 100;
 
                 } else if (pmt <= 20) {
 
-                    f.rate = 0.11;
+                    f.rate = (discountRates[4] !== undefined ? discountRates[4] : 11) / 100;
 
                 } else if (pmt <= 36) {
 
-                    f.rate = 0.10;
+                    f.rate = (discountRates[6] !== undefined ? discountRates[6] : 10) / 100;
 
                 } else {
 
-                    f.rate = 0.09;
+                    f.rate = (discountRates[10] !== undefined ? discountRates[10] : 9) / 100;
 
                 }
 
@@ -4971,17 +4983,32 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
         if (isFlexible) {
 
+            let ov = window.projectExcelOverrides && window.projectExcelOverrides[currentProject];
             let [fy, fm, fd] = f.date.split('-').map(Number);
+            let originUtc;
+            if (ov && ov.flexOriginDate && ov.flexOriginDate !== 'contract') {
+                let [oy, om, od] = ov.flexOriginDate.split('-').map(Number);
+                originUtc = Date.UTC(oy, om - 1, od);
+            } else {
+                let [cy, cm, cd] = contractDateStr.split('-').map(Number);
+                originUtc = Date.UTC(cy, cm - 1, cd);
+            }
 
-            let [cy, cm, cd] = contractDateStr.split('-').map(Number);
-
-            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - Date.UTC(cy, cm - 1, cd)) / 86400000);
+            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - originUtc) / 86400000);
 
             if (diffDays < 0) diffDays = 0;
 
             let r;
 
-            if (currentProject === 'ORB') {
+            if (ov && Array.isArray(ov.flexCurve) && ov.flexCurve.length > 0) {
+                r = ov.flexCurve[ov.flexCurve.length - 1].r;
+                for (let step of ov.flexCurve) {
+                    if (step.maxDays === null || step.maxDays === undefined || diffDays < step.maxDays) {
+                        r = step.r;
+                        break;
+                    }
+                }
+            } else if (currentProject === 'ORB') {
 
                 if (diffDays < 109) r = 0.20;
 
@@ -5485,9 +5512,16 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     if (currentProject === 'Zomra') {
 
-        pushDP1(0.025, 'Down Payment');
+        let zOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Zomra'] && window.projectExcelOverrides['Zomra'].milestones) || {};
+        let zDp1 = (zOvMs.dp1Pct !== undefined) ? zOvMs.dp1Pct : 0.025;
+        let zDp2 = (zOvMs.dp2Pct !== undefined) ? zOvMs.dp2Pct : 0.025;
+        let zDp2M = (zOvMs.dp2Months !== undefined) ? zOvMs.dp2Months : 1;
+        let zAddl = (zOvMs.addlPct !== undefined) ? zOvMs.addlPct : 0.05;
+        let zDeliv = (zOvMs.delivPct !== undefined) ? zOvMs.delivPct : 0.05;
 
-        pushDP2(0.025, 1, '2nd Payment');
+        pushDP1(zDp1, 'Down Payment');
+
+        pushDP2(zDp2, zDp2M, '2nd Payment');
 
         
 
@@ -5495,7 +5529,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         let isAddlMelted = (!isBase && window.meltState && window.meltState['addl']);
 
-        let addlPct = isAddlMelted ? 0 : (isBase ? 0.05 : getOverridePct('addl', 0.05));
+        let addlPct = isAddlMelted ? 0 : (isBase ? zAddl : getOverridePct('addl', zAddl));
 
         let flowAddl = { id: 'addl', label: '6-Months Payment', date: addlDate, months: getMonthsDiff(addlDate, contractDateStr), isDP: true, defaultPct: addlPct };
 
@@ -5509,7 +5543,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         let isDelivMelted = (!isBase && window.meltState && window.meltState['deliv']);
 
-        let delivOverride = isDelivMelted ? 0 : getOverridePct('deliv', 0.05);
+        let delivOverride = isDelivMelted ? 0 : getOverridePct('deliv', zDeliv);
 
         let hasCustomDelivZ = (!isBase && msState && msState.deliv_val !== undefined && msState.deliv_val !== null && msState.deliv_val !== '');
 
@@ -5519,9 +5553,9 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
             flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: getMonthsDiff(delivDate, contractDateStr), isDP: true, defaultPct: dPct });
 
-        } else if (!isDelivMelted && years >= 3) {
+        } else if (!isDelivMelted && years >= 3 && zDeliv > 0) {
 
-            flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: 37, isDP: true, defaultPct: 0.05 });
+            flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: 37, isDP: true, defaultPct: zDeliv });
 
         }
 
@@ -16736,4 +16770,300 @@ window.updateActiveStackBar = function(flags) {
     pillsEl.innerHTML = activeList.map(it =>
         `<button type="button" onclick="if(window.switchPaymentMode) switchPaymentMode('${it.mode}')" style="background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 999px; padding: 2px 10px; font-size: 0.76rem; font-weight: bold; cursor: pointer;">${it.label} ✓</button>`
     ).join('');
+};
+
+// ============================================================================
+// EXCEL AUTO-UPDATER: Upload any NPV Excel (.xlsm / .xlsx) to auto-detect & update rates
+// ============================================================================
+window._pendingExcelUpdate = null;
+
+window.openExcelUpdaterModal = function() {
+    let sel = document.getElementById('excel-updater-project');
+    if (sel) sel.value = currentProject;
+    let fileIn = document.getElementById('excel-updater-file');
+    if (fileIn) fileIn.value = '';
+    let statusEl = document.getElementById('excel-updater-status');
+    let previewEl = document.getElementById('excel-updater-preview');
+    let applyBtn = document.getElementById('excel-updater-apply-btn');
+    window._pendingExcelUpdate = null;
+    if (applyBtn) { applyBtn.disabled = true; applyBtn.style.opacity = '0.5'; }
+    let hasOv = !!(window.projectExcelOverrides && window.projectExcelOverrides[currentProject]);
+    if (statusEl) {
+        statusEl.style.display = hasOv ? 'block' : 'none';
+        if (hasOv) {
+            let ov = window.projectExcelOverrides[currentProject];
+            statusEl.style.background = 'rgba(16, 185, 129, 0.12)';
+            statusEl.style.border = '1px solid rgba(16, 185, 129, 0.4)';
+            statusEl.style.color = '#6ee7b7';
+            statusEl.innerHTML = `✅ مشروع <strong>${currentProject}</strong> يعمل حالياً بتحديث مرفوع من ملف: <code>${ov.fileName || 'Excel'}</code> (${ov.updatedAt || ''})`;
+        }
+    }
+    if (previewEl) { previewEl.style.display = 'none'; previewEl.innerHTML = ''; }
+    let modal = document.getElementById('excel-updater-modal');
+    if (modal) modal.classList.add('active');
+};
+
+window.closeExcelUpdaterModal = function() {
+    let modal = document.getElementById('excel-updater-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
+    if (!wb || !wb.SheetNames) throw new Error('ملف غير صالح');
+    let names = wb.SheetNames;
+    let detectedProj = selectedProject;
+    let fnLower = (fileName || '').toLowerCase();
+    if (fnLower.includes('zomra')) detectedProj = 'Zomra';
+    else if (fnLower.includes('jirian')) detectedProj = 'Jirian';
+    else if (fnLower.includes('perla')) detectedProj = 'Perla';
+    else if (fnLower.includes('orb')) detectedProj = 'ORB';
+    else if (fnLower.includes('sky')) detectedProj = 'Sky Ridge';
+
+    let projSheetMap = { 'Zomra': 'ZOMRA', 'Perla': 'PERLA', 'ORB': 'ORB', 'Jirian': 'JIRIAN', 'Sky Ridge': 'SKY RIDGE' };
+    let calcSheetName = names.includes(projSheetMap[detectedProj]) ? projSheetMap[detectedProj] : (names.includes('Calculator') ? 'Calculator' : names[0]);
+    let calcWs = wb.Sheets[calcSheetName];
+    let ratesSheetName = names.includes(`${projSheetMap[detectedProj]}_Rates`) ? `${projSheetMap[detectedProj]}_Rates` : (names.includes('Sheet1') ? 'Sheet1' : null);
+    let ratesWs = ratesSheetName ? wb.Sheets[ratesSheetName] : null;
+    let bppWs = names.includes('Base Payment Plan') ? wb.Sheets['Base Payment Plan'] : null;
+
+    let cellVal = (ws, addr) => (ws && ws[addr] && ws[addr].v !== undefined) ? ws[addr].v : null;
+    let cellFormula = (ws, addr) => (ws && ws[addr] && ws[addr].f !== undefined) ? String(ws[addr].f) : '';
+    let excelSerialToIso = (serial) => {
+        if (serial instanceof Date && !isNaN(serial.getTime())) return formatDate(serial);
+        let n = Number(serial);
+        if (!isNaN(n) && n > 20000) {
+            let utc = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000);
+            return utc.toISOString().slice(0, 10);
+        }
+        return null;
+    };
+
+    // 1. Extract Adjust rates
+    let adjustRates = Object.assign({}, window.getBuiltinProjectRates(detectedProj));
+    let foundRatesCount = 0;
+    if (bppWs) {
+        for (let r = 2; r <= 16; r++) {
+            let kRaw = cellVal(bppWs, 'H' + r);
+            let vRaw = cellVal(bppWs, 'I' + r);
+            if (vRaw !== null && !isNaN(Number(vRaw)) && Number(vRaw) > 0 && Number(vRaw) < 1) {
+                let pctVal = Math.round(Number(vRaw) * 10000) / 100;
+                if (typeof kRaw === 'string' && kRaw.trim().toUpperCase().startsWith('DP')) {
+                    adjustRates[0] = pctVal; foundRatesCount++;
+                } else if (kRaw !== null && !isNaN(Number(kRaw))) {
+                    let yr = Math.round(Number(kRaw));
+                    if (yr >= 1 && yr <= 15) { adjustRates[yr] = pctVal; foundRatesCount++; }
+                }
+            }
+        }
+    }
+    if (calcWs && foundRatesCount < 4) {
+        for (let r = 16; r <= 58; r++) {
+            let bVal = cellVal(calcWs, 'B' + r);
+            let eVal = cellVal(calcWs, 'E' + r);
+            if (eVal !== null && !isNaN(Number(eVal)) && Number(eVal) > 0 && Number(eVal) < 1) {
+                let pctVal = Math.round(Number(eVal) * 10000) / 100;
+                if (typeof bVal === 'string' && bVal.trim().toUpperCase().startsWith('DP')) {
+                    adjustRates[0] = pctVal; foundRatesCount++;
+                } else if (bVal !== null && !isNaN(Number(bVal))) {
+                    let yr = Math.round(Number(bVal));
+                    if (yr >= 1 && yr <= 15) { adjustRates[yr] = pctVal; foundRatesCount++; }
+                }
+            }
+        }
+    }
+    // Fill remaining years 11..15 smoothly
+    let lastYrRate = adjustRates[10] !== undefined ? adjustRates[10] : adjustRates[8];
+    for (let yr = 11; yr <= 15; yr++) {
+        if (adjustRates[yr] === undefined) adjustRates[yr] = lastYrRate;
+    }
+
+    // 2. Extract 6-month factor (e.g. *6/12 or *5/12 in Zomra Row 19)
+    let addlFraction = null;
+    if (calcWs) {
+        let f19 = cellFormula(calcWs, 'G19') + ' ' + cellFormula(calcWs, 'N19');
+        let mFrac = f19.match(/\*\s*(\d+)\s*\/\s*12/);
+        if (mFrac) addlFraction = parseInt(mFrac[1], 10) / 12;
+    }
+
+    // 3. Extract Flexible origin date & daily rate curve
+    let flexOriginDate = null;
+    let flexCurve = [];
+    if (ratesWs) {
+        let a5F = cellFormula(ratesWs, 'A5');
+        let a5V = cellVal(ratesWs, 'A5');
+        if (/TODAY|\$I\$2|I2/i.test(a5F)) {
+            flexOriginDate = 'contract';
+        } else {
+            let iso = excelSerialToIso(a5V);
+            if (iso) flexOriginDate = iso;
+        }
+        let originSerial = (!isNaN(Number(a5V)) && Number(a5V) > 20000) ? Number(a5V) : null;
+        let prevRate = null;
+        let ref = ratesWs['!ref'] ? XLSX.utils.decode_range(ratesWs['!ref']) : { e: { r: 4500 } };
+        let maxR = Math.min(ref.e.r + 1, 5000);
+        for (let r = 5; r <= maxR; r++) {
+            let cVal = cellVal(ratesWs, 'C' + r);
+            if (cVal === null || isNaN(Number(cVal))) break;
+            let rate = Math.round(Number(cVal) * 1000000) / 1000000;
+            let bVal = cellVal(ratesWs, 'B' + r);
+            let daysVal = (bVal !== null && !isNaN(Number(bVal))) ? Math.round(Number(bVal)) : (r - 5);
+            if (prevRate !== null && Math.abs(rate - prevRate) > 1e-6) {
+                flexCurve.push({ maxDays: daysVal, r: prevRate });
+            }
+            prevRate = rate;
+        }
+        if (prevRate !== null) {
+            flexCurve.push({ maxDays: null, r: prevRate });
+        }
+    }
+
+    // 4. Extract milestones (DP1, DP2, Addl, Deliv, Base Price)
+    let milestones = {};
+    if (calcWs) {
+        let dp1V = cellVal(calcWs, 'E6');
+        let dp2V = cellVal(calcWs, 'E7');
+        let dp2M = cellVal(calcWs, 'F7');
+        let addlV = cellVal(calcWs, 'E3');
+        let delivV = cellVal(calcWs, 'E8');
+        if (dp1V !== null && !isNaN(Number(dp1V))) milestones.dp1Pct = Number(dp1V);
+        if (dp2V !== null && !isNaN(Number(dp2V))) milestones.dp2Pct = Number(dp2V);
+        if (dp2M !== null && !isNaN(Number(dp2M))) milestones.dp2Months = Math.round(Number(dp2M));
+        if (addlV !== null && !isNaN(Number(addlV))) milestones.addlPct = Number(addlV);
+        if (delivV !== null && !isNaN(Number(delivV))) milestones.delivPct = Number(delivV);
+    }
+
+    return {
+        project: detectedProj,
+        fileName: fileName,
+        updatedAt: new Date().toLocaleDateString('en-GB'),
+        adjustRates,
+        addlFraction,
+        flexOriginDate,
+        flexCurve,
+        milestones,
+        calcSheetName,
+        ratesSheetName
+    };
+};
+
+window.handleExcelUpdaterFile = function(input) {
+    let file = input && input.files && input.files[0];
+    if (!file) return;
+    let statusEl = document.getElementById('excel-updater-status');
+    let previewEl = document.getElementById('excel-updater-preview');
+    let applyBtn = document.getElementById('excel-updater-apply-btn');
+    let selProj = document.getElementById('excel-updater-project')?.value || currentProject;
+
+    if (typeof XLSX === 'undefined') {
+        alert('مكتبة قراءة الإكسيل (SheetJS) لم يتم تحميلها. تأكد من الاتصال بالإنترنت.');
+        return;
+    }
+
+    if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.style.background = 'rgba(56, 189, 248, 0.12)';
+        statusEl.style.border = '1px solid rgba(56, 189, 248, 0.4)';
+        statusEl.style.color = '#7dd3fc';
+        statusEl.innerHTML = '⏳ جاري قراءة وتحليل شيت الإكسيل...';
+    }
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            let data = new Uint8Array(e.target.result);
+            let wb = XLSX.read(data, { type: 'array', cellFormula: true, cellNF: true });
+            let parsed = window.parseExcelWorkbookToConfig(wb, file.name, selProj);
+            let selEl = document.getElementById('excel-updater-project');
+            if (selEl) selEl.value = parsed.project;
+
+            let oldRates = Object.assign({}, window.getBuiltinProjectRates(parsed.project), (window.projectExcelOverrides[parsed.project]?.adjustRates) || {});
+            let diffsHtml = `<div style="margin-bottom:8px;"><strong>المشروع المكتشف:</strong> ${parsed.project} &nbsp;|&nbsp; <strong>الشيتات:</strong> ${parsed.calcSheetName}${parsed.ratesSheetName ? ' + ' + parsed.ratesSheetName : ''}</div>`;
+            diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">1) نسب الخصم السنوية (Adjust Rates):</div><div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:10px;">`;
+            for (let y = 0; y <= 10; y++) {
+                let oV = oldRates[y];
+                let nV = parsed.adjustRates[y];
+                let changed = Math.abs((oV || 0) - (nV || 0)) > 0.001;
+                diffsHtml += `<div style="padding:4px 6px; border-radius:4px; background:${changed ? 'rgba(245,158,11,0.18)' : 'rgba(255,255,255,0.04)'}; border:1px solid ${changed ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.08)'};">` +
+                             `<div style="font-size:0.75rem; color:var(--text-muted);">${y === 0 ? 'DP' : 'Year ' + y}</div>` +
+                             `<div>${changed ? `<span style="text-decoration:line-through; color:#f87171;">${oV}%</span> → <strong style="color:#34d399;">${nV}%</strong>` : `<span>${nV}%</span>`}</div></div>`;
+            }
+            diffsHtml += `</div>`;
+
+            if (parsed.flexCurve && parsed.flexCurve.length > 0) {
+                let originTxt = parsed.flexOriginDate === 'contract' ? 'تاريخ التعاقد (ديناميك)' : `${parsed.flexOriginDate} (ثابت في الإكسيل)`;
+                diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">2) شرائح الفليكسبل (Flexible Curve) — تاريخ البداية: <span style="color:#fbbf24;">${originTxt}</span></div>`;
+                diffsHtml += `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">`;
+                let prevD = 0;
+                parsed.flexCurve.forEach(s => {
+                    let lbl = (s.maxDays !== null) ? `${prevD}..${s.maxDays - 1} يوم` : `${prevD}+ يوم`;
+                    diffsHtml += `<span style="padding:3px 8px; border-radius:4px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3);"><strong>${(s.r * 100).toFixed(1)}%</strong> (${lbl})</span>`;
+                    if (s.maxDays !== null) prevD = s.maxDays;
+                });
+                diffsHtml += `</div>`;
+            }
+
+            if (parsed.addlFraction !== null) {
+                diffsHtml += `<div style="margin-bottom:6px;"><strong>معامل دفعة الـ 6 شهور:</strong> <code>${Math.round(parsed.addlFraction * 12)}/12</code></div>`;
+            }
+            if (parsed.milestones && Object.keys(parsed.milestones).length > 0) {
+                let ms = parsed.milestones;
+                diffsHtml += `<div><strong>نسب المقدمات والاستلام المكتشفة:</strong> ` +
+                    (ms.dp1Pct !== undefined ? `DP1=${(ms.dp1Pct * 100).toFixed(2)}% ` : '') +
+                    (ms.dp2Pct !== undefined ? `DP2=${(ms.dp2Pct * 100).toFixed(2)}% (بعد ${ms.dp2Months || 1} ش) ` : '') +
+                    (ms.addlPct !== undefined ? `6M=${(ms.addlPct * 100).toFixed(2)}% ` : '') +
+                    (ms.delivPct !== undefined ? `Deliv=${(ms.delivPct * 100).toFixed(2)}%` : '') +
+                    `</div>`;
+            }
+
+            window._pendingExcelUpdate = parsed;
+            if (statusEl) {
+                statusEl.style.background = 'rgba(16, 185, 129, 0.14)';
+                statusEl.style.border = '1px solid rgba(16, 185, 129, 0.45)';
+                statusEl.style.color = '#6ee7b7';
+                statusEl.innerHTML = `✅ تم قراءة الشيت <strong>${file.name}</strong> بنجاح! راجع التغييرات بالأسفل واضغط "تطبيق وحفظ التحديث".`;
+            }
+            if (previewEl) { previewEl.style.display = 'block'; previewEl.innerHTML = diffsHtml; }
+            if (applyBtn) { applyBtn.disabled = false; applyBtn.style.opacity = '1'; }
+        } catch (err) {
+            console.error(err);
+            if (statusEl) {
+                statusEl.style.background = 'rgba(239, 68, 68, 0.15)';
+                statusEl.style.border = '1px solid rgba(239, 68, 68, 0.45)';
+                statusEl.style.color = '#fca5a5';
+                statusEl.innerHTML = `❌ تعذر قراءة الملف: ${err.message}`;
+            }
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
+
+window.applyExcelUpdaterChanges = function() {
+    let parsed = window._pendingExcelUpdate;
+    if (!parsed) return;
+    let chosenProj = document.getElementById('excel-updater-project')?.value || parsed.project;
+    parsed.project = chosenProj;
+    window.projectExcelOverrides[chosenProj] = parsed;
+    try {
+        localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
+    } catch (e) {}
+    window.closeExcelUpdaterModal();
+    setProject(chosenProj);
+    if (window.showToast) {
+        window.showToast(`✅ تم تحديث نسب مشروع ${chosenProj} من الإكسيل وحفظها في المتصفح بنجاح!`, true, 6000);
+    }
+};
+
+window.resetExcelProjectOverride = function() {
+    let proj = document.getElementById('excel-updater-project')?.value || currentProject;
+    if (window.projectExcelOverrides && window.projectExcelOverrides[proj]) {
+        delete window.projectExcelOverrides[proj];
+        try {
+            localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
+        } catch (e) {}
+    }
+    window.closeExcelUpdaterModal();
+    setProject(proj);
+    if (window.showToast) {
+        window.showToast(`↩️ تم استرجاع الإعدادات الافتراضية لمشروع ${proj}.`, true, 4000);
+    }
 };
