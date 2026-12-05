@@ -703,6 +703,11 @@ function setProject(proj) {
 
     renderCustomInputs();
 
+    if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
+    if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
+    if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
+    if (typeof window.initExecutiveUiPrefs === 'function') window.initExecutiveUiPrefs();
+
     calculate();
 
 }
@@ -3994,9 +3999,11 @@ function renderCustomInputs() {
 
 
 
+        <div class="milestones-grid-2x2">
+
         <!-- Down Payment 1 -->
 
-        <div style="margin-bottom: 10px;">
+        <div class="${s.splitDP1 ? 'milestone-card-wide' : ''}">
 
     `;
 
@@ -4143,7 +4150,7 @@ function renderCustomInputs() {
     if (currentProject !== 'Sky Ridge') {
     // DP2 Split vs Single
 
-    html += `<div style="margin-bottom: 10px;">`;
+    html += `<div class="${s.splitDP2 ? 'milestone-card-wide' : ''}">`;
 
     let defMonth2 = isZomra ? 1 : 3;
 
@@ -4360,7 +4367,7 @@ function renderCustomInputs() {
 
     }
 
-
+    html += `</div>`; // End milestones-grid-2x2
 
     // Extra Payments (if any)
 
@@ -4462,25 +4469,21 @@ function getSheet1DiscountFactor(dateStr, contractDateStr, project) {
 
     if (proj === 'zomra') {
 
-        if (diffDays <= 367) r = 0.21;
+        if (diffDays < 368) r = 0.21;
 
-        else if (diffDays <= 1067) r = 0.20;
+        else if (diffDays < 457) r = 0.20;
 
-        else if (diffDays <= 1432) r = 0.19;
+        else if (diffDays < 733) r = 0.19;
 
-        else if (diffDays <= 1797) r = 0.18;
+        else if (diffDays < 1068) r = 0.16;
 
-        else if (diffDays <= 2162) r = 0.17;
+        else if (diffDays < 1099) r = 0.15;
 
-        else if (diffDays <= 2528) r = 0.16;
+        else if (diffDays < 1464) r = 0.14;
 
-        else if (diffDays <= 2893) r = 0.15;
+        else if (diffDays < 1798) r = 0.11;
 
-        else if (diffDays <= 3348) r = 0.14;
-
-        else if (diffDays <= 3714) r = 0.13;
-
-        else r = 0.12;
+        else r = 0.10;
 
     } else if (proj === 'orb') {
 
@@ -4532,25 +4535,21 @@ function getFlexiblePvFactor(diffDays, project) {
 
     if (proj === 'zomra') {
 
-        if (diffDays <= 367) r = 0.21;
+        if (diffDays < 368) r = 0.21;
 
-        else if (diffDays <= 1067) r = 0.20;
+        else if (diffDays < 457) r = 0.20;
 
-        else if (diffDays <= 1432) r = 0.19;
+        else if (diffDays < 733) r = 0.19;
 
-        else if (diffDays <= 1797) r = 0.18;
+        else if (diffDays < 1068) r = 0.16;
 
-        else if (diffDays <= 2162) r = 0.17;
+        else if (diffDays < 1099) r = 0.15;
 
-        else if (diffDays <= 2528) r = 0.16;
+        else if (diffDays < 1464) r = 0.14;
 
-        else if (diffDays <= 2893) r = 0.15;
+        else if (diffDays < 1798) r = 0.11;
 
-        else if (diffDays <= 3348) r = 0.14;
-
-        else if (diffDays <= 3714) r = 0.13;
-
-        else r = 0.12;
+        else r = 0.10;
 
     } else if (proj === 'orb') {
 
@@ -4935,17 +4934,37 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
                     f.rate = (discountRates[3] !== undefined ? discountRates[3] : 14) / 100;
 
-                } else if (pmt <= 20) {
+                } else if (pmt <= 16) {
 
                     f.rate = (discountRates[4] !== undefined ? discountRates[4] : 11) / 100;
 
-                } else if (pmt <= 36) {
+                } else if (pmt <= 20) {
+
+                    f.rate = (discountRates[5] !== undefined ? discountRates[5] : 11) / 100;
+
+                } else if (pmt <= 24) {
 
                     f.rate = (discountRates[6] !== undefined ? discountRates[6] : 10) / 100;
 
-                } else {
+                } else if (pmt <= 28) {
+
+                    f.rate = (discountRates[7] !== undefined ? discountRates[7] : 10) / 100;
+
+                } else if (pmt <= 32) {
+
+                    f.rate = (discountRates[8] !== undefined ? discountRates[8] : 10) / 100;
+
+                } else if (pmt <= 36) {
+
+                    f.rate = (discountRates[9] !== undefined ? discountRates[9] : 10) / 100;
+
+                } else if (pmt <= 40) {
 
                     f.rate = (discountRates[10] !== undefined ? discountRates[10] : 9) / 100;
+
+                } else {
+
+                    f.rate = (discountRates[11] !== undefined ? discountRates[11] : 9) / 100;
 
                 }
 
@@ -5098,17 +5117,37 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
                     f.rate = (discountRates[3] !== undefined ? discountRates[3] : 14) / 100;
 
-                } else if (pmt <= 21) {
+                } else if (pmt <= 17) {
 
                     f.rate = (discountRates[4] !== undefined ? discountRates[4] : 11) / 100;
 
-                } else if (pmt <= 37) {
+                } else if (pmt <= 21) {
+
+                    f.rate = (discountRates[5] !== undefined ? discountRates[5] : 11) / 100;
+
+                } else if (pmt <= 25) {
 
                     f.rate = (discountRates[6] !== undefined ? discountRates[6] : 10) / 100;
 
-                } else {
+                } else if (pmt <= 29) {
+
+                    f.rate = (discountRates[7] !== undefined ? discountRates[7] : 10) / 100;
+
+                } else if (pmt <= 33) {
+
+                    f.rate = (discountRates[8] !== undefined ? discountRates[8] : 10) / 100;
+
+                } else if (pmt <= 37) {
+
+                    f.rate = (discountRates[9] !== undefined ? discountRates[9] : 10) / 100;
+
+                } else if (pmt <= 41) {
 
                     f.rate = (discountRates[10] !== undefined ? discountRates[10] : 9) / 100;
+
+                } else {
+
+                    f.rate = (discountRates[11] !== undefined ? discountRates[11] : 9) / 100;
 
                 }
 
@@ -5605,9 +5644,10 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else if (currentProject === 'Jirian') {
 
-        pushDP1(0.05, 'Down Payment (5%)');
+        let jOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Jirian'] && window.projectExcelOverrides['Jirian'].milestones) || {};
+        pushDP1(jOvMs.dp1Pct !== undefined ? jOvMs.dp1Pct : 0.05, 'Down Payment (5%)');
 
-        pushDP2(0.05, 1, '2nd Payment (After 1 Month)');
+        pushDP2(jOvMs.dp2Pct !== undefined ? jOvMs.dp2Pct : 0.05, jOvMs.dp2Months !== undefined ? jOvMs.dp2Months : 1, '2nd Payment (After 1 Month)');
 
         let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 48));
 
@@ -5658,9 +5698,10 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else if (currentProject === 'ORB') {
 
-        pushDP1(0.05, 'Down Payment 1');
+        let oOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['ORB'] && window.projectExcelOverrides['ORB'].milestones) || {};
+        pushDP1(oOvMs.dp1Pct !== undefined ? oOvMs.dp1Pct : 0.05, 'Down Payment 1');
 
-        pushDP2(0.05, 3, 'Down Payment 2');
+        pushDP2(oOvMs.dp2Pct !== undefined ? oOvMs.dp2Pct : 0.05, oOvMs.dp2Months !== undefined ? oOvMs.dp2Months : 3, 'Down Payment 2');
 
         
 
@@ -5725,7 +5766,8 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else if (currentProject === 'Sky Ridge') {
 
-        pushDP1(0.10, 'Down Payment');
+        let sOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Sky Ridge'] && window.projectExcelOverrides['Sky Ridge'].milestones) || {};
+        pushDP1(sOvMs.dp1Pct !== undefined ? sOvMs.dp1Pct : 0.10, 'Down Payment');
 
         let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 6));
 
@@ -5784,9 +5826,10 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else { // Perla
 
-        pushDP1(0.05, 'Down Payment 1');
+        let pOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Perla'] && window.projectExcelOverrides['Perla'].milestones) || {};
+        pushDP1(pOvMs.dp1Pct !== undefined ? pOvMs.dp1Pct : 0.05, 'Down Payment 1');
 
-        pushDP2(0.05, 3, 'Down Payment 2');
+        pushDP2(pOvMs.dp2Pct !== undefined ? pOvMs.dp2Pct : 0.05, pOvMs.dp2Months !== undefined ? pOvMs.dp2Months : 3, 'Down Payment 2');
 
         
 
@@ -8946,39 +8989,19 @@ function renderApprovalStatus(price, offerPreDelivPct) {
         
 
         badgeContainer.innerHTML = `
-
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-
-                    <span style="background: #27ae60; color: white; padding: 5px 14px; border-radius: 20px; font-weight: bold; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(39,174,96,0.3);">
-
-                        ✅ APPROVED / موافق ومعتمد
-
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span style="background: #16a34a; color: white; padding: 3px 10px; border-radius: 14px; font-weight: 800; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                        ✅ APPROVED
                     </span>
-
-                    <span style="font-size: 0.9rem; color: #2ecc71; font-weight: bold;">
-
-                        خطة سداد معتمدة وموافق عليها. نسبة المحصل قبل الاستلام: ${(offerPreDelivPct || 0).toFixed(2)}%.
-
+                    <span style="font-size: 0.8rem; color: #34d399; font-weight: 700;">
+                        معتمد (${(offerPreDelivPct || 0).toFixed(2)}% قبل الاستلام)
                     </span>
-
                 </div>
-
-                <button type="button" class="btn btn-outline" onclick="toggleManualApproval(true)" style="border-color: rgba(231, 76, 60, 0.4); color: #e74c3c; font-size: 0.8rem; padding: 4px 10px; cursor: pointer; border-radius: 4px;">
-
-                    ❌ تغيير لـ غير موافق (Mark Not Approved)
-
+                <button type="button" class="btn btn-outline" onclick="toggleManualApproval(true)" style="border-color: rgba(239, 68, 68, 0.45); color: #f87171; font-size: 0.74rem; padding: 2px 8px; cursor: pointer; border-radius: 6px;">
+                    ❌ تحويل لغير موافق
                 </button>
-
             </div>
-
-            <div style="margin-top: 6px; font-size: 0.83rem; color: var(--text-muted);">
-
-                حالة الاعتماد في الـ PDF والإكسيل: <strong style="color: #2ecc71;">APPROVED (معتمد)</strong>
-
-            </div>
-
         `;
 
     } else {
@@ -8990,39 +9013,19 @@ function renderApprovalStatus(price, offerPreDelivPct) {
 
 
         badgeContainer.innerHTML = `
-
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-
-                    <span style="background: #e74c3c; color: white; padding: 5px 14px; border-radius: 20px; font-weight: bold; font-size: 0.92rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(231,76,60,0.35);">
-
-                        ❌ NOT APPROVED / غير موافق (مرفوض)
-
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span style="background: #dc2626; color: white; padding: 3px 10px; border-radius: 14px; font-weight: 800; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px;">
+                        ❌ NOT APPROVED
                     </span>
-
-                    <span style="font-size: 0.92rem; color: #e74c3c; font-weight: bold;">
-
-                        تم تحديد الخطة كـ غير موافق عليها.
-
+                    <span style="font-size: 0.8rem; color: #f87171; font-weight: 700;">
+                        غير معتمد (يظهر في PDF و Excel)
                     </span>
-
                 </div>
-
-                <button type="button" class="btn btn-outline" onclick="toggleManualApproval(false)" style="border-color: rgba(46, 204, 113, 0.4); color: #2ecc71; font-size: 0.8rem; padding: 4px 10px; cursor: pointer; border-radius: 4px;">
-
-                    ✅ استعادة الموافقة (Mark Approved)
-
+                <button type="button" class="btn btn-outline" onclick="toggleManualApproval(false)" style="border-color: rgba(16, 185, 129, 0.45); color: #34d399; font-size: 0.74rem; padding: 2px 8px; cursor: pointer; border-radius: 6px;">
+                    ✅ استعادة الموافقة
                 </button>
-
             </div>
-
-            <div style="margin-top: 6px; font-size: 0.83rem; color: #f87171; line-height: 1.4;">
-
-                ⚠️ <strong>تنبيه:</strong> سيظهر موقف الاعتماد في الـ PDF والإكسيل كـ: <strong style="color: white; text-decoration: underline;">NOT APPROVED (غير معتمد)</strong>.
-
-            </div>
-
         `;
 
     }
@@ -11615,6 +11618,9 @@ function calculate() {
         renderTable(globalCustomFlows, 'offer-tbody');
         if (typeof window.renderAnnualCollectionTable === 'function') {
             window.renderAnnualCollectionTable(globalCustomFlows, finalOfferPrice, years, freqMonths, contractDateStr);
+        }
+        if (typeof window.updateExecutiveDashboardVisuals === 'function') {
+            window.updateExecutiveDashboardVisuals(actualPrice, offerPreDelivPct, years, freqMonths);
         }
 
         updatePreDeliveryTracker(globalCustomFlows, 'offer-pre-delivery');
@@ -14476,6 +14482,11 @@ function initSystem() {
 
     renderCustomInputs();
 
+    if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
+    if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
+    if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
+    if (typeof window.initExecutiveUiPrefs === 'function') window.initExecutiveUiPrefs();
+
     calculate();
 
 }
@@ -16776,12 +16787,31 @@ window.updateActiveStackBar = function(flags) {
 // EXCEL AUTO-UPDATER: Upload any NPV Excel (.xlsm / .xlsx) to auto-detect & update rates
 // ============================================================================
 window._pendingExcelUpdate = null;
+window._lastUploadedExcelWb = null;
+window._lastUploadedFileName = '';
+
+window.updateExcelUpdaterBadge = function() {
+    let btn = document.getElementById('excel-updater-btn');
+    if (!btn) return;
+    let count = window.projectExcelOverrides ? Object.keys(window.projectExcelOverrides).length : 0;
+    if (count > 0) {
+        btn.innerHTML = `📥 تحديث من الإكسيل <span style="background:#10b981; color:#042f2e; font-weight:800; padding:0 6px; border-radius:999px; font-size:0.75rem; margin-right:4px;">${count}</span>`;
+        btn.style.borderColor = 'rgba(16, 185, 129, 0.7)';
+        btn.style.color = '#6ee7b7';
+    } else {
+        btn.innerHTML = '📥 تحديث من الإكسيل';
+        btn.style.borderColor = 'rgba(56,189,248,0.45)';
+        btn.style.color = '#38bdf8';
+    }
+};
 
 window.openExcelUpdaterModal = function() {
     let sel = document.getElementById('excel-updater-project');
     if (sel) sel.value = currentProject;
     let fileIn = document.getElementById('excel-updater-file');
     if (fileIn) fileIn.value = '';
+    window._lastUploadedExcelWb = null;
+    window._lastUploadedFileName = '';
     let statusEl = document.getElementById('excel-updater-status');
     let previewEl = document.getElementById('excel-updater-preview');
     let applyBtn = document.getElementById('excel-updater-apply-btn');
@@ -16808,23 +16838,27 @@ window.closeExcelUpdaterModal = function() {
     if (modal) modal.classList.remove('active');
 };
 
-window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
+window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forceSelectedProj = false) {
     if (!wb || !wb.SheetNames) throw new Error('ملف غير صالح');
     let names = wb.SheetNames;
-    let detectedProj = selectedProject;
-    let fnLower = (fileName || '').toLowerCase();
-    if (fnLower.includes('zomra')) detectedProj = 'Zomra';
-    else if (fnLower.includes('jirian')) detectedProj = 'Jirian';
-    else if (fnLower.includes('perla')) detectedProj = 'Perla';
-    else if (fnLower.includes('orb')) detectedProj = 'ORB';
-    else if (fnLower.includes('sky')) detectedProj = 'Sky Ridge';
+    let detectedProj = selectedProject || currentProject || 'Zomra';
+    if (!forceSelectedProj) {
+        let fnLower = (fileName || '').toLowerCase();
+        if (fnLower.includes('zomra')) detectedProj = 'Zomra';
+        else if (fnLower.includes('jirian')) detectedProj = 'Jirian';
+        else if (fnLower.includes('perla')) detectedProj = 'Perla';
+        else if (fnLower.includes('orb')) detectedProj = 'ORB';
+        else if (fnLower.includes('sky')) detectedProj = 'Sky Ridge';
+    }
 
     let projSheetMap = { 'Zomra': 'ZOMRA', 'Perla': 'PERLA', 'ORB': 'ORB', 'Jirian': 'JIRIAN', 'Sky Ridge': 'SKY RIDGE' };
-    let calcSheetName = names.includes(projSheetMap[detectedProj]) ? projSheetMap[detectedProj] : (names.includes('Calculator') ? 'Calculator' : names[0]);
+    let projKey = projSheetMap[detectedProj] || 'ZOMRA';
+    let calcSheetName = names.includes(projKey) ? projKey : (names.includes('Calculator') ? 'Calculator' : names[0]);
     let calcWs = wb.Sheets[calcSheetName];
-    let ratesSheetName = names.includes(`${projSheetMap[detectedProj]}_Rates`) ? `${projSheetMap[detectedProj]}_Rates` : (names.includes('Sheet1') ? 'Sheet1' : null);
+    let ratesSheetName = names.includes(`${projKey}_Rates`) ? `${projKey}_Rates` : (names.includes('Sheet1') ? 'Sheet1' : null);
     let ratesWs = ratesSheetName ? wb.Sheets[ratesSheetName] : null;
-    let bppWs = names.includes('Base Payment Plan') ? wb.Sheets['Base Payment Plan'] : null;
+    let bppSheetName = names.includes(`${projKey}_Base`) ? `${projKey}_Base` : (names.includes('Base Payment Plan') ? 'Base Payment Plan' : null);
+    let bppWs = bppSheetName ? wb.Sheets[bppSheetName] : null;
 
     let cellVal = (ws, addr) => (ws && ws[addr] && ws[addr].v !== undefined) ? ws[addr].v : null;
     let cellFormula = (ws, addr) => (ws && ws[addr] && ws[addr].f !== undefined) ? String(ws[addr].f) : '';
@@ -16838,9 +16872,77 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
         return null;
     };
 
-    // 1. Extract Adjust rates
+    let mapCPeriodToYear = (proj, cVal) => {
+        let pmt = Math.round(Number(cVal));
+        if (isNaN(pmt) || pmt < 0) return null;
+        if (proj === 'Zomra') {
+            if (pmt === 0) return 0;
+            if (pmt <= 3) return 1;
+            if (pmt <= 7) return 2;
+            if (pmt <= 11) return 3;
+            if (pmt <= 15) return 4;
+            if (pmt <= 19) return 5;
+            if (pmt <= 23) return 6;
+            if (pmt <= 27) return 7;
+            if (pmt <= 32) return 8;
+            if (pmt <= 36) return 9;
+            return 10;
+        }
+        if (proj === 'Jirian') {
+            if (pmt === 0) return 0;
+            if (pmt <= 4) return 1;
+            if (pmt <= 8) return 2;
+            if (pmt <= 12) return 3;
+            if (pmt <= 16) return 4;
+            if (pmt <= 20) return 5;
+            if (pmt <= 24) return 6;
+            if (pmt <= 28) return 7;
+            if (pmt <= 32) return 8;
+            if (pmt <= 36) return 9;
+            return 10;
+        }
+        // Perla / ORB / Sky Ridge
+        if (pmt <= 1) return 0;
+        if (pmt <= 5) return 1;
+        if (pmt <= 9) return 2;
+        if (pmt <= 13) return 3;
+        if (pmt <= 17) return 4;
+        if (pmt <= 21) return 5;
+        if (pmt <= 25) return 6;
+        if (pmt <= 29) return 7;
+        if (pmt <= 33) return 8;
+        if (pmt <= 37) return 9;
+        return 10;
+    };
+
+    // 1. Extract Adjust rates: live Calculator!B/C/E takes precedence, BPP fills any remaining years
     let adjustRates = Object.assign({}, window.getBuiltinProjectRates(detectedProj));
-    let foundRatesCount = 0;
+    let foundFromCalc = new Set();
+    if (calcWs) {
+        let seenYears = new Set();
+        for (let r = 16; r <= 58; r++) {
+            let fVal = cellVal(calcWs, 'F' + r);
+            if (r > 18 && fVal !== null && !isNaN(Number(fVal)) && Number(fVal) === 0) continue;
+            let bVal = cellVal(calcWs, 'B' + r);
+            let cVal = cellVal(calcWs, 'C' + r);
+            let eVal = cellVal(calcWs, 'E' + r);
+            if (eVal === null || isNaN(Number(eVal)) || Number(eVal) <= 0 || Number(eVal) >= 1) continue;
+            let pctVal = Math.round(Number(eVal) * 10000) / 100;
+            let yr = null;
+            if (cVal !== null && !isNaN(Number(cVal))) {
+                yr = mapCPeriodToYear(detectedProj, cVal);
+            } else if (typeof bVal === 'string' && bVal.trim().toUpperCase().startsWith('DP')) {
+                yr = 0;
+            } else if (bVal !== null && !isNaN(Number(bVal))) {
+                yr = Math.round(Number(bVal));
+            }
+            if (yr !== null && yr >= 0 && yr <= 15 && !seenYears.has(yr)) {
+                adjustRates[yr] = pctVal;
+                seenYears.add(yr);
+                foundFromCalc.add(yr);
+            }
+        }
+    }
     if (bppWs) {
         for (let r = 2; r <= 16; r++) {
             let kRaw = cellVal(bppWs, 'H' + r);
@@ -16848,25 +16950,10 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
             if (vRaw !== null && !isNaN(Number(vRaw)) && Number(vRaw) > 0 && Number(vRaw) < 1) {
                 let pctVal = Math.round(Number(vRaw) * 10000) / 100;
                 if (typeof kRaw === 'string' && kRaw.trim().toUpperCase().startsWith('DP')) {
-                    adjustRates[0] = pctVal; foundRatesCount++;
+                    if (!foundFromCalc.has(0)) adjustRates[0] = pctVal;
                 } else if (kRaw !== null && !isNaN(Number(kRaw))) {
                     let yr = Math.round(Number(kRaw));
-                    if (yr >= 1 && yr <= 15) { adjustRates[yr] = pctVal; foundRatesCount++; }
-                }
-            }
-        }
-    }
-    if (calcWs && foundRatesCount < 4) {
-        for (let r = 16; r <= 58; r++) {
-            let bVal = cellVal(calcWs, 'B' + r);
-            let eVal = cellVal(calcWs, 'E' + r);
-            if (eVal !== null && !isNaN(Number(eVal)) && Number(eVal) > 0 && Number(eVal) < 1) {
-                let pctVal = Math.round(Number(eVal) * 10000) / 100;
-                if (typeof bVal === 'string' && bVal.trim().toUpperCase().startsWith('DP')) {
-                    adjustRates[0] = pctVal; foundRatesCount++;
-                } else if (bVal !== null && !isNaN(Number(bVal))) {
-                    let yr = Math.round(Number(bVal));
-                    if (yr >= 1 && yr <= 15) { adjustRates[yr] = pctVal; foundRatesCount++; }
+                    if (yr >= 1 && yr <= 15 && !foundFromCalc.has(yr)) adjustRates[yr] = pctVal;
                 }
             }
         }
@@ -16879,7 +16966,7 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
 
     // 2. Extract 6-month factor (e.g. *6/12 or *5/12 in Zomra Row 19)
     let addlFraction = null;
-    if (calcWs) {
+    if (calcWs && detectedProj === 'Zomra') {
         let f19 = cellFormula(calcWs, 'G19') + ' ' + cellFormula(calcWs, 'N19');
         let mFrac = f19.match(/\*\s*(\d+)\s*\/\s*12/);
         if (mFrac) addlFraction = parseInt(mFrac[1], 10) / 12;
@@ -16897,10 +16984,9 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
             let iso = excelSerialToIso(a5V);
             if (iso) flexOriginDate = iso;
         }
-        let originSerial = (!isNaN(Number(a5V)) && Number(a5V) > 20000) ? Number(a5V) : null;
         let prevRate = null;
         let ref = ratesWs['!ref'] ? XLSX.utils.decode_range(ratesWs['!ref']) : { e: { r: 4500 } };
-        let maxR = Math.min(ref.e.r + 1, 5000);
+        let maxR = Math.min(ref.e.r + 1, 6000);
         for (let r = 5; r <= maxR; r++) {
             let cVal = cellVal(ratesWs, 'C' + r);
             if (cVal === null || isNaN(Number(cVal))) break;
@@ -16917,7 +17003,7 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
         }
     }
 
-    // 4. Extract milestones (DP1, DP2, Addl, Deliv, Base Price)
+    // 4. Extract milestones (project-safe bounds so optional/blank cells never pollute other projects)
     let milestones = {};
     if (calcWs) {
         let dp1V = cellVal(calcWs, 'E6');
@@ -16925,11 +17011,23 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
         let dp2M = cellVal(calcWs, 'F7');
         let addlV = cellVal(calcWs, 'E3');
         let delivV = cellVal(calcWs, 'E8');
-        if (dp1V !== null && !isNaN(Number(dp1V))) milestones.dp1Pct = Number(dp1V);
-        if (dp2V !== null && !isNaN(Number(dp2V))) milestones.dp2Pct = Number(dp2V);
-        if (dp2M !== null && !isNaN(Number(dp2M))) milestones.dp2Months = Math.round(Number(dp2M));
-        if (addlV !== null && !isNaN(Number(addlV))) milestones.addlPct = Number(addlV);
-        if (delivV !== null && !isNaN(Number(delivV))) milestones.delivPct = Number(delivV);
+        if (dp1V !== null && !isNaN(Number(dp1V)) && Number(dp1V) > 0 && Number(dp1V) <= 0.5) {
+            milestones.dp1Pct = Number(dp1V);
+        }
+        if (detectedProj !== 'Sky Ridge') {
+            if (dp2V !== null && !isNaN(Number(dp2V)) && Number(dp2V) >= 0 && Number(dp2V) <= 0.5) {
+                milestones.dp2Pct = Number(dp2V);
+            }
+            if (dp2M !== null && !isNaN(Number(dp2M)) && Number(dp2M) > 0 && Number(dp2M) <= 24) {
+                milestones.dp2Months = Math.round(Number(dp2M));
+            }
+        }
+        if (detectedProj === 'Zomra' && addlV !== null && !isNaN(Number(addlV)) && Number(addlV) >= 0 && Number(addlV) <= 0.5) {
+            milestones.addlPct = Number(addlV);
+        }
+        if (delivV !== null && !isNaN(Number(delivV)) && Number(delivV) >= 0 && Number(delivV) <= 0.5) {
+            milestones.delivPct = Number(delivV);
+        }
     }
 
     return {
@@ -16942,16 +17040,82 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject) {
         flexCurve,
         milestones,
         calcSheetName,
-        ratesSheetName
+        ratesSheetName,
+        bppSheetName
     };
+};
+
+window._renderExcelUpdaterPreview = function(parsed) {
+    let statusEl = document.getElementById('excel-updater-status');
+    let previewEl = document.getElementById('excel-updater-preview');
+    let applyBtn = document.getElementById('excel-updater-apply-btn');
+
+    let oldRates = Object.assign({}, window.getBuiltinProjectRates(parsed.project), (window.projectExcelOverrides[parsed.project]?.adjustRates) || {});
+    let diffsHtml = `<div style="margin-bottom:8px;"><strong>المشروع المكتشف:</strong> ${parsed.project} &nbsp;|&nbsp; <strong>الشيتات:</strong> ${parsed.calcSheetName}${parsed.bppSheetName ? ' + ' + parsed.bppSheetName : ''}${parsed.ratesSheetName ? ' + ' + parsed.ratesSheetName : ''}</div>`;
+    diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">1) نسب الخصم السنوية (Adjust Rates):</div><div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:10px;">`;
+    for (let y = 0; y <= 10; y++) {
+        let oV = oldRates[y];
+        let nV = parsed.adjustRates[y];
+        let changed = Math.abs((oV || 0) - (nV || 0)) > 0.001;
+        diffsHtml += `<div style="padding:4px 6px; border-radius:4px; background:${changed ? 'rgba(245,158,11,0.18)' : 'rgba(255,255,255,0.04)'}; border:1px solid ${changed ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.08)'};">` +
+                     `<div style="font-size:0.75rem; color:var(--text-muted);">${y === 0 ? 'DP' : 'Year ' + y}</div>` +
+                     `<div>${changed ? `<span style="text-decoration:line-through; color:#f87171;">${oV}%</span> → <strong style="color:#34d399;">${nV}%</strong>` : `<span>${nV}%</span>`}</div></div>`;
+    }
+    diffsHtml += `</div>`;
+
+    if (parsed.flexCurve && parsed.flexCurve.length > 0) {
+        let originTxt = parsed.flexOriginDate === 'contract' ? 'تاريخ التعاقد (ديناميك)' : `${parsed.flexOriginDate} (ثابت في الإكسيل)`;
+        diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">2) شرائح الفليكسبل (Flexible Curve) — تاريخ البداية: <span style="color:#fbbf24;">${originTxt}</span></div>`;
+        diffsHtml += `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">`;
+        let prevD = 0;
+        parsed.flexCurve.forEach(s => {
+            let lbl = (s.maxDays !== null) ? `${prevD}..${s.maxDays - 1} يوم` : `${prevD}+ يوم`;
+            diffsHtml += `<span style="padding:3px 8px; border-radius:4px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3);"><strong>${(s.r * 100).toFixed(1)}%</strong> (${lbl})</span>`;
+            if (s.maxDays !== null) prevD = s.maxDays;
+        });
+        diffsHtml += `</div>`;
+    }
+
+    if (parsed.addlFraction !== null) {
+        diffsHtml += `<div style="margin-bottom:6px;"><strong>معامل دفعة الـ 6 شهور:</strong> <code>${Math.round(parsed.addlFraction * 12)}/12</code></div>`;
+    }
+    if (parsed.milestones && Object.keys(parsed.milestones).length > 0) {
+        let ms = parsed.milestones;
+        diffsHtml += `<div><strong>نسب المقدمات والاستلام المكتشفة:</strong> ` +
+            (ms.dp1Pct !== undefined ? `DP1=${(ms.dp1Pct * 100).toFixed(2)}% ` : '') +
+            (ms.dp2Pct !== undefined ? `DP2=${(ms.dp2Pct * 100).toFixed(2)}% (بعد ${ms.dp2Months || 1} ش) ` : '') +
+            (ms.addlPct !== undefined ? `6M=${(ms.addlPct * 100).toFixed(2)}% ` : '') +
+            (ms.delivPct !== undefined ? `Deliv=${(ms.delivPct * 100).toFixed(2)}%` : '') +
+            `</div>`;
+    }
+
+    window._pendingExcelUpdate = parsed;
+    if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.style.background = 'rgba(16, 185, 129, 0.14)';
+        statusEl.style.border = '1px solid rgba(16, 185, 129, 0.45)';
+        statusEl.style.color = '#6ee7b7';
+        statusEl.innerHTML = `✅ تم قراءة الشيت <strong>${parsed.fileName}</strong> بنجاح! راجع التغييرات بالأسفل واضغط "تطبيق وحفظ التحديث".`;
+    }
+    if (previewEl) { previewEl.style.display = 'block'; previewEl.innerHTML = diffsHtml; }
+    if (applyBtn) { applyBtn.disabled = false; applyBtn.style.opacity = '1'; }
+};
+
+window.reparseUploadedExcelForSelectedProject = function() {
+    if (!window._lastUploadedExcelWb) return;
+    let selProj = document.getElementById('excel-updater-project')?.value || currentProject;
+    try {
+        let parsed = window.parseExcelWorkbookToConfig(window._lastUploadedExcelWb, window._lastUploadedFileName, selProj, true);
+        window._renderExcelUpdaterPreview(parsed);
+    } catch (err) {
+        console.error(err);
+    }
 };
 
 window.handleExcelUpdaterFile = function(input) {
     let file = input && input.files && input.files[0];
     if (!file) return;
     let statusEl = document.getElementById('excel-updater-status');
-    let previewEl = document.getElementById('excel-updater-preview');
-    let applyBtn = document.getElementById('excel-updater-apply-btn');
     let selProj = document.getElementById('excel-updater-project')?.value || currentProject;
 
     if (typeof XLSX === 'undefined') {
@@ -16972,58 +17136,12 @@ window.handleExcelUpdaterFile = function(input) {
         try {
             let data = new Uint8Array(e.target.result);
             let wb = XLSX.read(data, { type: 'array', cellFormula: true, cellNF: true });
-            let parsed = window.parseExcelWorkbookToConfig(wb, file.name, selProj);
+            window._lastUploadedExcelWb = wb;
+            window._lastUploadedFileName = file.name;
+            let parsed = window.parseExcelWorkbookToConfig(wb, file.name, selProj, false);
             let selEl = document.getElementById('excel-updater-project');
             if (selEl) selEl.value = parsed.project;
-
-            let oldRates = Object.assign({}, window.getBuiltinProjectRates(parsed.project), (window.projectExcelOverrides[parsed.project]?.adjustRates) || {});
-            let diffsHtml = `<div style="margin-bottom:8px;"><strong>المشروع المكتشف:</strong> ${parsed.project} &nbsp;|&nbsp; <strong>الشيتات:</strong> ${parsed.calcSheetName}${parsed.ratesSheetName ? ' + ' + parsed.ratesSheetName : ''}</div>`;
-            diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">1) نسب الخصم السنوية (Adjust Rates):</div><div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:10px;">`;
-            for (let y = 0; y <= 10; y++) {
-                let oV = oldRates[y];
-                let nV = parsed.adjustRates[y];
-                let changed = Math.abs((oV || 0) - (nV || 0)) > 0.001;
-                diffsHtml += `<div style="padding:4px 6px; border-radius:4px; background:${changed ? 'rgba(245,158,11,0.18)' : 'rgba(255,255,255,0.04)'}; border:1px solid ${changed ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.08)'};">` +
-                             `<div style="font-size:0.75rem; color:var(--text-muted);">${y === 0 ? 'DP' : 'Year ' + y}</div>` +
-                             `<div>${changed ? `<span style="text-decoration:line-through; color:#f87171;">${oV}%</span> → <strong style="color:#34d399;">${nV}%</strong>` : `<span>${nV}%</span>`}</div></div>`;
-            }
-            diffsHtml += `</div>`;
-
-            if (parsed.flexCurve && parsed.flexCurve.length > 0) {
-                let originTxt = parsed.flexOriginDate === 'contract' ? 'تاريخ التعاقد (ديناميك)' : `${parsed.flexOriginDate} (ثابت في الإكسيل)`;
-                diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">2) شرائح الفليكسبل (Flexible Curve) — تاريخ البداية: <span style="color:#fbbf24;">${originTxt}</span></div>`;
-                diffsHtml += `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">`;
-                let prevD = 0;
-                parsed.flexCurve.forEach(s => {
-                    let lbl = (s.maxDays !== null) ? `${prevD}..${s.maxDays - 1} يوم` : `${prevD}+ يوم`;
-                    diffsHtml += `<span style="padding:3px 8px; border-radius:4px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3);"><strong>${(s.r * 100).toFixed(1)}%</strong> (${lbl})</span>`;
-                    if (s.maxDays !== null) prevD = s.maxDays;
-                });
-                diffsHtml += `</div>`;
-            }
-
-            if (parsed.addlFraction !== null) {
-                diffsHtml += `<div style="margin-bottom:6px;"><strong>معامل دفعة الـ 6 شهور:</strong> <code>${Math.round(parsed.addlFraction * 12)}/12</code></div>`;
-            }
-            if (parsed.milestones && Object.keys(parsed.milestones).length > 0) {
-                let ms = parsed.milestones;
-                diffsHtml += `<div><strong>نسب المقدمات والاستلام المكتشفة:</strong> ` +
-                    (ms.dp1Pct !== undefined ? `DP1=${(ms.dp1Pct * 100).toFixed(2)}% ` : '') +
-                    (ms.dp2Pct !== undefined ? `DP2=${(ms.dp2Pct * 100).toFixed(2)}% (بعد ${ms.dp2Months || 1} ش) ` : '') +
-                    (ms.addlPct !== undefined ? `6M=${(ms.addlPct * 100).toFixed(2)}% ` : '') +
-                    (ms.delivPct !== undefined ? `Deliv=${(ms.delivPct * 100).toFixed(2)}%` : '') +
-                    `</div>`;
-            }
-
-            window._pendingExcelUpdate = parsed;
-            if (statusEl) {
-                statusEl.style.background = 'rgba(16, 185, 129, 0.14)';
-                statusEl.style.border = '1px solid rgba(16, 185, 129, 0.45)';
-                statusEl.style.color = '#6ee7b7';
-                statusEl.innerHTML = `✅ تم قراءة الشيت <strong>${file.name}</strong> بنجاح! راجع التغييرات بالأسفل واضغط "تطبيق وحفظ التحديث".`;
-            }
-            if (previewEl) { previewEl.style.display = 'block'; previewEl.innerHTML = diffsHtml; }
-            if (applyBtn) { applyBtn.disabled = false; applyBtn.style.opacity = '1'; }
+            window._renderExcelUpdaterPreview(parsed);
         } catch (err) {
             console.error(err);
             if (statusEl) {
@@ -17046,6 +17164,10 @@ window.applyExcelUpdaterChanges = function() {
     try {
         localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
     } catch (e) {}
+    if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
+    if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
+    if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
+    if (typeof window.initExecutiveUiPrefs === 'function') window.initExecutiveUiPrefs();
     window.closeExcelUpdaterModal();
     setProject(chosenProj);
     if (window.showToast) {
@@ -17061,9 +17183,1198 @@ window.resetExcelProjectOverride = function() {
             localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
         } catch (e) {}
     }
+    if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
+    if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
+    if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
+    if (typeof window.initExecutiveUiPrefs === 'function') window.initExecutiveUiPrefs();
     window.closeExcelUpdaterModal();
     setProject(proj);
     if (window.showToast) {
         window.showToast(`↩️ تم استرجاع الإعدادات الافتراضية لمشروع ${proj}.`, true, 4000);
     }
+};
+
+window.exportExcelOverridesJson = function() {
+    let payload = JSON.stringify(window.projectExcelOverrides || {}, null, 2);
+    let blob = new Blob([payload], { type: 'application/json' });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'NationsOfSky_NPV_Rates_Backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+window.importExcelOverridesJson = function(input) {
+    let file = input && input.files && input.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            let obj = JSON.parse(e.target.result);
+            if (!obj || typeof obj !== 'object') throw new Error('JSON غير صالح');
+            window.projectExcelOverrides = Object.assign({}, window.projectExcelOverrides || {}, obj);
+            localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
+            if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
+    if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
+    if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
+    if (typeof window.initExecutiveUiPrefs === 'function') window.initExecutiveUiPrefs();
+            window.closeExcelUpdaterModal();
+            setProject(currentProject);
+            if (window.showToast) window.showToast('✅ تم استيراد إعدادات النسب المحدثة بنجاح!', true, 5000);
+        } catch (err) {
+            alert('❌ تعذر قراءة ملف JSON: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+};
+
+// ============================================================================
+// FEATURE 4 (SAVED QUOTES HISTORY) & FEATURE 2 (SIDE-BY-SIDE PLAN COMPARISON)
+// ============================================================================
+window.SAVED_QUOTES_KEY = 'nos_npv_saved_quotes_v1';
+window.COMPARE_PLANS_KEY = 'nos_npv_compare_plans_v1';
+
+window._escHtml = function(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+
+window._deepCloneJson = function(obj, fallback) {
+    try {
+        return obj !== undefined ? JSON.parse(JSON.stringify(obj)) : fallback;
+    } catch (e) {
+        return fallback;
+    }
+};
+
+window._getStaticSnapshotFieldIds = function() {
+    return [
+        'base-price', 'contract-date', 'duration-years', 'flexible-toggle', 'payment-frequency',
+        'client-name', 'unit-number', 'garage-option', 'custom-inst-count', 'first-inst-date',
+        'first-inst-end-mode', 'target-price-val', 'target-pct-val', 'fixed-inst-toggle',
+        'fixed-inst-scope', 'fixed-inst-val', 'fixed-inst-type', 'fixed-inst-pre-val',
+        'fixed-inst-pre-type', 'fixed-inst-post-val', 'fixed-inst-post-type',
+        'fixed-inst-target-mode', 'fixed-inst-single-target-select', 'merge-delivery-toggle',
+        'toggle-intra-year', 'toggle-70-30', 'intra-year-val', 'intra-year-type',
+        'intra-year-scope', 'intra-specific-inst-ids', 'zero-inst-ids', 'inst-shift-dest-mode',
+        'target-inst-ids', 'pre-deliv-inst-pct', 'post-deliv-inst-pct', 'manual-discount-action',
+        'manual-discount-val', 'manual-discount-type', 'manual-discount-mode',
+        'manual-disapproval-toggle', 'compare-base-export-toggle'
+    ];
+};
+
+window.captureFullDealSnapshot = function(customTitle, customNotes) {
+    let proj = currentProject || 'Zomra';
+    let fields = {};
+    window._getStaticSnapshotFieldIds().forEach(id => {
+        let el = document.getElementById(id);
+        if (!el) return;
+        fields[id] = (el.type === 'checkbox') ? Boolean(el.checked) : el.value;
+    });
+
+    let customInputs = {};
+    let ciWrap = document.getElementById('custom-inputs');
+    if (ciWrap) {
+        ciWrap.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+            customInputs[el.id] = (el.type === 'checkbox') ? Boolean(el.checked) : el.value;
+        });
+    }
+
+    let getChkVals = (sel) => Array.from(document.querySelectorAll(sel + ':checked')).map(c => c.value);
+    let checkboxGroups = {
+        fixedYears: getChkVals('.fixed-year-chk'),
+        fixedTargetYears: getChkVals('.fixed-target-year-chk'),
+        fixedInstSpecific: getChkVals('.fixed-inst-specific-chk'),
+        fixedTargetInsts: getChkVals('.fixed-target-inst-chk'),
+        fixedTargetMilestones: getChkVals('.fixed-target-milestone-chk'),
+        intraYears: getChkVals('.intra-year-chk')
+    };
+
+    let state = {
+        fields: fields,
+        customInputs: customInputs,
+        checkboxGroups: checkboxGroups,
+        globals: {
+            customMilestonesState: window._deepCloneJson(window.customMilestonesState, { splitDP1: null, splitDP2: null, extraPayments: [] }),
+            fixedMultiYearsState: window._deepCloneJson(window._fixedMultiYearsState, {}),
+            globalTableOverrides: window._deepCloneJson(window.globalTableOverrides, {}),
+            meltState: window._deepCloneJson(window.meltState, {}),
+            globalDistState: window._deepCloneJson(window.globalDistState, { mode: 'auto', typedPrePct: null, typedPostPct: null }),
+            installmentShiftState: window._deepCloneJson(window.installmentShiftState, { zeroInsts: [], targetInsts: [] }),
+            isManuallyDisapproved: Boolean(window.isManuallyDisapproved)
+        }
+    };
+
+    let basePrice = parseFloat(fields['base-price']) || (typeof basePriceCache !== 'undefined' ? basePriceCache : 0) || 0;
+    let finalPrice = (typeof window.lastCalculatedPrice === 'number' && !isNaN(window.lastCalculatedPrice))
+        ? window.lastCalculatedPrice
+        : (parseFloat((document.getElementById('offer-total-amt')?.innerText || '').replace(/[^\d.-]/g, '')) || basePrice);
+    let totalPv = parseFloat((document.getElementById('offer-total-pv')?.innerText || '').replace(/[^\d.-]/g, '')) || 0;
+    let durationYears = parseInt(fields['duration-years']) || 8;
+    let freqVal = String(fields['payment-frequency'] || '4');
+    let freqMonths = (freqVal === '1') ? 12 : ((freqVal === '2') ? 6 : 3);
+    let freqLabel = (freqVal === '1') ? 'سنوي' : ((freqVal === '2') ? 'نصف سنوي' : 'ربع سنوي');
+    let flexMode = (fields['flexible-toggle'] === 'yes') ? 'Flexible' : 'Adjust';
+
+    let flows = Array.isArray(window.globalCustomFlows) ? window.globalCustomFlows : [];
+    let nonMnt = flows.filter(f => !f.isMnt);
+    let mntFlows = flows.filter(f => f.isMnt);
+
+    let dpInitialAmt = nonMnt.filter(f => f.isDP || (f.months || 0) <= 1).reduce((s, f) => s + (f.amount || 0), 0);
+    let dpInitialPct = finalPrice > 0 ? (dpInitialAmt / finalPrice * 100) : 0;
+
+    let delivFlow = nonMnt.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery')));
+    let deliveryAmt = delivFlow ? (delivFlow.amount || 0) : 0;
+    let deliveryPct = finalPrice > 0 ? (deliveryAmt / finalPrice * 100) : 0;
+
+    let instFlows = nonMnt.filter(f => (f.isInst || f.isMerged));
+    let instAmounts = instFlows.map(f => f.amount || 0).filter(a => a > 0);
+    let instCount = instFlows.length;
+    let firstInstAmt = instFlows.length > 0 ? (instFlows[0].amount || 0) : 0;
+    let minInstAmt = instAmounts.length > 0 ? Math.min(...instAmounts) : 0;
+    let maxInstAmt = instAmounts.length > 0 ? Math.max(...instAmounts) : 0;
+    let avgInstAmt = instCount > 0 ? (instFlows.reduce((s, f) => s + (f.amount || 0), 0) / instCount) : 0;
+    let monthlyAvgEq = (instCount > 0 && freqMonths > 0) ? (instFlows.reduce((s, f) => s + (f.amount || 0), 0) / (instCount * freqMonths)) : 0;
+
+    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 24 : ((proj === 'Zomra') ? 37 : ((proj === 'Perla') ? 51 : 48)));
+    let preDelivAmt = nonMnt.filter(f => (f.months || 0) <= delivMonth).reduce((s, f) => s + (f.amount || 0), 0);
+    let preDelivPct = (typeof window.lastOfferPreDelivPct === 'number') ? window.lastOfferPreDelivPct : (finalPrice > 0 ? (preDelivAmt / finalPrice * 100) : 0);
+
+    let maintenanceAmt = mntFlows.reduce((s, f) => s + (f.amount || 0), 0);
+    let garageEl = document.getElementById('offer-total-garage');
+    let garageWrap = document.getElementById('offer-garage-summary-item');
+    let garageAmt = (garageEl && garageWrap && garageWrap.style.display !== 'none') ? (parseFloat(garageEl.innerText.replace(/[^\d.-]/g, '')) || 0) : 0;
+    let grandTotal = finalPrice + maintenanceAmt + garageAmt;
+
+    // Year-by-year collection breakdown matching annual table logic
+    let yearMap = {};
+    let maxY = durationYears;
+    nonMnt.forEach(f => {
+        let y = (f._instYear && f._instYear > 0) ? f._instYear : ((f.isDP || f.isFinishing) ? 1 : Math.max(1, Math.ceil(((f.months || 0.01) / 12))));
+        if (y > maxY) maxY = y;
+        yearMap[y] = (yearMap[y] || 0) + (f.amount || 0);
+    });
+    let yearBreakdown = [];
+    for (let y = 1; y <= maxY; y++) {
+        let amtY = Math.round(yearMap[y] || 0);
+        let pctY = finalPrice > 0 ? (amtY / finalPrice * 100) : 0;
+        yearBreakdown.push({ year: y, amount: amtY, pct: pctY });
+    }
+    let year1Amt = yearBreakdown[0] ? yearBreakdown[0].amount : 0;
+    let year1Pct = yearBreakdown[0] ? yearBreakdown[0].pct : 0;
+
+    let diffAmount = finalPrice - basePrice;
+    let diffPct = basePrice > 0 ? (diffAmount / basePrice * 100) : 0;
+    let approvalText = (document.getElementById('approval-badge-container')?.innerText || '').trim().split('\n')[0] || (state.globals.isManuallyDisapproved ? 'غير موافق عليه' : 'موافق عليه');
+    let isApproved = !state.globals.isManuallyDisapproved && !approvalText.includes('مرفوض') && !approvalText.includes('غير موافق') && !approvalText.includes('Disapproved');
+
+    let clientName = (fields['client-name'] || '').trim();
+    let unitNumber = (fields['unit-number'] || '').trim();
+    let autoTitle = `${proj} — ${durationYears}Y ${freqLabel} (${flexMode})`;
+    if (fields['toggle-intra-year'] && fields['intra-year-val']) {
+        autoTitle += ` | ترحيل ${fields['intra-year-val']}${fields['intra-year-type'] === 'pct' ? '%' : ' ج.م'}`;
+    } else if (fields['fixed-inst-toggle'] && fields['fixed-inst-val']) {
+        autoTitle += ` | قسط ثابت ${Number(fields['fixed-inst-val']).toLocaleString('en-US')}`;
+    }
+
+    return {
+        id: 'snap_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        savedAt: new Date().toISOString(),
+        project: proj,
+        clientName: clientName,
+        unitNumber: unitNumber,
+        title: (customTitle && String(customTitle).trim()) ? String(customTitle).trim() : autoTitle,
+        notes: (customNotes && String(customNotes).trim()) ? String(customNotes).trim() : '',
+        state: state,
+        metrics: {
+            basePrice: Math.round(basePrice),
+            finalPrice: Math.round(finalPrice),
+            diffAmount: Math.round(diffAmount),
+            diffPct: diffPct,
+            totalPv: Math.round(totalPv),
+            durationYears: durationYears,
+            freqVal: freqVal,
+            freqLabel: freqLabel,
+            flexMode: flexMode,
+            dpInitialAmt: Math.round(dpInitialAmt),
+            dpInitialPct: dpInitialPct,
+            year1Amt: Math.round(year1Amt),
+            year1Pct: year1Pct,
+            preDelivPct: preDelivPct,
+            preDelivAmt: Math.round(preDelivAmt),
+            deliveryAmt: Math.round(deliveryAmt),
+            deliveryPct: deliveryPct,
+            instCount: instCount,
+            firstInstAmt: Math.round(firstInstAmt),
+            minInstAmt: Math.round(minInstAmt),
+            maxInstAmt: Math.round(maxInstAmt),
+            avgInstAmt: Math.round(avgInstAmt),
+            monthlyAvgEq: Math.round(monthlyAvgEq),
+            maintenanceAmt: Math.round(maintenanceAmt),
+            garageAmt: Math.round(garageAmt),
+            grandTotal: Math.round(grandTotal),
+            approvalText: approvalText,
+            isApproved: isApproved,
+            yearBreakdown: yearBreakdown
+        }
+    };
+};
+
+window.restoreDealSnapshot = function(snapshot) {
+    if (!snapshot || !snapshot.state) return false;
+    let st = snapshot.state;
+    let fields = st.fields || {};
+    let globals = st.globals || {};
+
+    window._restoringDealSnapshot = true;
+    try {
+        setProject(snapshot.project || 'Zomra');
+        resetCustomInputs();
+
+        // Restore JS global state objects before dynamic UI renders
+        window.customMilestonesState = window._deepCloneJson(globals.customMilestonesState, { splitDP1: null, splitDP2: null, extraPayments: [] });
+        window._fixedMultiYearsState = window._deepCloneJson(globals.fixedMultiYearsState, {});
+        window.globalTableOverrides = window._deepCloneJson(globals.globalTableOverrides, {});
+        window.meltState = window._deepCloneJson(globals.meltState, {});
+        window.globalDistState = window._deepCloneJson(globals.globalDistState, { mode: 'auto', typedPrePct: null, typedPostPct: null });
+        window.installmentShiftState = window._deepCloneJson(globals.installmentShiftState, { zeroInsts: [], targetInsts: [] });
+        window.isManuallyDisapproved = Boolean(globals.isManuallyDisapproved);
+
+        // Primary specs first (overriding setProject defaults)
+        ['base-price', 'contract-date', 'duration-years', 'payment-frequency', 'flexible-toggle', 'client-name', 'unit-number', 'custom-inst-count', 'first-inst-date', 'first-inst-end-mode'].forEach(id => {
+            let el = document.getElementById(id);
+            if (el && fields[id] !== undefined) el.value = fields[id];
+        });
+
+        if (typeof updateGarageDropdown === 'function') updateGarageDropdown(currentProject);
+        let garEl = document.getElementById('garage-option');
+        if (garEl && fields['garage-option'] !== undefined) {
+            garEl.value = fields['garage-option'];
+            if (typeof onGarageOptionChange === 'function') onGarageOptionChange();
+        }
+
+        // Re-render custom milestones DOM then populate inputs
+        if (typeof renderCustomInputs === 'function') renderCustomInputs();
+        let ciVals = st.customInputs || {};
+        Object.keys(ciVals).forEach(id => {
+            let el = document.getElementById(id);
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = Boolean(ciVals[id]);
+            else el.value = ciVals[id];
+        });
+
+        // Remaining static controls
+        let handled = new Set(['base-price', 'contract-date', 'duration-years', 'payment-frequency', 'flexible-toggle', 'client-name', 'unit-number', 'garage-option', 'custom-inst-count', 'first-inst-date', 'first-inst-end-mode', 'fixed-inst-single-target-select']);
+        Object.keys(fields).forEach(id => {
+            if (handled.has(id)) return;
+            let el = document.getElementById(id);
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = Boolean(fields[id]);
+            else el.value = fields[id];
+        });
+
+        // Trigger UI visibility helpers so dynamic checkboxes & containers render
+        if (typeof toggleFixedInst === 'function') toggleFixedInst();
+        if (typeof window.onFixedScopeChange === 'function') window.onFixedScopeChange();
+        if (typeof window.onFixedTargetModeChange === 'function') window.onFixedTargetModeChange();
+        if (typeof onIntraYearToggle === 'function') onIntraYearToggle();
+        if (typeof window.onIntraScopeChange === 'function') window.onIntraScopeChange();
+        if (typeof window.onManualActionChange === 'function') window.onManualActionChange();
+        if (typeof window.renderFixedMultiYearsGrid === 'function') {
+            window.renderFixedMultiYearsGrid(parseInt(fields['duration-years']) || 8);
+        }
+
+        // Apply dynamic checkbox groups AFTER UI containers have rendered
+        let cg = st.checkboxGroups || {};
+        let applyChkGroup = (sel, arr) => {
+            if (!Array.isArray(arr) || arr.length === 0) return;
+            let set = new Set(arr.map(String));
+            document.querySelectorAll(sel).forEach(chk => {
+                chk.checked = set.has(String(chk.value));
+            });
+        };
+        applyChkGroup('.fixed-year-chk', cg.fixedYears);
+        applyChkGroup('.fixed-target-year-chk', cg.fixedTargetYears);
+        applyChkGroup('.fixed-inst-specific-chk', cg.fixedInstSpecific);
+        applyChkGroup('.fixed-target-inst-chk', cg.fixedTargetInsts);
+        applyChkGroup('.fixed-target-milestone-chk', cg.fixedTargetMilestones);
+        applyChkGroup('.intra-year-chk', cg.intraYears);
+
+        let singleTargetSel = document.getElementById('fixed-inst-single-target-select');
+        if (singleTargetSel && fields['fixed-inst-single-target-select'] !== undefined) {
+            singleTargetSel.value = fields['fixed-inst-single-target-select'];
+        }
+
+        // Sync manual disapproval visual state
+        let disLabel = document.getElementById('manual-disapproval-label');
+        let disWrap = document.getElementById('manual-approval-toggle-wrapper');
+        if (disLabel && disWrap) {
+            if (window.isManuallyDisapproved) {
+                disLabel.style.color = '#e74c3c';
+                disLabel.innerHTML = '❌ محدد يدوياً كـ "غير موافق" (DISAPPROVED) — انقر لإلغاء التحديد';
+                disWrap.style.background = 'rgba(231, 76, 60, 0.14)';
+                disWrap.style.borderColor = '#e74c3c';
+            } else {
+                disLabel.style.color = '#2ecc71';
+                disLabel.innerHTML = '✅ العرض موافق عليه (APPROVED) — انقر للتحديد كـ "غير موافق"';
+                disWrap.style.background = 'rgba(46, 204, 113, 0.12)';
+                disWrap.style.borderColor = '#27ae60';
+            }
+        }
+
+        if (typeof updateExportHeaderInfo === 'function') updateExportHeaderInfo();
+        calculate();
+        return true;
+    } finally {
+        window._restoringDealSnapshot = false;
+    }
+};
+
+// ---------------- FEATURE 4: SAVED QUOTES HISTORY ----------------
+window._getSavedQuotes = function() {
+    try {
+        let raw = localStorage.getItem(window.SAVED_QUOTES_KEY);
+        let parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+};
+
+window._setSavedQuotes = function(list) {
+    try {
+        localStorage.setItem(window.SAVED_QUOTES_KEY, JSON.stringify((list || []).slice(0, 100)));
+    } catch (e) {}
+    window.updateSavedQuotesBadge();
+};
+
+window.updateSavedQuotesBadge = function() {
+    let btn = document.getElementById('saved-quotes-btn');
+    if (!btn) return;
+    let count = window._getSavedQuotes().length;
+    btn.innerText = count > 0 ? `🗂️ سجل العروض (${count})` : '🗂️ سجل العروض';
+};
+
+window.openSavedQuotesModal = function() {
+    window.renderSavedQuotesList();
+    let modal = document.getElementById('saved-quotes-modal');
+    if (modal) modal.classList.add('active');
+};
+
+window.closeSavedQuotesModal = function() {
+    let modal = document.getElementById('saved-quotes-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.quickSaveCurrentQuote = function(customTitle) {
+    let snap = window.captureFullDealSnapshot(customTitle);
+    let list = window._getSavedQuotes();
+    list.unshift(snap);
+    window._setSavedQuotes(list);
+    if (document.getElementById('saved-quotes-modal')?.classList.contains('active')) {
+        window.renderSavedQuotesList();
+    }
+    if (window.showToast) {
+        let who = snap.clientName ? ` للعميل ${snap.clientName}` : '';
+        window.showToast(`✅ تم حفظ العرض${who} في سجل العروض (${list.length}).`, true, 4000);
+    }
+    return snap;
+};
+
+window.saveCurrentQuoteFromModal = function() {
+    let titleEl = document.getElementById('quote-save-title');
+    let customTitle = titleEl ? titleEl.value.trim() : '';
+    window.quickSaveCurrentQuote(customTitle);
+    if (titleEl) titleEl.value = '';
+    window.renderSavedQuotesList();
+};
+
+window.renderSavedQuotesList = function() {
+    let container = document.getElementById('saved-quotes-list');
+    if (!container) return;
+    let q = (document.getElementById('quotes-search-input')?.value || '').trim().toLowerCase();
+    let projFilter = document.getElementById('quotes-project-filter')?.value || 'all';
+    let list = window._getSavedQuotes();
+
+    let filtered = list.filter(item => {
+        if (projFilter !== 'all' && item.project !== projFilter) return false;
+        if (!q) return true;
+        let hay = `${item.project} ${item.clientName || ''} ${item.unitNumber || ''} ${item.title || ''} ${item.notes || ''}`.toLowerCase();
+        return hay.includes(q);
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 30px 16px; color: var(--text-muted); border: 1px dashed rgba(255,255,255,0.14); border-radius: 10px;">
+                <div style="font-size: 1.6rem; margin-bottom: 6px;">🗂️</div>
+                <div style="font-weight: 700; color: #e2e8f0;">${list.length === 0 ? 'سجل العروض فارغ حالياً' : 'لا توجد عروض مطابقة للبحث'}</div>
+                <div style="font-size: 0.82rem; margin-top: 4px;">${list.length === 0 ? 'اضغط "💾 حفظ العرض الحالي" لحفظ أول عرض للعميل بكل تفاصيله.' : 'جرّب مسح كلمة البحث أو اختيار "كل المشاريع".'}</div>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+        let m = item.metrics || {};
+        let dt = item.savedAt ? new Date(item.savedAt).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+        let diffSign = (m.diffPct || 0) >= 0 ? '+' : '';
+        let diffColor = (m.diffPct || 0) <= 0 ? '#34d399' : '#fbbf24';
+        let clientStr = item.clientName ? `👤 ${window._escHtml(item.clientName)}` : '👤 بدون اسم عميل';
+        let unitStr = item.unitNumber ? ` | 🏠 وحدة ${window._escHtml(item.unitNumber)}` : '';
+        return `
+            <div class="quote-card">
+                <div class="quote-card-header">
+                    <div>
+                        <div class="quote-card-title">${window._escHtml(item.title || item.project)}</div>
+                        <div class="quote-card-meta">${clientStr}${unitStr} &nbsp;•&nbsp; 🕒 ${window._escHtml(dt)}</div>
+                    </div>
+                    <div class="quote-card-badges">
+                        <span class="quote-proj-badge">${window._escHtml(item.project)}</span>
+                        <span style="font-size:0.74rem; padding:2px 8px; border-radius:12px; font-weight:700; ${m.isApproved !== false ? 'background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.4);' : 'background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.4);'}">
+                            ${m.isApproved !== false ? '✅ معتمد' : '⚠️ غير موافق'}
+                        </span>
+                    </div>
+                </div>
+                <div class="quote-card-metrics">
+                    <div>
+                        <span class="quote-metric-lbl">السعر النهائي</span>
+                        <span class="quote-metric-val" style="color: var(--gold);">${Number(m.finalPrice || 0).toLocaleString('en-US')} ج.م</span>
+                        <span style="font-size:0.74rem; color:${diffColor}; font-weight:700;"> (${diffSign}${Number(m.diffPct || 0).toFixed(2)}%)</span>
+                    </div>
+                    <div>
+                        <span class="quote-metric-lbl">المقدم الأولي / أول سنة</span>
+                        <span class="quote-metric-val">${Number(m.dpInitialAmt || 0).toLocaleString('en-US')} / ${Number(m.year1Amt || 0).toLocaleString('en-US')}</span>
+                    </div>
+                    <div>
+                        <span class="quote-metric-lbl">متوسط القسط / ما يعادل شهرياً</span>
+                        <span class="quote-metric-val">${Number(m.avgInstAmt || 0).toLocaleString('en-US')} (${Number(m.monthlyAvgEq || 0).toLocaleString('en-US')}/ش)</span>
+                    </div>
+                    <div>
+                        <span class="quote-metric-lbl">المدة والدورية</span>
+                        <span class="quote-metric-val">${m.durationYears || 8} سنوات • ${window._escHtml(m.freqLabel || '')} (${window._escHtml(m.flexMode || '')})</span>
+                    </div>
+                </div>
+                <div class="quote-card-actions">
+                    <button type="button" class="btn btn-primary" onclick="loadSavedQuoteById('${window._escHtml(item.id)}')" style="padding:5px 12px; font-size:0.8rem;">📂 فتح في الستوديو</button>
+                    <button type="button" class="btn btn-outline" onclick="addSavedQuoteToComparison('${window._escHtml(item.id)}')" style="padding:5px 11px; font-size:0.8rem; color:#c4b5fd; border-color:rgba(167,139,250,0.45);">⚖️ أضف للمقارنة</button>
+                    <button type="button" class="btn btn-outline" onclick="deleteSavedQuote('${window._escHtml(item.id)}')" style="padding:5px 10px; font-size:0.8rem; color:#f87171; border-color:rgba(248,113,113,0.4);">🗑️ حذف</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+};
+
+window.loadSavedQuoteById = function(id) {
+    let found = window._getSavedQuotes().find(x => x.id === id);
+    if (!found) return;
+    window.restoreDealSnapshot(found);
+    window.closeSavedQuotesModal();
+    if (window.showToast) {
+        window.showToast(`📂 تم استعادة العرض "${found.title}" بنجاح!`, true, 4000);
+    }
+};
+
+window.deleteSavedQuote = function(id) {
+    let next = window._getSavedQuotes().filter(x => x.id !== id);
+    window._setSavedQuotes(next);
+    window.renderSavedQuotesList();
+};
+
+window.clearAllSavedQuotes = function() {
+    let cur = window._getSavedQuotes();
+    if (cur.length === 0) return;
+    if (!confirm('هل تريد مسح جميع العروض المحفوظة في السجل؟')) return;
+    window._setSavedQuotes([]);
+    window.renderSavedQuotesList();
+};
+
+window.exportSavedQuotesJson = function() {
+    let payload = JSON.stringify(window._getSavedQuotes(), null, 2);
+    let blob = new Blob([payload], { type: 'application/json' });
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'NationsOfSky_Saved_Quotes.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+window.importSavedQuotesJson = function(input) {
+    let file = input && input.files && input.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            let arr = JSON.parse(e.target.result);
+            if (!Array.isArray(arr)) throw new Error('ملف غير صالح (يجب أن يكون قائمة عروض JSON)');
+            let cur = window._getSavedQuotes();
+            let existingIds = new Set(cur.map(x => x.id));
+            let merged = [...cur];
+            arr.forEach(item => {
+                if (item && item.state && !existingIds.has(item.id)) {
+                    merged.push(item);
+                    existingIds.add(item.id);
+                }
+            });
+            window._setSavedQuotes(merged);
+            window.renderSavedQuotesList();
+            if (window.showToast) window.showToast(`✅ تم استيراد العروض بنجاح (الإجمالي: ${merged.length}).`, true, 4000);
+        } catch (err) {
+            alert('❌ تعذر قراءة ملف JSON: ' + err.message);
+        }
+        input.value = '';
+    };
+    reader.readAsText(file);
+};
+
+window.addSavedQuoteToComparison = function(id) {
+    let found = window._getSavedQuotes().find(x => x.id === id);
+    if (!found) return;
+    let cloned = window._deepCloneJson(found, null);
+    if (!cloned) return;
+    cloned.id = 'cmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    window._pushPlanToComparison(cloned);
+};
+
+// ---------------- FEATURE 2: SIDE-BY-SIDE PLAN COMPARISON ----------------
+window._getComparePlans = function() {
+    try {
+        let raw = localStorage.getItem(window.COMPARE_PLANS_KEY);
+        let parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+};
+
+window._setComparePlans = function(list) {
+    try {
+        localStorage.setItem(window.COMPARE_PLANS_KEY, JSON.stringify((list || []).slice(0, 3)));
+    } catch (e) {}
+    window.updateComparePlansBadge();
+};
+
+window.updateComparePlansBadge = function() {
+    let btn = document.getElementById('compare-plans-btn');
+    if (!btn) return;
+    let count = window._getComparePlans().length;
+    btn.innerText = count > 0 ? `⚖️ مقارنة الخطط (${count}/3)` : '⚖️ مقارنة الخطط';
+};
+
+window._pushPlanToComparison = function(snap) {
+    let list = window._getComparePlans();
+    let letter = ['A', 'B', 'C'][list.length] || 'C';
+    if (!snap.compareLabel) {
+        snap.compareLabel = `خطة ${letter}`;
+    }
+    if (list.length >= 3) {
+        list.shift();
+    }
+    list.push(snap);
+    // Re-normalize default letter badges if needed
+    window._setComparePlans(list);
+    if (document.getElementById('compare-plans-modal')?.classList.contains('active')) {
+        window.renderComparePlansTable();
+    }
+    if (window.showToast) {
+        window.showToast(`⚖️ تمت إضافة "${snap.title}" للمقارنة (${list.length}/3).`, true, 4000);
+    }
+};
+
+window.addCurrentPlanToComparison = function(customLabel) {
+    let snap = window.captureFullDealSnapshot(customLabel);
+    if (customLabel && String(customLabel).trim()) {
+        snap.compareLabel = String(customLabel).trim();
+    }
+    snap.id = 'cmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    window._pushPlanToComparison(snap);
+    let inp = document.getElementById('compare-plan-label-input');
+    if (inp) inp.value = '';
+    return snap;
+};
+
+window.openComparePlansModal = function() {
+    window.renderComparePlansTable();
+    let modal = document.getElementById('compare-plans-modal');
+    if (modal) modal.classList.add('active');
+};
+
+window.closeComparePlansModal = function() {
+    let modal = document.getElementById('compare-plans-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.removeComparePlanById = function(id) {
+    let next = window._getComparePlans().filter(p => p.id !== id);
+    window._setComparePlans(next);
+    window.renderComparePlansTable();
+};
+
+window.renameComparePlanById = function(id) {
+    let list = window._getComparePlans();
+    let item = list.find(p => p.id === id);
+    if (!item) return;
+    let newName = prompt('أدخل الاسم الجديد لهذه الخطة:', item.title || item.compareLabel || '');
+    if (newName === null) return;
+    let trimmed = newName.trim();
+    if (trimmed) {
+        item.title = trimmed;
+        item.compareLabel = trimmed;
+        window._setComparePlans(list);
+        window.renderComparePlansTable();
+    }
+};
+
+window.loadComparePlanToStudio = function(id) {
+    let found = window._getComparePlans().find(p => p.id === id);
+    if (!found) return;
+    window.restoreDealSnapshot(found);
+    window.closeComparePlansModal();
+    if (window.showToast) {
+        window.showToast(`📂 تم فتح "${found.title}" داخل الستوديو.`, true, 4000);
+    }
+};
+
+window.clearComparePlans = function() {
+    window._setComparePlans([]);
+    window.renderComparePlansTable();
+};
+
+window.renderComparePlansTable = function() {
+    let container = document.getElementById('compare-plans-content');
+    if (!container) return;
+    let plans = window._getComparePlans();
+
+    if (plans.length === 0) {
+        container.innerHTML = `
+            <div style="text-align:center; padding:34px 16px; color:var(--text-muted); border:1px dashed rgba(167,139,250,0.35); border-radius:10px;">
+                <div style="font-size:1.8rem; margin-bottom:8px;">⚖️</div>
+                <div style="font-weight:700; color:#e2e8f0; font-size:1rem;">لا توجد خطط في جدول المقارنة بعد</div>
+                <div style="font-size:0.84rem; margin-top:6px;">جهّز أول خطة في الستوديو واضغط <strong>"➕ إضافة الخطة الحالية"</strong> (أو "⚖️ أضف للمقارنة" من الملخص)، ثم عدّل الخطة وأضف الخطة الثانية أو الثالثة لمقارنتهم جنب بعض.</div>
+            </div>
+        `;
+        return;
+    }
+
+    let hintHtml = plans.length === 1 ? `
+        <div style="background: rgba(139,92,246,0.12); border: 1px solid rgba(167,139,250,0.4); border-radius: 8px; padding: 9px 12px; font-size: 0.84rem; color: #ddd6fe; margin-bottom: 10px;">
+            💡 تم حفظ الخطة الأولى. اغلق النافذة وعدّل المدة أو الدورية أو التثبيت ثم اضغط <strong>"⚖️ أضف للمقارنة"</strong> لإضافة الخطة الثانية (أو الثالثة) ورؤية الفروق فوراً.
+        </div>
+    ` : '';
+
+    let minFinal = Math.min(...plans.map(p => p.metrics?.finalPrice ?? Infinity));
+    let minYear1 = Math.min(...plans.map(p => p.metrics?.year1Amt ?? Infinity));
+    let minMonthly = Math.min(...plans.map(p => p.metrics?.monthlyAvgEq ?? Infinity));
+
+    let ref = plans[0].metrics || {};
+    let fmtCurr = (n) => Number(Math.round(n || 0)).toLocaleString('en-US') + ' ج.م';
+    let fmtDeltaAmt = (val, baseVal, idx, lowerIsBetter = true) => {
+        if (idx === 0 || plans.length < 2) return '';
+        let d = (val || 0) - (baseVal || 0);
+        if (Math.abs(d) < 1) return `<span class="compare-delta-neutral">مطابق للخطة A</span>`;
+        let pct = baseVal > 0 ? (d / baseVal * 100) : 0;
+        let isGood = lowerIsBetter ? (d < 0) : (d > 0);
+        let cls = isGood ? 'compare-delta-good' : 'compare-delta-bad';
+        let sign = d > 0 ? '+' : '';
+        return `<span class="${cls}">${sign}${Number(Math.round(d)).toLocaleString('en-US')} ج.م (${sign}${pct.toFixed(2)}%)</span>`;
+    };
+
+    let colHeaders = plans.map((p, idx) => {
+        let lbl = ['خطة A', 'خطة B', 'خطة C'][idx] || p.compareLabel;
+        return `
+            <th class="compare-col-header">
+                <div class="compare-col-title-row">
+                    <span class="compare-col-label-badge">${window._escHtml(lbl)}</span>
+                    <span style="font-size:0.74rem; color:var(--gold); font-weight:700;">${window._escHtml(p.project)}</span>
+                </div>
+                <div style="font-weight:800; font-size:0.88rem; color:#f8fafc; line-height:1.35;">${window._escHtml(p.title)}</div>
+                <div class="compare-col-actions">
+                    <button type="button" class="compare-col-btn" onclick="loadComparePlanToStudio('${window._escHtml(p.id)}')">📂 فتح بالستوديو</button>
+                    <button type="button" class="compare-col-btn" onclick="renameComparePlanById('${window._escHtml(p.id)}')">✏️ تسمية</button>
+                    <button type="button" class="compare-col-btn" onclick="removeComparePlanById('${window._escHtml(p.id)}')" style="color:#fca5a5;">✕</button>
+                </div>
+            </th>
+        `;
+    }).join('');
+
+    let rowsSpec = [
+        {
+            label: '💰 السعر النهائي (Final Price)',
+            render: (m, i) => {
+                let best = plans.length > 1 && m.finalPrice === minFinal ? `<span class="compare-best-pill">الأقل سعراً</span>` : '';
+                return `<strong style="color:var(--gold); font-size:0.95rem;">${fmtCurr(m.finalPrice)}</strong> ${best}${fmtDeltaAmt(m.finalPrice, ref.finalPrice, i, true)}`;
+            }
+        },
+        {
+            label: '📉 نسبة الزيادة / الخصم عن الأساسي',
+            render: (m) => {
+                let s = (m.diffPct || 0) >= 0 ? '+' : '';
+                let c = (m.diffPct || 0) <= 0 ? '#34d399' : '#fbbf24';
+                return `<strong style="color:${c};">${s}${Number(m.diffPct || 0).toFixed(2)}%</strong><span class="compare-delta-neutral">${s}${Number(m.diffAmount || 0).toLocaleString('en-US')} ج.م</span>`;
+            }
+        },
+        {
+            label: '📅 المدة والدورية والوضع',
+            render: (m) => `${m.durationYears} سنوات • ${window._escHtml(m.freqLabel)}<span class="compare-delta-neutral">${window._escHtml(m.flexMode)} • ${m.instCount} قسط</span>`
+        },
+        {
+            label: '💵 المقدم الأولي (DP)',
+            render: (m, i) => `${fmtCurr(m.dpInitialAmt)} <span class="compare-delta-neutral">(${Number(m.dpInitialPct || 0).toFixed(2)}%)</span>${fmtDeltaAmt(m.dpInitialAmt, ref.dpInitialAmt, i, true)}`
+        },
+        {
+            label: '📆 إجمالي مدفوع السنة الأولى',
+            render: (m, i) => {
+                let best = plans.length > 1 && m.year1Amt === minYear1 ? `<span class="compare-best-pill">أقل كاش سنة 1</span>` : '';
+                return `<strong>${fmtCurr(m.year1Amt)}</strong> ${best}<span class="compare-delta-neutral">(${Number(m.year1Pct || 0).toFixed(2)}%)</span>${fmtDeltaAmt(m.year1Amt, ref.year1Amt, i, true)}`;
+            }
+        },
+        {
+            label: '🧾 أول قسط / متوسط القسط',
+            render: (m, i) => `${fmtCurr(m.firstInstAmt)}<span class="compare-delta-neutral">المتوسط: ${fmtCurr(m.avgInstAmt)} (من ${Number(m.minInstAmt || 0).toLocaleString('en-US')} إلى ${Number(m.maxInstAmt || 0).toLocaleString('en-US')})</span>`
+        },
+        {
+            label: '🗓️ ما يعادل القسط شهرياً',
+            render: (m, i) => {
+                let best = plans.length > 1 && m.monthlyAvgEq === minMonthly ? `<span class="compare-best-pill">أقل شهري</span>` : '';
+                return `<strong style="color:#34d399;">${Number(m.monthlyAvgEq || 0).toLocaleString('en-US')} ج.م/ش</strong> ${best}${fmtDeltaAmt(m.monthlyAvgEq, ref.monthlyAvgEq, i, true)}`;
+            }
+        },
+        {
+            label: '🔑 دفعة الاستلام & التحصيل قبل الاستلام',
+            render: (m) => `${Number(m.preDelivPct || 0).toFixed(2)}% قبل الاستلام<span class="compare-delta-neutral">دفعة الاستلام: ${fmtCurr(m.deliveryAmt)} (${Number(m.deliveryPct || 0).toFixed(2)}%)</span>`
+        },
+        {
+            label: '🛠️ الصيانة + الجراج = الإجمالي الكلي',
+            render: (m) => `<strong>${fmtCurr(m.grandTotal)}</strong><span class="compare-delta-neutral">صيانة: ${fmtCurr(m.maintenanceAmt)}${m.garageAmt > 0 ? ' + جراج: ' + fmtCurr(m.garageAmt) : ''}</span>`
+        },
+        {
+            label: '🛡️ موقف الاعتماد المالي',
+            render: (m) => `<span style="font-weight:700; color:${m.isApproved !== false ? '#34d399' : '#f87171'};">${m.isApproved !== false ? '✅ موافق عليه' : '⚠️ غير موافق / يحتاج مراجعة'}</span>`
+        }
+    ];
+
+    let bodyHtml = rowsSpec.map(r => `
+        <tr>
+            <td>${r.label}</td>
+            ${plans.map((p, idx) => `<td>${r.render(p.metrics || {}, idx)}</td>`).join('')}
+        </tr>
+    `).join('');
+
+    let maxYears = Math.max(...plans.map(p => (p.metrics?.yearBreakdown || []).length), 1);
+    let yearlyRows = '';
+    for (let y = 1; y <= maxYears; y++) {
+        yearlyRows += `
+            <tr>
+                <td>السنة ${y} (Year ${y})</td>
+                ${plans.map((p, idx) => {
+                    let rowY = (p.metrics?.yearBreakdown || []).find(item => item.year === y);
+                    let amt = rowY ? rowY.amount : 0;
+                    let pct = rowY ? rowY.pct : 0;
+                    let refRowY = (plans[0].metrics?.yearBreakdown || []).find(item => item.year === y);
+                    let refAmt = refRowY ? refRowY.amount : 0;
+                    return `<td><strong>${amt > 0 ? fmtCurr(amt) : '0 ج.م'}</strong> <span class="compare-delta-neutral">(${pct.toFixed(2)}%)</span>${idx > 0 ? fmtDeltaAmt(amt, refAmt, idx, true) : ''}</td>`;
+                }).join('')}
+            </tr>
+        `;
+    }
+
+    container.innerHTML = `
+        ${hintHtml}
+        <div class="compare-table-wrap">
+            <table class="compare-table" id="compare-summary-table">
+                <thead>
+                    <tr>
+                        <th>البند / المؤشر</th>
+                        ${colHeaders}
+                    </tr>
+                </thead>
+                <tbody>${bodyHtml}</tbody>
+            </table>
+        </div>
+        <h4 style="margin: 12px 0 8px 0; color: #c4b5fd; font-size: 0.94rem;">📊 مقارنة التدفق السنوي للمدفوعات (السنة 1 حتى السنة ${maxYears})</h4>
+        <div class="compare-table-wrap">
+            <table class="compare-yearly-table" id="compare-yearly-table">
+                <thead>
+                    <tr>
+                        <th>السنة التعاقدية</th>
+                        ${plans.map((p, idx) => `<th>${window._escHtml(['خطة A', 'خطة B', 'خطة C'][idx] || p.compareLabel)}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody>${yearlyRows}</tbody>
+            </table>
+        </div>
+    `;
+};
+
+window.buildComparisonWhatsAppText = function() {
+    let plans = window._getComparePlans();
+    if (!plans || plans.length === 0) return '';
+    let lines = ['*⚖️ مقارنة خطط السداد — Nations of Sky*', ''];
+    plans.forEach((p, idx) => {
+        let m = p.metrics || {};
+        let tag = ['خطة A', 'خطة B', 'خطة C'][idx] || p.compareLabel;
+        lines.push(`*${tag}: ${p.title}* (${p.project})`);
+        if (p.clientName || p.unitNumber) {
+            lines.push(`• العميل/الوحدة: ${p.clientName || '-'} | ${p.unitNumber || '-'}`);
+        }
+        lines.push(`• السعر النهائي: *${Number(m.finalPrice || 0).toLocaleString('en-US')} ج.م* (${(m.diffPct || 0) >= 0 ? '+' : ''}${Number(m.diffPct || 0).toFixed(2)}%)`);
+        lines.push(`• المدة: ${m.durationYears} سنوات • ${m.freqLabel} (${m.flexMode})`);
+        lines.push(`• المقدم الأولي: ${Number(m.dpInitialAmt || 0).toLocaleString('en-US')} ج.م (${Number(m.dpInitialPct || 0).toFixed(2)}%)`);
+        lines.push(`• إجمالي السنة الأولى: ${Number(m.year1Amt || 0).toLocaleString('en-US')} ج.م`);
+        lines.push(`• أول قسط: ${Number(m.firstInstAmt || 0).toLocaleString('en-US')} ج.م | ما يعادل شهرياً: ${Number(m.monthlyAvgEq || 0).toLocaleString('en-US')} ج.م/ش`);
+        lines.push(`• التحصيل قبل الاستلام: ${Number(m.preDelivPct || 0).toFixed(2)}%`);
+        lines.push('');
+    });
+    return lines.join('\n').trim();
+};
+
+window.copyComparisonForWhatsApp = function() {
+    let text = window.buildComparisonWhatsAppText();
+    if (!text) {
+        alert('أضف خطة واحدة على الأقل أولاً.');
+        return;
+    }
+    const done = () => {
+        if (window.showToast) window.showToast('📋 تم نسخ ملخص المقارنة بنجاح — جاهز للّصق في واتساب!', true, 4000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+            let ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        });
+    } else {
+        let ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+    }
+};
+
+window.exportComparisonPDF = function() {
+    let plans = window._getComparePlans();
+    if (!plans || plans.length === 0) {
+        alert('أضف خطة واحدة على الأقل لتصدير ملف PDF.');
+        return;
+    }
+    if (typeof html2pdf === 'undefined') {
+        alert('مكتبة PDF غير متاحة حالياً.');
+        return;
+    }
+    let fmtCurr = (n) => Number(Math.round(n || 0)).toLocaleString('en-US') + ' EGP';
+    let maxYears = Math.max(...plans.map(p => (p.metrics?.yearBreakdown || []).length), 1);
+
+    let wrapper = document.createElement('div');
+    wrapper.style.cssText = 'width:760px; padding:20px; background:#ffffff; color:#0f172a; font-family:Cairo,Segoe UI,Arial,sans-serif; direction:rtl; text-align:right; box-sizing:border-box;';
+    let cols = plans.map((p, i) => `<th style="background:#b8d5f0; border:1px solid #1e293b; padding:7px;">${window._escHtml(['Plan A', 'Plan B', 'Plan C'][i] || '')}<br><span style="font-size:11px; font-weight:600;">${window._escHtml(p.title)}</span></th>`).join('');
+    let pdfRows = [
+        ['المشروع (Project)', p => window._escHtml(p.project)],
+        ['السعر النهائي (Final Price)', p => `<strong>${fmtCurr(p.metrics.finalPrice)}</strong>`],
+        ['الفرق عن الأساسي (%)', p => `${(p.metrics.diffPct >= 0 ? '+' : '') + Number(p.metrics.diffPct || 0).toFixed(2)}%`],
+        ['المدة والدورية', p => `${p.metrics.durationYears} Years / ${window._escHtml(p.metrics.freqLabel)} (${window._escHtml(p.metrics.flexMode)})`],
+        ['المقدم الأولي (DP)', p => `${fmtCurr(p.metrics.dpInitialAmt)} (${Number(p.metrics.dpInitialPct || 0).toFixed(2)}%)`],
+        ['إجمالي مدفوع السنة 1', p => fmtCurr(p.metrics.year1Amt)],
+        ['أول قسط / متوسط القسط', p => `${fmtCurr(p.metrics.firstInstAmt)} / ${fmtCurr(p.metrics.avgInstAmt)}`],
+        ['ما يعادل شهرياً', p => fmtCurr(p.metrics.monthlyAvgEq) + '/mo'],
+        ['التحصيل قبل الاستلام', p => `${Number(p.metrics.preDelivPct || 0).toFixed(2)}%`],
+        ['الصيانة + الجراج', p => fmtCurr((p.metrics.maintenanceAmt || 0) + (p.metrics.garageAmt || 0))],
+        ['الإجمالي الكلي (Grand Total)', p => `<strong>${fmtCurr(p.metrics.grandTotal)}</strong>`]
+    ].map(([lbl, fn]) => `<tr><td style="border:1px solid #334155; padding:6px; font-weight:700; background:#f8fafc;">${lbl}</td>${plans.map(p => `<td style="border:1px solid #334155; padding:6px; text-align:center;">${fn(p)}</td>`).join('')}</tr>`).join('');
+
+    let yrRows = '';
+    for (let y = 1; y <= maxYears; y++) {
+        yrRows += `<tr><td style="border:1px solid #334155; padding:5px; font-weight:700; background:#f8fafc;">Year ${y}</td>${plans.map(p => {
+            let r = (p.metrics?.yearBreakdown || []).find(x => x.year === y);
+            return `<td style="border:1px solid #334155; padding:5px; text-align:center;">${r ? fmtCurr(r.amount) + ' (' + r.pct.toFixed(2) + '%)' : '0 EGP'}</td>`;
+        }).join('')}</tr>`;
+    }
+
+    wrapper.innerHTML = `
+        <h2 style="margin:0 0 4px 0; color:#0f172a; font-size:18px;">Nations of Sky — Side-by-Side Payment Plan Comparison</h2>
+        <p style="margin:0 0 12px 0; font-size:12px; color:#475569;">Generated on ${new Date().toLocaleDateString('en-GB')}</p>
+        <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
+            <thead><tr><th style="background:#b8d5f0; border:1px solid #1e293b; padding:7px;">المؤشر / البند</th>${cols}</tr></thead>
+            <tbody>${pdfRows}</tbody>
+        </table>
+        <h3 style="margin:8px 0 6px 0; font-size:14px;">Annual Collection Comparison (Years 1 - ${maxYears})</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+            <thead><tr><th style="background:#b8d5f0; border:1px solid #1e293b; padding:6px;">Year</th>${plans.map((p, i) => `<th style="background:#b8d5f0; border:1px solid #1e293b; padding:6px;">Plan ${['A','B','C'][i] || i+1}</th>`).join('')}</tr></thead>
+            <tbody>${yrRows}</tbody>
+        </table>
+    `;
+
+    let opt = {
+        margin: 8,
+        filename: `NationsOfSky_Plan_Comparison_${new Date().toISOString().slice(0, 10)}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(wrapper).save();
+};
+
+// ============================================================================
+// EXECUTIVE UI CONTROLLERS (TOOLS DROPDOWN, CLIENT MODE, LIGHT THEME, KPI/SVG, VIP PDF+)
+// ============================================================================
+
+window.toggleStudioToolsMenu = function(event) {
+    if (event) event.stopPropagation();
+    let dd = document.getElementById('studio-tools-dropdown');
+    if (dd) dd.classList.toggle('open');
+};
+
+window.closeStudioToolsMenu = function() {
+    let dd = document.getElementById('studio-tools-dropdown');
+    if (dd) dd.classList.remove('open');
+};
+
+if (typeof document !== 'undefined' && !window._studioToolsOutsideClickBound) {
+    window._studioToolsOutsideClickBound = true;
+    document.addEventListener('click', function(e) {
+        let wrap = document.getElementById('studio-tools-menu-wrap');
+        if (wrap && !wrap.contains(e.target)) {
+            window.closeStudioToolsMenu();
+        }
+    });
+}
+
+window.toggleClientPresentationMode = function(forceVal) {
+    let isOn = (typeof forceVal === 'boolean') ? forceVal : !document.body.classList.contains('client-presentation-mode');
+    document.body.classList.toggle('client-presentation-mode', isOn);
+    let btn = document.getElementById('client-mode-btn');
+    let banner = document.getElementById('client-mode-banner');
+    if (btn) btn.innerText = isOn ? '↩️ وضع المبيعات' : '👁️ وضع العميل';
+    if (banner) banner.style.display = isOn ? 'flex' : 'none';
+};
+
+window.toggleLuxuryTheme = function(forceLight) {
+    let isLight = (typeof forceLight === 'boolean') ? forceLight : !document.body.classList.contains('light-luxury-theme');
+    document.body.classList.toggle('light-luxury-theme', isLight);
+    let btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.innerText = isLight ? '🌙' : '☀️';
+    try { localStorage.setItem('nos_npv_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+    if (typeof window.renderVisualPaymentChart === 'function') window.renderVisualPaymentChart();
+};
+
+window.initExecutiveUiPrefs = function() {
+    try {
+        let saved = localStorage.getItem('nos_npv_theme');
+        if (saved === 'light') {
+            window.toggleLuxuryTheme(true);
+        } else {
+            let btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.innerText = '☀️';
+        }
+    } catch (e) {}
+};
+
+window._compactEgpLabel = function(val) {
+    let n = Math.abs(val || 0);
+    if (n >= 1000000) return (n / 1000000).toFixed(2).replace(/\.00$/, '') + 'M';
+    if (n >= 1000) return Math.round(n / 1000) + 'K';
+    return Math.round(n).toString();
+};
+
+window.updateExecutiveDashboardVisuals = function(actualPrice, offerPreDelivPct, years, freqMonths) {
+    let price = actualPrice || window.lastCalculatedPrice || basePriceCache || 0;
+    let base = (typeof basePriceCache === 'number' && basePriceCache > 0) ? basePriceCache : price;
+    let flows = Array.isArray(window.globalCustomFlows) ? window.globalCustomFlows : [];
+    let nonMnt = flows.filter(f => !f.isMnt);
+    let mnt = flows.filter(f => f.isMnt);
+    let durYears = parseInt(years) || parseInt(document.getElementById('duration-years')?.value) || 8;
+    let fMonths = parseInt(freqMonths) || (typeof window.getFreqMonths === 'function' ? window.getFreqMonths('payment-frequency') : 3);
+
+    // Diff pill
+    let diffPct = base > 0 ? ((price - base) / base * 100) : 0;
+    let diffPill = document.getElementById('kpi-diff-pill');
+    if (diffPill) {
+        if (Math.abs(diffPct) < 0.005) {
+            diffPill.className = 'exec-kpi-pill pill-neutral';
+            diffPill.innerText = 'Base Plan';
+        } else if (diffPct < 0) {
+            diffPill.className = 'exec-kpi-pill pill-emerald';
+            diffPill.innerText = `خصم ${Math.abs(diffPct).toFixed(2)}%`;
+        } else {
+            diffPill.className = 'exec-kpi-pill pill-amber';
+            diffPill.innerText = `+${diffPct.toFixed(2)}%`;
+        }
+    }
+
+    let garSched = (typeof getGarageSchedule === 'function') ? getGarageSchedule(currentProject, window.garageOption, document.getElementById('contract-date')?.value) : null;
+    let garAmt = garSched ? (garSched.totalAmount || 0) : 0;
+    let mntAmt = mnt.reduce((s, f) => s + (f.amount || 0), 0);
+    let grandTot = Math.round(price + mntAmt + garAmt);
+
+    let kpiPriceEl = document.getElementById('kpi-final-price');
+    let kpiGrandSub = document.getElementById('kpi-grand-sub');
+    if (kpiPriceEl) kpiPriceEl.innerText = Math.round(price).toLocaleString('en-US') + ' ج.م';
+    if (kpiGrandSub) kpiGrandSub.innerText = `الإجمالي بالصيانة${garAmt > 0 ? ' والجراج' : ''}: ${grandTot.toLocaleString('en-US')} ج.م`;
+
+    // DP & Year 1
+    let dpFlows = nonMnt.filter(f => f.isDP || (f.months || 0) <= 1);
+    let dpAmt = dpFlows.reduce((s, f) => s + (f.amount || 0), 0);
+    let dpPct = price > 0 ? (dpAmt / price * 100) : 0;
+    let yr1Amt = nonMnt.filter(f => (f._instYear === 1) || (!f._instYear && (f.months || 0) <= 12)).reduce((s, f) => s + (f.amount || 0), 0);
+
+    let kpiDpAmt = document.getElementById('kpi-dp-amt');
+    let kpiDpPct = document.getElementById('kpi-dp-pct');
+    let kpiYr1Sub = document.getElementById('kpi-year1-sub');
+    if (kpiDpAmt) kpiDpAmt.innerText = Math.round(dpAmt).toLocaleString('en-US') + ' ج.م';
+    if (kpiDpPct) kpiDpPct.innerText = dpPct.toFixed(2) + '%';
+    if (kpiYr1Sub) kpiYr1Sub.innerText = `كاش السنة الأولى: ${Math.round(yr1Amt).toLocaleString('en-US')} ج.م`;
+
+    // Installment & Monthly Eq
+    let instFlows = nonMnt.filter(f => (f.isInst || f.isMerged));
+    let instTotal = instFlows.reduce((s, f) => s + (f.amount || 0), 0);
+    let avgInst = instFlows.length > 0 ? (instTotal / instFlows.length) : 0;
+    let firstInst = instFlows.length > 0 ? (instFlows[0].amount || 0) : 0;
+    let monthlyEq = (instFlows.length > 0 && fMonths > 0) ? (instTotal / (instFlows.length * fMonths)) : 0;
+
+    let kpiInstAmt = document.getElementById('kpi-inst-amt');
+    let kpiInstPill = document.getElementById('kpi-inst-count-pill');
+    let kpiMonthlySub = document.getElementById('kpi-monthly-sub');
+    if (kpiInstAmt) kpiInstAmt.innerText = Math.round(firstInst || avgInst).toLocaleString('en-US') + ' ج.م';
+    if (kpiInstPill) kpiInstPill.innerText = `${instFlows.length} قسط`;
+    if (kpiMonthlySub) kpiMonthlySub.innerText = `ما يعادل شهرياً: ${Math.round(monthlyEq).toLocaleString('en-US')} ج.م/ش`;
+
+    // Pre-Delivery & Approval
+    let delivFlow = nonMnt.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery')));
+    let delivAmt = delivFlow ? (delivFlow.amount || 0) : 0;
+    let isDisapproved = Boolean(window.isManuallyDisapproved);
+
+    let kpiPreEl = document.getElementById('kpi-predeliv-pct');
+    let kpiAppPill = document.getElementById('kpi-approval-pill');
+    let kpiDelivSub = document.getElementById('kpi-deliv-sub');
+    if (kpiPreEl) kpiPreEl.innerText = (offerPreDelivPct || 0).toFixed(2) + '%';
+    if (kpiAppPill) {
+        kpiAppPill.className = isDisapproved ? 'exec-kpi-pill pill-danger' : 'exec-kpi-pill pill-emerald';
+        kpiAppPill.innerText = isDisapproved ? 'غير معتمد ❌' : 'معتمد ✅';
+    }
+    if (kpiDelivSub) kpiDelivSub.innerText = delivAmt > 0 ? `دفعة الاستلام: ${Math.round(delivAmt).toLocaleString('en-US')} ج.م` : `المدة: ${durYears} سنوات`;
+
+    window.renderVisualPaymentChart(flows, price, durYears);
+};
+
+window.renderVisualPaymentChart = function(flowsArg, priceArg, durYearsArg) {
+    let allocEl = document.getElementById('visual-allocation-bar');
+    let chartEl = document.getElementById('visual-annual-chart');
+    let badgeEl = document.getElementById('visual-chart-badge');
+    if (!allocEl || !chartEl) return;
+
+    let flows = flowsArg || window.globalCustomFlows || [];
+    let price = priceArg || window.lastCalculatedPrice || basePriceCache || 0;
+    let durYears = durYearsArg || parseInt(document.getElementById('duration-years')?.value) || 8;
+    if (flows.length === 0 || price <= 0) return;
+
+    let nonMnt = flows.filter(f => !f.isMnt);
+    let mnt = flows.filter(f => f.isMnt);
+
+    let dpAmt = nonMnt.filter(f => f.isDP || (f.months || 0) <= 1).reduce((s, f) => s + (f.amount || 0), 0);
+    let delivFlow = nonMnt.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery')));
+    let delivAmt = delivFlow ? (delivFlow.amount || 0) : 0;
+    let instAmt = Math.max(0, price - dpAmt - delivAmt);
+    let mntAmt = mnt.reduce((s, f) => s + (f.amount || 0), 0);
+
+    let unitTotal = dpAmt + instAmt + delivAmt;
+    let dpPct = unitTotal > 0 ? (dpAmt / unitTotal * 100) : 0;
+    let instPct = unitTotal > 0 ? (instAmt / unitTotal * 100) : 0;
+    let delivPct = unitTotal > 0 ? (delivAmt / unitTotal * 100) : 0;
+
+    allocEl.innerHTML = `
+        <div class="alloc-bar-track">
+            <div class="alloc-seg-dp" style="width:${dpPct.toFixed(2)}%;" title="المقدم الأولي: ${dpPct.toFixed(2)}%"></div>
+            <div class="alloc-seg-inst" style="width:${instPct.toFixed(2)}%;" title="الأقساط: ${instPct.toFixed(2)}%"></div>
+            ${delivPct > 0.01 ? `<div class="alloc-seg-deliv" style="width:${delivPct.toFixed(2)}%;" title="دفعة الاستلام: ${delivPct.toFixed(2)}%"></div>` : ''}
+        </div>
+        <div class="alloc-legend">
+            <span><span class="alloc-dot" style="background:#fbbf24;"></span>المقدم: <strong>${dpPct.toFixed(1)}%</strong> (${Math.round(dpAmt).toLocaleString('en-US')} ج.م)</span>
+            <span><span class="alloc-dot" style="background:#38bdf8;"></span>الأقساط: <strong>${instPct.toFixed(1)}%</strong> (${Math.round(instAmt).toLocaleString('en-US')} ج.م)</span>
+            ${delivPct > 0.01 ? `<span><span class="alloc-dot" style="background:#10b981;"></span>الاستلام: <strong>${delivPct.toFixed(1)}%</strong> (${Math.round(delivAmt).toLocaleString('en-US')} ج.م)</span>` : ''}
+            <span><span class="alloc-dot" style="background:#a78bfa;"></span>الصيانة: <strong>${Math.round(mntAmt).toLocaleString('en-US')} ج.م</strong></span>
+        </div>
+    `;
+
+    // Annual Bars SVG
+    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 24 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+    let delivYear = (delivFlow && delivFlow._instYear) ? delivFlow._instYear : Math.max(1, Math.ceil(delivMonth / 12));
+
+    let yearMap = {};
+    let maxY = durYears;
+    nonMnt.forEach(f => {
+        let y = (f._instYear && f._instYear > 0) ? f._instYear : ((f.isDP || f.isFinishing) ? 1 : Math.max(1, Math.ceil((f.months || 0.01) / 12)));
+        if (y > maxY) maxY = y;
+        yearMap[y] = (yearMap[y] || 0) + (f.amount || 0);
+    });
+
+    let bars = [];
+    let maxAmt = 1;
+    for (let y = 1; y <= maxY; y++) {
+        let amt = Math.round(yearMap[y] || 0);
+        if (amt > maxAmt) maxAmt = amt;
+        bars.push({ year: y, amt: amt, pct: price > 0 ? (amt / price * 100) : 0, isDeliv: (y === delivYear) });
+    }
+
+    let isLight = document.body.classList.contains('light-luxury-theme');
+    let txtMain = isLight ? '#0f172a' : '#e2e8f0';
+    let txtSub = isLight ? '#475569' : '#94a3b8';
+    let gridCol = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)';
+
+    let w = 780;
+    let h = 195;
+    let padL = 16;
+    let padR = 16;
+    let padT = 32;
+    let padB = 34;
+    let plotW = w - padL - padR;
+    let plotH = h - padT - padB;
+    let slotW = plotW / Math.max(1, bars.length);
+    let barW = Math.min(44, Math.max(20, slotW * 0.56));
+
+    let svgBars = bars.map((b, idx) => {
+        let cx = padL + slotW * idx + slotW / 2;
+        let bh = Math.max(4, (b.amt / maxAmt) * plotH);
+        let x = cx - barW / 2;
+        let yTop = padT + (plotH - bh);
+        let fill = b.isDeliv ? 'url(#barGoldGrad)' : (idx === 0 ? 'url(#barEmeraldGrad)' : 'url(#barBlueGrad)');
+        let lblTop = window._compactEgpLabel(b.amt);
+        return `
+            <g>
+                <rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="5" fill="${fill}"></rect>
+                <text x="${cx.toFixed(1)}" y="${(yTop - 13).toFixed(1)}" text-anchor="middle" fill="${txtMain}" font-size="10.5" font-weight="800">${lblTop}</text>
+                <text x="${cx.toFixed(1)}" y="${(yTop - 3).toFixed(1)}" text-anchor="middle" fill="${txtSub}" font-size="9">${b.pct.toFixed(1)}%</text>
+                <text x="${cx.toFixed(1)}" y="${(h - 14).toFixed(1)}" text-anchor="middle" fill="${b.isDeliv ? '#f59e0b' : txtMain}" font-size="11" font-weight="${b.isDeliv ? '800' : '600'}">Y${b.year}${b.isDeliv ? ' ★' : ''}</text>
+                ${b.isDeliv ? `<text x="${cx.toFixed(1)}" y="${(h - 3).toFixed(1)}" text-anchor="middle" fill="#f59e0b" font-size="8.5" font-weight="700">الاستلام</text>` : ''}
+            </g>
+        `;
+    }).join('');
+
+    chartEl.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; min-width:520px; display:block;" dir="ltr">
+            <defs>
+                <linearGradient id="barBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+                <linearGradient id="barGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <linearGradient id="barEmeraldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="${gridCol}" stroke-width="1"/>
+            <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${w - padR}" y2="${padT + plotH * 0.5}" stroke="${gridCol}" stroke-dasharray="4 4" stroke-width="1"/>
+            ${svgBars}
+        </svg>
+    `;
+    if (badgeEl) badgeEl.innerText = `${currentProject} • ${durYears} سنوات`;
 };
