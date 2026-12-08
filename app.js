@@ -15,9 +15,10 @@ let typingTimer;
 
 
 
-window.EXCEL_OVERRIDES_KEY = 'nos_npv_excel_overrides_v1';
+window.EXCEL_OVERRIDES_KEY = 'nos_npv_excel_overrides_v2';
 window.projectExcelOverrides = (() => {
     try {
+        localStorage.removeItem('nos_npv_excel_overrides_v1');
         let raw = localStorage.getItem(window.EXCEL_OVERRIDES_KEY);
         return raw ? JSON.parse(raw) : {};
     } catch (e) { return {}; }
@@ -899,7 +900,7 @@ window.renderAnnualCollectionTable = function(flows, price, years, freqMonths, c
     let isSkyRidge = (currentProject === 'Sky Ridge');
     let totalDpPct = 0.10; // 10% standard down payment
     let delivPct = isZomra ? 0.05 : 0.0;
-    let delivMonth = (isSkyRidge ? 6 : (currentProject === 'ORB' ? 24 : (isZomra ? 37 : (currentProject === 'Perla' ? 51 : 48))));
+    let delivMonth = (isSkyRidge ? 6 : (currentProject === 'ORB' ? 51 : (isZomra ? 37 : (currentProject === 'Perla' ? 51 : 48))));
     let _delivFlowObj = (flows || []).find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
     let delivYear = (_delivFlowObj && _delivFlowObj._instYear) ? _delivFlowObj._instYear : Math.max(1, Math.ceil(delivMonth / 12));
 
@@ -4876,8 +4877,9 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
                     originUtc = Date.UTC(oy, om - 1, od);
                 }
             } else {
-                // NPV Calculator-Jirian.xlsm Sheet1!A5 is fixed at 2025-12-29 (serial 46020)
-                originUtc = Date.UTC(2025, 11, 29);
+                // Jirian Sheet1!A5 is dynamic (=Calculator!$I$2)
+                let [cy, cm, cd] = contractDateStr.split('-').map(Number);
+                originUtc = Date.UTC(cy, cm - 1, cd);
             }
 
             let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - originUtc) / 86400000);
@@ -5005,9 +5007,17 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
             let ov = window.projectExcelOverrides && window.projectExcelOverrides[currentProject];
             let [fy, fm, fd] = f.date.split('-').map(Number);
             let originUtc;
-            if (ov && ov.flexOriginDate && ov.flexOriginDate !== 'contract') {
-                let [oy, om, od] = ov.flexOriginDate.split('-').map(Number);
-                originUtc = Date.UTC(oy, om - 1, od);
+            if (ov && ov.flexOriginDate) {
+                if (ov.flexOriginDate === 'contract') {
+                    let [cy, cm, cd] = contractDateStr.split('-').map(Number);
+                    originUtc = Date.UTC(cy, cm - 1, cd);
+                } else {
+                    let [oy, om, od] = ov.flexOriginDate.split('-').map(Number);
+                    originUtc = Date.UTC(oy, om - 1, od);
+                }
+            } else if (currentProject === 'ORB') {
+                // ORB Sheet1!A5 is fixed at 2026-11-12 (serial 46338)
+                originUtc = Date.UTC(2026, 10, 12);
             } else {
                 let [cy, cm, cd] = contractDateStr.split('-').map(Number);
                 originUtc = Date.UTC(cy, cm - 1, cd);
@@ -5705,7 +5715,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         
 
-        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 24));
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 51));
 
         let delivOverride = isBase ? 0 : getOverridePct('deliv', 0);
 
@@ -5719,13 +5729,13 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         
 
-        let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, 12));
+        let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, 39));
 
         let mnt2Date = (!isBase && msState && msState.mnt2_date) ? msState.mnt2_date : delivDate;
 
-        flows.push({ id: 'mnt1', label: 'Maintenance 1 (4% - 1 Year)', date: mnt1Date, months: 12, isMnt: true });
+        flows.push({ id: 'mnt1', label: 'Maintenance 1 (4% - 1 Year Pre-Delivery)', date: mnt1Date, months: 39, isMnt: true });
 
-        flows.push({ id: 'mnt2', label: 'Maintenance 2 (4% - Delivery)', date: mnt2Date, months: 24, isMnt: true });
+        flows.push({ id: 'mnt2', label: 'Maintenance 2 (4% - Delivery)', date: mnt2Date, months: 51, isMnt: true });
 
         
 
@@ -6702,7 +6712,7 @@ function calculateCustomFlows(price, template, options = {}) {
     let delivFlowTpl = template.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
     let delivMonth = delivFlowTpl ? delivFlowTpl.months : (
         (currentProject === 'Sky Ridge') ? 6 :
-        ((currentProject === 'ORB') ? 24 :
+        ((currentProject === 'ORB') ? 51 :
         ((currentProject === 'Zomra') ? 37 :
         ((currentProject === 'Perla') ? 51 : 48)))
     );
@@ -8394,7 +8404,7 @@ function updatePreDeliveryTracker(flows, elementId) {
 
     if (!flows || !Array.isArray(flows)) return 0;
 
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 24 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48))); // Zomra delivery is month 37
+    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48))); // Zomra delivery is month 37
 
     let totAmt = flows.filter(f => !f.isMnt).reduce((s, f) => s + (f.amount || 0), 0);
 
@@ -8460,7 +8470,7 @@ window.getPureOriginalBaseline = function(proj, years, freqMonths, contractDateS
 
     let isZomra = (proj === 'Zomra');
 
-    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 24 : (isZomra ? 37 : (proj === 'Perla' ? 51 : 48)));
+    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 51 : (isZomra ? 37 : (proj === 'Perla' ? 51 : 48)));
 
     
 
@@ -8520,7 +8530,7 @@ window.getOfferCumulativeAnalysis = function(flows, years, proj) {
 
     let isZomra = (proj === 'Zomra');
 
-    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 24 : (isZomra ? 37 : (proj === 'Perla' ? 51 : 48)));
+    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 51 : (isZomra ? 37 : (proj === 'Perla' ? 51 : 48)));
 
     
 
@@ -8644,7 +8654,7 @@ function getProjectBenchmarks() {
 
         y10: y10_val,
 
-        delivMonth: (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 24 : (currentProject === 'Zomra' ? 37 : (currentProject === 'Perla' ? 51 : 48))),
+        delivMonth: (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : (currentProject === 'Zomra' ? 37 : (currentProject === 'Perla' ? 51 : 48))),
 
         fixedDP: (currentProject === 'Zomra') ? 15.0 : 10.0
 
@@ -9376,7 +9386,7 @@ window.resetMeltPayments = function() {
 function recalcMeltDistribution() {
     let years = parseInt(document.getElementById('duration-years')?.value) || 8;
     let freqMonths = window.getFreqMonths('payment-frequency');
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'Zomra') ? 37 : (currentProject === 'Perla' ? 51 : (currentProject === 'ORB' ? 24 : 48)));
+    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'Zomra') ? 37 : (currentProject === 'Perla' ? 51 : (currentProject === 'ORB' ? 51 : 48)));
     
     let tpl = generateFlowsTemplate(formatDate(new Date()), years, freqMonths, true);
     let dynamicInsts = tpl.filter(f => (f.isInst || f.isMerged));
@@ -9456,7 +9466,7 @@ function renderMeltImpactSummary(flows) {
         return;
     }
     
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'Zomra') ? 37 : (currentProject === 'Perla' ? 51 : (currentProject === 'ORB' ? 24 : 48)));
+    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'Zomra') ? 37 : (currentProject === 'Perla' ? 51 : (currentProject === 'ORB' ? 51 : 48)));
     let preInsts = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f.months <= delivMonth);
     let postInsts = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f.months > delivMonth);
     
@@ -9527,7 +9537,7 @@ function renderFixedGuidanceBox(g) {
 
     let isZomra = (currentProject === 'Zomra');
 
-    let delivMonth = currentProject === 'ORB' ? 24 : (isZomra ? 37 : (currentProject === 'Perla' ? 51 : 48));
+    let delivMonth = currentProject === 'ORB' ? 51 : (isZomra ? 37 : (currentProject === 'Perla' ? 51 : 48));
 
     let instPoolPct = isZomra ? 0.85 : 0.90; // Zomra allocates 85% to installments, others 90%
 
@@ -10975,7 +10985,7 @@ function renderTargetPriceGuidance(targetPrice, currentOfferPrice, targetPv) {
 
     let tplCurrent = generateFlowsTemplate(contractDateStr, currentYears, freqMonths, false);
 
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 24 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
 
     let dynInsts = tplCurrent.filter(f => (f.isInst || f.isMerged) && !f.isFixedOverride);
 
@@ -11571,7 +11581,7 @@ function calculate() {
 
         let offerPreDelivPct = 0;
 
-        let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 24 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+        let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
 
         let offerNonMntTot = globalCustomFlows.filter(f => !f.isMnt).reduce((s, f) => s + (f.amount || 0), 0);
 
@@ -17340,7 +17350,7 @@ window.captureFullDealSnapshot = function(customTitle, customNotes) {
     let avgInstAmt = instCount > 0 ? (instFlows.reduce((s, f) => s + (f.amount || 0), 0) / instCount) : 0;
     let monthlyAvgEq = (instCount > 0 && freqMonths > 0) ? (instFlows.reduce((s, f) => s + (f.amount || 0), 0) / (instCount * freqMonths)) : 0;
 
-    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 24 : ((proj === 'Zomra') ? 37 : ((proj === 'Perla') ? 51 : 48)));
+    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 51 : ((proj === 'Zomra') ? 37 : ((proj === 'Perla') ? 51 : 48)));
     let preDelivAmt = nonMnt.filter(f => (f.months || 0) <= delivMonth).reduce((s, f) => s + (f.amount || 0), 0);
     let preDelivPct = (typeof window.lastOfferPreDelivPct === 'number') ? window.lastOfferPreDelivPct : (finalPrice > 0 ? (preDelivAmt / finalPrice * 100) : 0);
 
@@ -18305,7 +18315,7 @@ window.renderVisualPaymentChart = function(flowsArg, priceArg, durYearsArg) {
     `;
 
     // Annual Bars SVG
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 24 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
     let delivYear = (delivFlow && delivFlow._instYear) ? delivFlow._instYear : Math.max(1, Math.ceil(delivMonth / 12));
 
     let yearMap = {};
