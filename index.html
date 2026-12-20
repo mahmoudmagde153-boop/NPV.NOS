@@ -47,11 +47,13 @@
         </div>
 
         <div class="project-selector">
-            <button class="tab-btn active" onclick="setProject('Zomra')">🏢 زمرة — Zomra</button>
-            <button class="tab-btn" onclick="setProject('Perla')">💎 بيرلا — Perla</button>
-            <button class="tab-btn" onclick="setProject('ORB')">🌐 أورب — ORB</button>
-            <button class="tab-btn" onclick="setProject('Jirian')">🏛️ جيريان — Jirian</button>
-            <button class="tab-btn" onclick="setProject('Sky Ridge')">🏔️ سكاي ريدج — Sky Ridge</button>
+            <button class="tab-btn active" data-project="Zomra" onclick="setProject('Zomra')">🏢 زمرة — Zomra</button>
+            <button class="tab-btn" data-project="Perla" onclick="setProject('Perla')">💎 بيرلا — Perla</button>
+            <button class="tab-btn" data-project="ORB" onclick="setProject('ORB')">🌐 أورب — ORB</button>
+            <button class="tab-btn" data-project="Jirian" onclick="setProject('Jirian')">🏛️ جيريان — Jirian</button>
+            <button class="tab-btn" data-project="Sky Ridge" onclick="setProject('Sky Ridge')">🏔️ سكاي ريدج — Sky Ridge</button>
+            <span id="custom-project-tabs" style="display:contents;"></span>
+            <button type="button" id="add-project-btn" class="tab-btn" onclick="openAddProjectModal()" style="border-style:dashed; border-color:rgba(56,189,248,0.55); color:#38bdf8;" title="إضافة مشروع جديد من شيت إكسيل NPV أو يدوياً">➕ مشروع جديد</button>
         </div>
 
         <div class="studio-top-actions">
@@ -59,6 +61,8 @@
             <button id="saved-quotes-btn" class="btn btn-outline" onclick="openSavedQuotesModal()" style="color: #34d399; border-color: rgba(52,211,153,0.45);" title="سجل عروض العملاء المحفوظة">🗂️ سجل العروض</button>
             <button id="client-mode-btn" class="btn btn-outline" onclick="toggleClientPresentationMode()" style="color: #fbbf24; border-color: rgba(251,191,36,0.45);" title="تفعيل وضع العرض الفخم أمام العميل وإخفاء الأدوات الداخلية">👁️ وضع العميل</button>
             <button id="theme-toggle-btn" class="btn btn-outline" onclick="toggleLuxuryTheme()" title="التبديل بين المظهر الداكن والمظهر النهاري الفخم">☀️</button>
+            <button type="button" id="undo-deal-btn" class="btn btn-outline" onclick="undoDealAction()" disabled style="color: #38bdf8; border-color: rgba(56,189,248,0.45); opacity: 0.45;" title="تراجع خطوة للخلف عن آخر حركة أو تعديل (Ctrl+Z)">↩️ تراجع</button>
+            <button type="button" id="redo-deal-btn" class="btn btn-outline" onclick="redoDealAction()" disabled style="color: #94a3b8; border-color: rgba(148,163,184,0.4); opacity: 0.45;" title="إعادة الخطوة الملغاة (Ctrl+Y)">↪️ إعادة</button>
             <button class="btn btn-outline" onclick="resetCustomInputs()" style="color: #f59e0b; border-color: rgba(245,158,11,0.4);" title="بدء عرض جديد">🔄 جديد</button>
             <div id="studio-tools-menu-wrap" class="studio-tools-menu-wrap client-hide">
                 <button type="button" id="studio-tools-menu-btn" class="btn btn-outline" onclick="toggleStudioToolsMenu(event)" title="إعدادات النسب، التحديث من الإكسيل، وأوضاع العرض">⚙️ أدوات ▾</button>
@@ -79,6 +83,8 @@
         <span>✨ <strong>وضع العرض أمام العميل (Client Presentation Mode)</strong> — شاشة نظيفة جاهزة لعرض السعر وخطة السداد على العميل</span>
         <button type="button" class="btn btn-outline" onclick="toggleClientPresentationMode()" style="padding: 4px 12px; font-size: 0.8rem;">↩️ العودة لوضع المبيعات</button>
     </div>
+
+    <div id="custom-project-notes-banner" style="display: none; max-width: 1600px; margin: 10px auto 0 auto; padding: 10px 14px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; direction: rtl; text-align: right;"></div>
 
     <!-- MAIN DEAL STUDIO CONTAINER -->
     <main class="dashboard-container deal-studio-container">
@@ -258,6 +264,9 @@
                         </button>
                         <button type="button" class="pm-tab-btn" id="pm-btn-manual" onclick="switchPaymentMode('manual')">
                             🏷️ خصم / زيادة يدوية
+                        </button>
+                        <button type="button" class="pm-tab-btn" id="pm-btn-upgrade" onclick="switchPaymentMode('upgrade')" style="border-color: rgba(16, 185, 129, 0.5);">
+                            🔄 Upgrade &amp; Downgrade (بدون NPV)
                         </button>
                         <button type="button" class="pm-tab-btn" id="pm-btn-all" onclick="switchPaymentMode('all')">
                             📋 عرض شامل لكافة الخيارات
@@ -730,6 +739,19 @@
 
                         </div>
 
+                        <!-- Additional Fixed Installment Rules (Multi-Rule Stacking) -->
+                        <div id="extra-fixed-rules-section" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(56, 189, 248, 0.45);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                                <span style="font-size: 0.85rem; font-weight: bold; color: #38bdf8;">
+                                    ➕ قواعد تثبيت إضافية (تثبيت أقساط أخرى بمبلغ مختلف ووجهة ترحيل منفصلة):
+                                </span>
+                                <button type="button" id="add-extra-fixed-rule-btn" class="btn btn-outline" onclick="window.addExtraFixedRule()" style="padding: 4px 12px; font-size: 0.8rem; font-weight: bold; border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.12); cursor: pointer;">
+                                    + إضافة قاعدة تثبيت أخرى (قاعدة 2، 3...)
+                                </button>
+                            </div>
+                            <div id="extra-fixed-rules-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        </div>
+
 
 
                         <!-- Real-time Monthly Equivalent Hint -->
@@ -1073,6 +1095,10 @@
 
                                 <option value="down">⬇️ ترحيل على باقي الأقساط التالية لحد تحت</option>
 
+                                <option value="pre_deliv">🏗️ ترحيل داخل أقساط قبل الاستلام فقط</option>
+
+                                <option value="post_deliv">🔑 ترحيل على أقساط بعد الاستلام فقط</option>
+
                                 <option value="specific">🎯 ترحيل على أقساط محددة بالرقم (مثال: 5، 6)</option>
 
                                 <option value="balloon">🎈 ترحيل على بالون نهاية السنة (Balloon)</option>
@@ -1101,7 +1127,25 @@
 
                     </div>
 
+                    <div id="zero-shift-interactive-pickers" style="margin-top: 10px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 6px; padding: 10px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #d8b4fe; margin-bottom: 4px;">
+                            🖱️ اضغط مباشرة على الأقساط التي تريد تصفيرها <span style="font-weight: normal; color: var(--text-muted);">(الأخضر = قبل الاستلام | الأزرق = بعد الاستلام)</span>:
+                        </div>
+                        <div id="zero-inst-picker-grid" style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;"></div>
 
+                        <div id="target-inst-picker-section" style="display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(46, 204, 113, 0.35);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+                                <span style="font-size: 0.8rem; font-weight: bold; color: #6ee7b7;">🎯 اضغط لاختيار الأقساط التي تستقبل المبلغ المرحّل:</span>
+                                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-outline" onclick="selectTargetInstsPreset('pre')" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(16,185,129,0.5); color: #6ee7b7;">كل قبل الاستلام</button>
+                                    <button type="button" class="btn btn-outline" onclick="selectTargetInstsPreset('y3')" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(251,191,36,0.5); color: #fde68a;">السنة 3</button>
+                                    <button type="button" class="btn btn-outline" onclick="selectTargetInstsPreset('post')" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(56,189,248,0.5); color: #7dd3fc;">كل بعد الاستلام</button>
+                                    <button type="button" class="btn btn-outline" onclick="selectTargetInstsPreset('clear')" style="padding: 2px 8px; font-size: 0.72rem; border-color: rgba(239,68,68,0.5); color: #fca5a5;">مسح</button>
+                                </div>
+                            </div>
+                            <div id="target-inst-picker-grid" style="display: flex; flex-wrap: wrap; gap: 5px;"></div>
+                        </div>
+                    </div>
 
                     <div id="inst-shift-status-box" style="margin-top: 10px; font-size: 0.85rem; padding: 8px 12px; border-radius: 6px; background: rgba(168, 85, 247, 0.12); border-left: 3px solid #a855f7; display: none; line-height: 1.5;">
 
@@ -1255,11 +1299,89 @@
                     <div id="manual-discount-info" style="margin-top: 8px; font-size: 0.85rem; color: #2ecc71; display: none;"></div>
 
                 </div>
-
-
-
-
                         </div>
+
+                        <!-- Module 7: Upgrade & Downgrade (No NPV Mode) -->
+                        <div class="pm-module-card" id="pm-card-upgrade">
+                            <div class="pm-module-header">
+                                <span class="pm-icon">🔄</span>
+                                <div>
+                                    <div class="pm-title">وضع الترقية والتخفيض — Upgrade &amp; Downgrade (بدون NPV)</div>
+                                    <div class="pm-subtitle">إلغاء حسابات الـ NPV بالكامل: أدخل المقدم، تاريخ نهاية الأقساط، والدورية — والسيستم يحسب عدد الأقساط ويوزع الباقي مباشرة مع حرية التعديل اليدوي في الجدول</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 8px; margin-bottom: 12px;">
+                                <label style="color: #34d399; display: flex; align-items: center; gap: 8px; font-size: 0.98rem; font-weight: bold; cursor: pointer;">
+                                    <input type="checkbox" id="upgrade-mode-toggle" onchange="if(window.toggleUpgradeMode) window.toggleUpgradeMode();" style="width: 18px; height: 18px; accent-color: #10b981; cursor: pointer;">
+                                    تفعيل وضع Upgrade &amp; Downgrade (إلغاء الـ NPV تماماً)
+                                </label>
+                                <span id="upgrade-mode-status-badge" style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 2px 10px; border-radius: 12px; color: var(--text-muted);">غير مفعّل</span>
+                            </div>
+
+                            <div id="upgrade-mode-controls-wrapper" style="display: none;">
+                                <div style="display: grid; grid-template-columns: 1.1fr 1.3fr 0.85fr; gap: 10px; align-items: end; margin-bottom: 10px;">
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem;">نوع العملية</label>
+                                        <select id="upgrade-mode-type" onchange="delayedCalculate()" style="padding: 8px; font-weight: bold;">
+                                            <option value="upgrade">⬆️ ترقية وحدة — Upgrade</option>
+                                            <option value="downgrade">⬇️ تخفيض وحدة — Downgrade</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem; color: var(--gold);">مبلغ المقدم / المدفوع (Down Payment)</label>
+                                        <input type="number" id="upgrade-dp-val" oninput="delayedCalculate()" placeholder="أدخل مبلغ المقدم..." style="padding: 8px; font-size: 1rem; font-weight: bold;">
+                                    </div>
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem;">النوع</label>
+                                        <select id="upgrade-dp-type" onchange="delayedCalculate()" style="padding: 8px;">
+                                            <option value="amt" selected>ج.م (EGP)</option>
+                                            <option value="pct">% من السعر</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; align-items: end; margin-bottom: 10px;">
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem;">تاريخ المقدم / البداية (اختياري)</label>
+                                        <input type="date" id="upgrade-dp-date" onchange="if(window.onUpgradeAnchorDateChange) window.onUpgradeAnchorDateChange(); else delayedCalculate();" style="padding: 8px;">
+                                    </div>
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem;">تاريخ أول قسط (اختياري — تلقائي)</label>
+                                        <input type="date" id="upgrade-first-inst-date" onchange="if(window.onUpgradeAnchorDateChange) window.onUpgradeAnchorDateChange(); else delayedCalculate();" style="padding: 8px;">
+                                    </div>
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem; color: #34d399; font-weight: bold;">🔢 عدد الأقساط</label>
+                                        <input type="number" id="upgrade-inst-count" min="1" max="120" step="1" oninput="if(window.onUpgradeInstCountChange) window.onUpgradeInstCountChange();" placeholder="تلقائي" style="padding: 8px; border-color: rgba(52, 211, 153, 0.55); font-weight: bold;">
+                                    </div>
+                                    <div class="input-group">
+                                        <label style="font-size: 0.83rem; color: #38bdf8; font-weight: bold;">📅 تاريخ نهاية الأقساط (آخر قسط)</label>
+                                        <input type="date" id="upgrade-end-date" onchange="if(window.onUpgradeEndDateChange) window.onUpgradeEndDateChange(); else delayedCalculate();" style="padding: 8px; border-color: rgba(56, 189, 248, 0.55); font-weight: bold;">
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 10px; background: rgba(0,0,0,0.2); border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <label for="upgrade-freq" style="font-size: 0.83rem; font-weight: bold; margin: 0;">دورية الأقساط:</label>
+                                        <select id="upgrade-freq" onchange="if(window.onUpgradeFreqChange) window.onUpgradeFreqChange();" style="padding: 6px 10px; font-weight: bold;">
+                                            <option value="4" selected>ربع سنوي (كل 3 شهور)</option>
+                                            <option value="2">نصف سنوي (كل 6 شهور)</option>
+                                            <option value="1">سنوي (كل 12 شهر)</option>
+                                        </select>
+                                    </div>
+                                    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #cbd5e1; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" id="upgrade-include-mnt" onchange="delayedCalculate()" style="width: 15px; height: 15px;">
+                                        إظهار جدول الصيانة
+                                    </label>
+                                    <button type="button" class="btn btn-outline" onclick="if(window.addExtraPayment) window.addExtraPayment();" style="padding: 4px 10px; font-size: 0.79rem; border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; cursor: pointer;">
+                                        + إضافة دفعة إضافية
+                                    </button>
+                                </div>
+
+                                <div id="upgrade-summary-box" style="padding: 10px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.85rem; line-height: 1.7;"></div>
+                            </div>
+                        </div>
+
                     </div>
                 </section>
 
@@ -1312,7 +1434,21 @@
 
                     <button id="balance-100-btn" onclick="balanceRemainingTo100()" style="display:none !important;"></button>
 
+                    <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.35); border-radius:6px; padding:4px 8px;">
+                        <label for="table-edit-absorb-mode" style="font-size:0.78rem; color:#93c5fd; font-weight:bold; margin:0; white-space:nowrap;">🎯 تحميل فرق التعديل اليدوي:</label>
+                        <select id="table-edit-absorb-mode" onchange="if (window.globalTableOverrides && Object.keys(window.globalTableOverrides).length > 0) calculate();" style="padding:4px 6px; font-size:0.78rem; background:rgba(15,23,42,0.85); color:var(--text-main); border:1px solid var(--border); border-radius:4px;">
+                            <option value="auto" selected>تلقائي (يحافظ على التثبيت والبالون)</option>
+                            <option value="all_unlocked">توزيع على كل الأقساط بالتساوي</option>
+                            <option value="post_deliv">على أقساط بعد الاستلام فقط</option>
+                            <option value="same_year_balloon">على آخر قسط في نفس السنة</option>
+                        </select>
+                    </div>
+
                     <button onclick="applyTableEdits()" style="background:var(--accent-blue); color:white; padding:10px 15px; border-radius:4px; font-weight:bold; cursor:pointer; border:none; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">احسب بعد تعديل الجدول</button>
+
+                    <button type="button" id="table-undo-btn" onclick="undoDealAction()" disabled style="background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); padding:10px 13px; border-radius:4px; font-weight:bold; cursor:pointer; opacity:0.45;" title="التراجع عن آخر تعديل أو حركة (Ctrl+Z)">↩️ تراجع خطوة</button>
+
+                    <button type="button" id="table-redo-btn" onclick="redoDealAction()" disabled style="background:rgba(148,163,184,0.12); color:#cbd5e1; border:1px solid rgba(148,163,184,0.35); padding:10px 11px; border-radius:4px; font-weight:bold; cursor:pointer; opacity:0.45;" title="إعادة الخطوة (Ctrl+Y)">↪️</button>
 
                     <button onclick="resetTableEdits()" style="background:#e74c3c; color:white; padding:10px 15px; border-radius:4px; font-weight:bold; cursor:pointer; border:none; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">إلغاء كل التعديلات</button>
 
@@ -1688,6 +1824,184 @@
         </div>
     </div>
 
+    <!-- ADD NEW PROJECT MODAL -->
+    <div class="modal-overlay" id="add-project-modal">
+        <div class="modal-content" style="max-width: 860px; width: 96%; max-height: 92vh; overflow-y: auto; direction: rtl; text-align: right;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 id="add-project-modal-title" style="color: #38bdf8; margin: 0;">➕ إضافة مشروع جديد للسيستم</h3>
+                <button type="button" class="btn btn-outline" onclick="closeAddProjectModal()" style="padding: 4px 10px;">✕</button>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 0; line-height: 1.55;">
+                أفضل وأدق طريقة لإضافة مشروع جديد هي رفع شيت الـ NPV الخاص به (<code style="color:#93c5fd;">.xlsm / .xlsx</code>) ليقوم السيستم تلقائياً بسحب الـ <strong>Base Payment Plan</strong> ونسب الـ <strong>Adjust / Flexible</strong> وأرقام الصفوف بدقة 100% مثل الشيت، أو يمكنك البدء بقالب مشروع مشابه وتحديد تواريخ كل دفعة وإضافة أي مربعات حرة كما تحب.
+            </p>
+            <div style="display: grid; grid-template-columns: 1.5fr 0.7fr 1.2fr; gap: 10px; margin-bottom: 12px;">
+                <div class="input-group">
+                    <label style="font-size: 0.83rem;">اسم المشروع الجديد *</label>
+                    <input type="text" id="new-proj-name" placeholder="مثال: Zomra East أو Compound X" style="padding: 7px;">
+                </div>
+                <div class="input-group">
+                    <label style="font-size: 0.83rem;">الأيقونة</label>
+                    <select id="new-proj-icon" style="padding: 7px;">
+                        <option value="🏗️">🏗️ مبنى</option>
+                        <option value="🏢">🏢 أبراج</option>
+                        <option value="🏡">🏡 فيلات</option>
+                        <option value="🌿">🌿 كمبوند</option>
+                        <option value="💎">💎 فاخر</option>
+                        <option value="🌊">🌊 ساحلي</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label style="font-size: 0.83rem;">قالب مبدئي (بدون شيت)</label>
+                    <select id="new-proj-template" onchange="onNewProjectTemplateChange()" style="padding: 7px;">
+                        <option value="ORB">ORB (5%+5% / 3 شهور)</option>
+                        <option value="Zomra">Zomra (2.5%+2.5%+5%+5%)</option>
+                        <option value="Perla">Perla (5%+5% / 4Y-1)</option>
+                        <option value="Jirian">Jirian (5%+5% / شهر)</option>
+                        <option value="Sky Ridge">Sky Ridge (10% مقدم فقط)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="background: rgba(56, 189, 248, 0.08); border: 1.5px dashed rgba(56, 189, 248, 0.45); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+                <label style="font-size: 0.86rem; font-weight: bold; color: #7dd3fc; display: block; margin-bottom: 6px;">📄 رفع شيت الإكسيل NPV للمشروع الجديد (موصى به — .xlsm / .xlsx)</label>
+                <input type="file" id="new-proj-excel-file" accept=".xlsm,.xlsx,.xls" onchange="handleNewProjectExcelFile(this)" style="width: 100%; padding: 6px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 6px; color: var(--text-main); box-sizing: border-box;">
+            </div>
+
+            <div id="new-proj-status" style="display:none; padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px;"></div>
+
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px;">
+                <div style="font-size: 0.84rem; font-weight: bold; color: #fbbf24; margin-bottom: 8px;">⚙️ بيانات خطة الأساس والتواريخ (التاريخ اختياري: لو سبته فاضي هيتحسب تلقائياً من تاريخ التعاقد + الشهور):</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;">
+                    <div class="input-group"><label style="font-size:0.78rem;">Base Price (ج.م)</label><input type="number" id="np-base-price" value="15000000" style="padding:5px;"></div>
+                    <div class="input-group"><label style="font-size:0.78rem;">Base Years</label><input type="number" id="np-base-years" value="8" min="1" max="15" oninput="onNewProjBaseYearsChange()" style="padding:5px;"></div>
+                    <div class="input-group"><label style="font-size:0.78rem;">إجمالي الصيانة %</label><input type="number" step="0.1" id="np-mnt-pct" value="8" style="padding:5px;"></div>
+                    <div class="input-group"><label style="font-size:0.78rem;">تاريخ أول قسط (اختياري)</label><input type="date" id="np-first-inst-date" style="padding:5px;"></div>
+                </div>
+
+                <div id="np-inst-counts-box" style="background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 6px; padding: 8px; margin-bottom: 10px;">
+                    <div style="font-size: 0.8rem; font-weight: bold; color: #38bdf8; margin-bottom: 6px;">🔢 عدد الأقساط حسب السنين والتكرار (ربع سنوي / نصف سنوي / سنوي):</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px;">
+                        <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 7px;">
+                            <div style="font-size: 0.76rem; font-weight: bold; color: #93c5fd; margin-bottom: 4px;">📅 ربع سنوي (كل 3 شهور)</div>
+                            <div style="display: grid; grid-template-columns: 1.3fr 0.8fr; gap: 5px;">
+                                <select id="np-q-rule" onchange="onNewProjInstRuleChange('q')" style="padding: 4px; font-size: 0.78rem;">
+                                    <option value="full">4 × السنين (كامل)</option>
+                                    <option value="minus1">4 × السنين - 1</option>
+                                    <option value="custom">عدد مخصص</option>
+                                </select>
+                                <input type="number" id="np-q-count" min="1" max="120" value="32" oninput="onNewProjInstCountInput('q')" style="padding: 4px; font-size: 0.8rem;">
+                            </div>
+                            <div id="np-q-hint" style="font-size: 0.71rem; color: #94a3b8; margin-top: 3px;">8 سنين = 32 قسط</div>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 7px;">
+                            <div style="font-size: 0.76rem; font-weight: bold; color: #93c5fd; margin-bottom: 4px;">📅 نصف سنوي (كل 6 شهور)</div>
+                            <div style="display: grid; grid-template-columns: 1.3fr 0.8fr; gap: 5px;">
+                                <select id="np-sa-rule" onchange="onNewProjInstRuleChange('sa')" style="padding: 4px; font-size: 0.78rem;">
+                                    <option value="full">2 × السنين (كامل)</option>
+                                    <option value="minus1">2 × السنين - 1</option>
+                                    <option value="custom">عدد مخصص</option>
+                                </select>
+                                <input type="number" id="np-sa-count" min="1" max="60" value="16" oninput="onNewProjInstCountInput('sa')" style="padding: 4px; font-size: 0.8rem;">
+                            </div>
+                            <div id="np-sa-hint" style="font-size: 0.71rem; color: #94a3b8; margin-top: 3px;">8 سنين = 16 قسط</div>
+                        </div>
+                        <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 7px;">
+                            <div style="font-size: 0.76rem; font-weight: bold; color: #93c5fd; margin-bottom: 4px;">📅 سنوي (كل 12 شهر)</div>
+                            <div style="display: grid; grid-template-columns: 1.3fr 0.8fr; gap: 5px;">
+                                <select id="np-an-rule" onchange="onNewProjInstRuleChange('an')" style="padding: 4px; font-size: 0.78rem;">
+                                    <option value="full">1 × السنين (كامل)</option>
+                                    <option value="minus1">1 × السنين - 1</option>
+                                    <option value="custom">عدد مخصص</option>
+                                </select>
+                                <input type="number" id="np-an-count" min="1" max="30" value="8" oninput="onNewProjInstCountInput('an')" style="padding: 4px; font-size: 0.8rem;">
+                            </div>
+                            <div id="np-an-hint" style="font-size: 0.71rem; color: #94a3b8; margin-top: 3px;">8 سنين = 8 قسط</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px;">
+                    <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 8px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #93c5fd; margin-bottom: 5px;">DP1 (المقدم الأول)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px;">
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">النسبة %</label><input type="number" step="0.01" id="np-dp1" value="5" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">تاريخ DP1 (اختياري)</label><input type="date" id="np-dp1-date" style="padding:4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 8px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #93c5fd; margin-bottom: 5px;">DP2 (الدفعة الثانية)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 0.9fr 1.3fr; gap: 5px;">
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">النسبة % (0=بدون)</label><input type="number" step="0.01" id="np-dp2" value="5" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">بعد (شهور)</label><input type="number" id="np-dp2-months" value="3" min="1" max="24" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">تاريخ محدد</label><input type="date" id="np-dp2-date" style="padding:4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 8px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #93c5fd; margin-bottom: 5px;">دفعة مبكرة / 6 شهور (Early Bulk)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 0.9fr 1.3fr; gap: 5px;">
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">النسبة % (0=بدون)</label><input type="number" step="0.01" id="np-addl" value="0" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">بعد (شهور)</label><input type="number" id="np-addl-months" value="6" min="1" max="36" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">تاريخ محدد</label><input type="date" id="np-addl-date" style="padding:4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 8px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #93c5fd; margin-bottom: 5px;">دفعة الاستلام (Delivery)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 0.9fr 1.3fr; gap: 5px;">
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">النسبة % (0=بدون)</label><input type="number" step="0.01" id="np-deliv" value="0" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">بعد (شهور)</label><input type="number" id="np-deliv-month" value="51" min="1" max="120" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">تاريخ محدد</label><input type="date" id="np-deliv-date" style="padding:4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 8px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #34d399; margin-bottom: 5px;">الصيانة 1 (Maintenance 1)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px;">
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">بعد (شهور)</label><input type="number" id="np-mnt1-month" value="39" min="1" max="120" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">تاريخ الصيانة 1</label><input type="date" id="np-mnt1-date" style="padding:4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 8px;">
+                        <div style="font-size: 0.8rem; font-weight: bold; color: #34d399; margin-bottom: 5px;">الصيانة 2 (Maintenance 2)</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px;">
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">بعد (شهور)</label><input type="number" id="np-mnt2-month" value="51" min="1" max="120" style="padding:4px;"></div>
+                            <div class="input-group" style="margin:0;"><label style="font-size:0.73rem;">تاريخ الصيانة 2</label><input type="date" id="np-mnt2-date" style="padding:4px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FREE-FORM CUSTOM BOXES SPACE -->
+            <div id="np-custom-boxes-section" style="background: rgba(56, 189, 248, 0.05); border: 1.5px dashed rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                    <span style="font-size: 0.86rem; font-weight: bold; color: #38bdf8;">🧩 مساحة مربعات حرة (دفعات إضافية / مصاريف / ملاحظات خاصة)</span>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-outline" onclick="addNewProjectCustomBox('price')" style="padding: 4px 10px; font-size: 0.78rem; border-color: #38bdf8; color: #38bdf8; font-weight: bold;">➕ إضافة دفعة / مربع</button>
+                        <button type="button" class="btn btn-outline" onclick="addNewProjectCustomBox('fee')" style="padding: 4px 10px; font-size: 0.78rem; border-color: #fbbf24; color: #fbbf24; font-weight: bold;">➕ مصاريف إضافية</button>
+                        <button type="button" class="btn btn-outline" onclick="addNewProjectCustomBox('note')" style="padding: 4px 10px; font-size: 0.78rem; border-color: #a78bfa; color: #c4b5fd; font-weight: bold;">➕ مربع نص حر</button>
+                    </div>
+                </div>
+                <div id="np-custom-boxes-container" style="display: flex; flex-direction: column; gap: 8px;">
+                    <div class="np-empty-hint" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 8px;">
+                        يمكنك إضافة أي عدد من المربعات بحرية (دفعة سنوية، اشتراك نادي، تشطيب، أو مربع نص حر لكتابة أي ملاحظات أو شروط للمشروع).
+                    </div>
+                </div>
+            </div>
+
+            <div id="new-proj-preview" style="display:none; max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.2); font-size: 0.82rem; margin-bottom: 10px;"></div>
+
+            <div id="custom-projects-manage-list" style="margin-bottom: 10px;"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+                <button type="button" class="btn btn-outline" onclick="closeAddProjectModal()">إلغاء</button>
+                <button type="button" id="new-proj-save-btn" class="btn btn-primary" onclick="saveNewCustomProject()" style="background:#059669; border-color:#059669; font-weight:bold;">✅ إضافة وفتح المشروع</button>
+            </div>
+        </div>
+    </div>
+
     <!-- SAVED QUOTES HISTORY MODAL (FEATURE 4) -->
     <div class="modal-overlay" id="saved-quotes-modal">
         <div class="modal-content quotes-modal-content" style="max-width: 880px; width: 96%; max-height: 90vh; overflow-y: auto; direction: rtl; text-align: right;">
@@ -1809,7 +2123,7 @@
 
 
 
-    <script src="app_v46.js?v=20261208_v96_clear_stale_ov"></script>
+    <script src="app_v46.js?v=20261220_v108_upgrade_inst_count_sync"></script>
 
 
 
@@ -1902,7 +2216,8 @@
                 'fixed': { btn: 'pm-btn-fixed', card: 'pm-card-fixed', label: 'تثبيت قيمة القسط' },
                 'balloon': { btn: 'pm-btn-balloon', card: 'pm-card-balloon', label: 'أقساط بالون وترحيل سنوي 70/30' },
                 'zero': { btn: 'pm-btn-zero', card: 'pm-card-zero', label: 'تصفير وترحيل أقساط محددة' },
-                'manual': { btn: 'pm-btn-manual', card: 'pm-card-manual', label: 'تعديل يدوي مباشر' }
+                'manual': { btn: 'pm-btn-manual', card: 'pm-card-manual', label: 'تعديل يدوي مباشر' },
+                'upgrade': { btn: 'pm-btn-upgrade', card: 'pm-card-upgrade', label: '🔄 Upgrade & Downgrade (بدون NPV)' }
             };
 
             // Update Tab Buttons

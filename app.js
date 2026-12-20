@@ -24,17 +24,189 @@ window.projectExcelOverrides = (() => {
     } catch (e) { return {}; }
 })();
 
-window.getBuiltinProjectRates = function(proj) {
-    if (proj === 'Zomra') {
-        return { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10, 13: 10, 14: 10, 15: 10 };
-    } else if (proj === 'Jirian') {
-        return { 0: 19, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 };
-    } else {
-        return { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 };
+window.CUSTOM_PROJECTS_KEY = 'nos_npv_custom_projects_v1';
+window.customProjects = (() => {
+    try {
+        let raw = localStorage.getItem(window.CUSTOM_PROJECTS_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+})();
+
+window.BUILTIN_PROJECT_NAMES = ['Zomra', 'Perla', 'ORB', 'Jirian', 'Sky Ridge'];
+
+window.BUILTIN_PROJECT_PROFILES = {
+    'Zomra': {
+        id: 'Zomra', name: 'Zomra', labelAr: 'زمرة', icon: '🏢', isBuiltin: true,
+        defaultPrice: 28158648, baseYears: 8,
+        dp1Pct: 0.025, dp2Pct: 0.025, dp2Months: 1, hasDp2: true,
+        hasAddl: true, addlPct: 0.05, addlMonths: 6, addlFraction: 0.5,
+        delivPct: 0.05, delivMonth: 37, hasDelivInBase: true,
+        instAnchor: 'dp2', instCountMinusOne: false, dp2DiscountPeriod: 0, yearBoundaryMode: 'zomra',
+        mntTotalPct: 0.08, mnt1Pct: 0.04, mnt2Pct: 0.04, mnt1Month: 25, mnt2Month: 37,
+        hasFinishing: false, finishingPct: 0, finishingMonth: 9,
+        flexOriginDate: '2025-12-29',
+        flexCurve: [
+            { maxDays: 368, r: 0.21 }, { maxDays: 457, r: 0.20 }, { maxDays: 733, r: 0.19 },
+            { maxDays: 1068, r: 0.16 }, { maxDays: 1099, r: 0.15 }, { maxDays: 1464, r: 0.14 },
+            { maxDays: 1798, r: 0.11 }, { maxDays: null, r: 0.10 }
+        ],
+        adjustRates: { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10, 12: 10, 13: 10, 14: 10, 15: 10 },
+        excelGrid: { startRow: 16, sumRow: 13, totalRows: 43, modeCell: 'O9', priceCell: 'M13' }
+    },
+    'Perla': {
+        id: 'Perla', name: 'Perla', labelAr: 'بيرلا', icon: '💎', isBuiltin: true,
+        defaultPrice: 30631636, baseYears: 8,
+        dp1Pct: 0.05, dp2Pct: 0.05, dp2Months: 3, hasDp2: true,
+        hasAddl: false, addlPct: 0, addlMonths: 6, addlFraction: 0.5,
+        delivPct: 0, delivMonth: 48, hasDelivInBase: false,
+        instAnchor: 'dp2', instCountMinusOne: true, dp2DiscountPeriod: 1, yearBoundaryMode: 'standard',
+        mntTotalPct: 0.08, mnt1Pct: 0.04, mnt2Pct: 0.04, mnt1Month: 36, mnt2Month: 48,
+        hasFinishing: false, finishingPct: 0, finishingMonth: 9,
+        flexOriginDate: 'contract',
+        flexCurve: [
+            { maxDays: 54, r: 0.19 }, { maxDays: 419, r: 0.18 }, { maxDays: 784, r: 0.15 },
+            { maxDays: 1150, r: 0.13 }, { maxDays: 1880, r: 0.10 }, { maxDays: null, r: 0.09 }
+        ],
+        adjustRates: { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 },
+        excelGrid: { startRow: 16, sumRow: 13, totalRows: 42, modeCell: 'O9', priceCell: 'M13' }
+    },
+    'ORB': {
+        id: 'ORB', name: 'ORB', labelAr: 'أورب', icon: '🌐', isBuiltin: true,
+        defaultPrice: 15300000, baseYears: 8,
+        dp1Pct: 0.05, dp2Pct: 0.05, dp2Months: 3, hasDp2: true,
+        hasAddl: false, addlPct: 0, addlMonths: 6, addlFraction: 0.5,
+        delivPct: 0, delivMonth: 51, hasDelivInBase: false,
+        instAnchor: 'dp2', instCountMinusOne: false, dp2DiscountPeriod: 1, yearBoundaryMode: 'standard',
+        mntTotalPct: 0.08, mnt1Pct: 0.04, mnt2Pct: 0.04, mnt1Month: 39, mnt2Month: 51,
+        hasFinishing: false, finishingPct: 0, finishingMonth: 9,
+        flexOriginDate: '2026-11-12',
+        flexCurve: [
+            { maxDays: 109, r: 0.20 }, { maxDays: 475, r: 0.19 }, { maxDays: 840, r: 0.16 },
+            { maxDays: 1205, r: 0.14 }, { maxDays: 1936, r: 0.11 }, { maxDays: 3397, r: 0.10 },
+            { maxDays: null, r: 0.09 }
+        ],
+        adjustRates: { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 },
+        excelGrid: { startRow: 16, sumRow: 13, totalRows: 42, modeCell: 'O9', priceCell: 'M13' }
+    },
+    'Jirian': {
+        id: 'Jirian', name: 'Jirian', labelAr: 'جيريان', icon: '🏛️', isBuiltin: true,
+        defaultPrice: 50000000, baseYears: 8,
+        dp1Pct: 0.05, dp2Pct: 0.05, dp2Months: 1, hasDp2: true,
+        hasAddl: false, addlPct: 0, addlMonths: 6, addlFraction: 0.5,
+        delivPct: 0, delivMonth: 48, hasDelivInBase: false,
+        instAnchor: 'dp1', instCountMinusOne: false, dp2DiscountPeriod: 0, yearBoundaryMode: 'jirian',
+        mntTotalPct: 0.08, mnt1Pct: 0.04, mnt2Pct: 0.04, mnt1Month: 36, mnt2Month: 48,
+        hasFinishing: false, finishingPct: 0, finishingMonth: 9,
+        flexOriginDate: 'contract',
+        flexCurve: [
+            { maxDays: 54, r: 0.19 }, { maxDays: 419, r: 0.18 }, { maxDays: 784, r: 0.15 },
+            { maxDays: 1150, r: 0.13 }, { maxDays: 1880, r: 0.10 }, { maxDays: null, r: 0.09 }
+        ],
+        adjustRates: { 0: 19, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 },
+        excelGrid: { startRow: 16, sumRow: 13, totalRows: 42, modeCell: 'O9', priceCell: 'M13' }
+    },
+    'Sky Ridge': {
+        id: 'Sky Ridge', name: 'Sky Ridge', labelAr: 'سكاي ريدج', icon: '🏔️', isBuiltin: true,
+        defaultPrice: 170000, baseYears: 6,
+        dp1Pct: 0.10, dp2Pct: 0.0, dp2Months: 3, hasDp2: false,
+        hasAddl: false, addlPct: 0, addlMonths: 6, addlFraction: 0.5,
+        delivPct: 0, delivMonth: 6, hasDelivInBase: false,
+        instAnchor: 'dp1', instCountMinusOne: false, dp2DiscountPeriod: 0, yearBoundaryMode: 'standard',
+        mntTotalPct: 0.10, mnt1Pct: 0.05, mnt2Pct: 0.05, mnt1Month: 6, mnt2Month: 9,
+        hasFinishing: true, finishingPct: 0.05, finishingMonth: 9,
+        flexOriginDate: 'contract',
+        flexCurve: [
+            { maxDays: 427, r: 0.20 }, { maxDays: 793, r: 0.19 }, { maxDays: 1158, r: 0.16 },
+            { maxDays: 1523, r: 0.14 }, { maxDays: 2315, r: 0.11 }, { maxDays: 3776, r: 0.10 },
+            { maxDays: null, r: 0.09 }
+        ],
+        adjustRates: { 0: 20, 1: 19, 2: 16, 3: 14, 4: 11, 5: 11, 6: 10, 7: 10, 8: 10, 9: 10, 10: 9, 11: 9, 12: 9, 13: 9, 14: 9, 15: 9 },
+        excelGrid: { startRow: 17, sumRow: 14, totalRows: 41, modeCell: 'O10', priceCell: 'M14' }
     }
 };
 
-let discountRates = Object.assign({}, window.getBuiltinProjectRates('Zomra'), (window.projectExcelOverrides['Zomra'] && window.projectExcelOverrides['Zomra'].adjustRates) || {});
+window.getAllProjectsList = function() {
+    let customKeys = window.customProjects ? Object.keys(window.customProjects) : [];
+    return [...window.BUILTIN_PROJECT_NAMES, ...customKeys.filter(k => !window.BUILTIN_PROJECT_NAMES.includes(k))];
+};
+
+window.getProjectProfile = function(proj) {
+    let base = window.BUILTIN_PROJECT_PROFILES[proj] || (window.customProjects && window.customProjects[proj]) || window.BUILTIN_PROJECT_PROFILES['ORB'];
+    let p = JSON.parse(JSON.stringify(base));
+    let ov = (window.projectExcelOverrides && window.projectExcelOverrides[proj]) || null;
+    if (ov) {
+        if (ov.adjustRates) p.adjustRates = Object.assign({}, p.adjustRates, ov.adjustRates);
+        if (ov.periodRates) p.periodRates = Object.assign({}, ov.periodRates);
+        if (ov.flexOriginDate) p.flexOriginDate = ov.flexOriginDate;
+        if (Array.isArray(ov.flexCurve) && ov.flexCurve.length > 0) p.flexCurve = JSON.parse(JSON.stringify(ov.flexCurve));
+        if (ov.addlFraction > 0) p.addlFraction = ov.addlFraction;
+        if (ov.dp2DiscountPeriod !== undefined && ov.dp2DiscountPeriod !== null) p.dp2DiscountPeriod = ov.dp2DiscountPeriod;
+        if (ov.instAnchor) p.instAnchor = ov.instAnchor;
+        if (ov.instCountMinusOne !== undefined && ov.instCountMinusOne !== null) p.instCountMinusOne = Boolean(ov.instCountMinusOne);
+        if (ov.yearBoundaryMode) p.yearBoundaryMode = ov.yearBoundaryMode;
+        if (ov.basePrice > 0) p.defaultPrice = ov.basePrice;
+        if (ov.baseYears > 0) p.baseYears = ov.baseYears;
+        if (ov.mntTotalPct > 0) {
+            p.mntTotalPct = ov.mntTotalPct;
+            p.mnt1Pct = ov.mntTotalPct / 2;
+            p.mnt2Pct = ov.mntTotalPct / 2;
+        }
+        if (ov.excelGrid) p.excelGrid = Object.assign({}, p.excelGrid, ov.excelGrid);
+        if (ov.milestones) {
+            let ms = ov.milestones;
+            if (ms.dp1Pct !== undefined) p.dp1Pct = ms.dp1Pct;
+            if (ms.hasDp2 !== undefined) p.hasDp2 = Boolean(ms.hasDp2);
+            if (ms.dp2Pct !== undefined) p.dp2Pct = ms.dp2Pct;
+            if (ms.dp2Months !== undefined) p.dp2Months = ms.dp2Months;
+            if (ms.hasAddl !== undefined) p.hasAddl = Boolean(ms.hasAddl);
+            if (ms.addlPct !== undefined) p.addlPct = ms.addlPct;
+            if (ms.addlMonths !== undefined) p.addlMonths = ms.addlMonths;
+            if (ms.delivPct !== undefined) p.delivPct = ms.delivPct;
+            if (ms.hasDelivInBase !== undefined) p.hasDelivInBase = Boolean(ms.hasDelivInBase);
+            if (ms.delivMonth !== undefined && ms.delivMonth > 0) p.delivMonth = ms.delivMonth;
+        }
+    }
+    return p;
+};
+
+window.getProjectDelivMonth = function(proj) {
+    let p = window.getProjectProfile(proj || currentProject);
+    return (p && p.delivMonth) ? p.delivMonth : 48;
+};
+
+window.getStandardInstCount = function(prof, years, freqMonths) {
+    let y = Math.max(1, parseInt(years) || 8);
+    let fm = (parseInt(freqMonths) === 12 || parseInt(freqMonths) === 6 || parseInt(freqMonths) === 3) ? parseInt(freqMonths) : 3;
+    let perYear = Math.round(12 / fm);
+    let fullCount = y * perYear;
+    let rules = (prof && prof.instCountRules) ? prof.instCountRules : null;
+    let rule = rules ? (rules[fm] || rules[String(fm)]) : null;
+    if (rule) {
+        if (rule.mode === 'minus1') return Math.max(1, fullCount - 1);
+        if (rule.mode === 'full') return Math.max(1, fullCount);
+        if (rule.mode === 'custom') {
+            let baseY = Math.max(1, parseInt(prof.baseYears) || 8);
+            let cCount = parseInt(rule.customCount);
+            if (!isNaN(cCount) && cCount > 0) {
+                if (y === baseY) return cCount;
+                let delta = (rule.delta !== undefined && rule.delta !== null && !isNaN(rule.delta))
+                    ? parseInt(rule.delta)
+                    : (cCount - baseY * perYear);
+                return Math.max(1, fullCount + delta);
+            }
+        }
+    }
+    if (prof && prof.instCountMinusOne && fm === 3) return Math.max(1, y * 4 - 1);
+    return Math.max(1, fullCount);
+};
+
+window.getBuiltinProjectRates = function(proj) {
+    let base = window.BUILTIN_PROJECT_PROFILES[proj] || (window.customProjects && window.customProjects[proj]);
+    if (base && base.adjustRates) return Object.assign({}, base.adjustRates);
+    return Object.assign({}, window.BUILTIN_PROJECT_PROFILES['ORB'].adjustRates);
+};
+
+let discountRates = Object.assign({}, window.getProjectProfile('Zomra').adjustRates);
 
 
 
@@ -638,9 +810,10 @@ function setProject(proj) {
         return cur;
     };
 
+    let projProfile = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
     discountRates = Object.assign(
         {},
-        window.getBuiltinProjectRates(currentProject),
+        projProfile ? projProfile.adjustRates : window.getBuiltinProjectRates(currentProject),
         (window.projectExcelOverrides && window.projectExcelOverrides[currentProject] && window.projectExcelOverrides[currentProject].adjustRates) || {}
     );
 
@@ -649,22 +822,8 @@ function setProject(proj) {
     if (basePriceInput) {
 
         let durEl = document.getElementById('duration-years');
-        if (currentProject === 'ORB') {
-            basePriceInput.value = '15300000';
-            if (durEl) durEl.value = '8';
-        } else if (currentProject === 'Perla') {
-            basePriceInput.value = '30631636';
-            if (durEl) durEl.value = '8';
-        } else if (currentProject === 'Zomra') {
-            basePriceInput.value = '28158648';
-            if (durEl) durEl.value = '8';
-        } else if (currentProject === 'Jirian') {
-            basePriceInput.value = '50000000';
-            if (durEl) durEl.value = '8';
-        } else if (currentProject === 'Sky Ridge') {
-            basePriceInput.value = '170000';
-            if (durEl) durEl.value = '6';
-        }
+        basePriceInput.value = String((projProfile && projProfile.defaultPrice) ? projProfile.defaultPrice : 15300000);
+        if (durEl) durEl.value = String((projProfile && projProfile.baseYears) ? projProfile.baseYears : 8);
 
     }
 
@@ -672,7 +831,7 @@ function setProject(proj) {
 
         b.classList.remove('active');
 
-        if (b.innerText && b.innerText.toLowerCase().includes(currentProject.toLowerCase())) {
+        if ((b.dataset && b.dataset.project === currentProject) || (!b.dataset?.project && b.innerText && b.innerText.toLowerCase().includes(currentProject.toLowerCase()))) {
 
             b.classList.add('active');
 
@@ -680,13 +839,34 @@ function setProject(proj) {
 
     });
 
-    if (typeof event !== 'undefined' && event && event.target && event.target.classList) {
+    if (typeof event !== 'undefined' && event && event.target && event.target.classList && event.target.dataset && event.target.dataset.project === currentProject) {
 
         event.target.classList.add('active');
 
     }
 
     window.meltState = {};
+    window.globalTableOverrides = {};
+    window.customMilestonesState = {};
+    window.installmentShiftState = { zeroInsts: [], targetInsts: [], destMode: 'all' };
+    window._shiftAppliedFromOR = false;
+    window._lastEditedFlowId = null;
+    window._overConstrainedRebalanced = false;
+    window._orOptionScenariosData = {};
+
+    ['zero-inst-ids', 'target-inst-ids', 'target-price-val', 'manual-discount-val', 'dp1-val', 'dp2-val'].forEach(elId => {
+        let el = document.getElementById(elId);
+        if (el) el.value = '';
+    });
+    let shiftModeEl = document.getElementById('inst-shift-dest-mode');
+    if (shiftModeEl) {
+        shiftModeEl.value = 'all';
+        if (typeof window.onShiftDestModeChange === 'function') window.onShiftDestModeChange();
+    }
+    ['or-zero-shift-results', 'or-balloon-results', 'or-target-price-results', 'or-fixed-inst-results', 'or-milestones-results'].forEach(cid => {
+        let c = document.getElementById(cid);
+        if (c) c.innerHTML = '';
+    });
 
     resetDistPresetInternal();
 
@@ -704,6 +884,8 @@ function setProject(proj) {
 
     renderCustomInputs();
 
+    if (typeof window.renderCustomProjectBanner === 'function') window.renderCustomProjectBanner();
+
     if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
     if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
     if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
@@ -712,6 +894,61 @@ function setProject(proj) {
     calculate();
 
 }
+
+window.renderCustomProjectBanner = function() {
+    let banner = document.getElementById('custom-project-notes-banner');
+    if (!banner) return;
+    let prof = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    if (!prof || prof.isBuiltin) {
+        banner.style.display = 'none';
+        banner.innerHTML = '';
+        return;
+    }
+    let boxes = Array.isArray(prof.customMilestones) ? prof.customMilestones : [];
+    let noteBoxes = boxes.filter(b => b && b.category === 'note');
+    let finBoxes = boxes.filter(b => b && (b.category === 'price' || b.category === 'fee'));
+    let safeProj = escapeHtml(prof.name || currentProject).replace(/'/g, "\\'");
+
+    let notePills = noteBoxes.map(n => `
+        <div style="background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.35); border-radius: 6px; padding: 5px 10px; font-size: 0.82rem; color: #e9d5ff;">
+            <strong style="color:#c4b5fd;">📝 ${escapeHtml(n.label || 'ملاحظة')}:</strong> ${escapeHtml(n.text || '')}
+        </div>
+    `).join('');
+
+    let finPills = finBoxes.map(b => {
+        let unitTxt = b.valType === 'amt' ? (Number(b.val).toLocaleString('en-US') + ' ج.م') : (b.val + '%');
+        let timeTxt = b.date ? b.date : (b.months !== null && b.months !== undefined ? `بعد ${b.months} شهر` : '');
+        let isFee = b.category === 'fee';
+        return `<span style="background: ${isFee ? 'rgba(251,191,36,0.12)' : 'rgba(56,189,248,0.12)'}; border: 1px solid ${isFee ? 'rgba(251,191,36,0.35)' : 'rgba(56,189,248,0.35)'}; border-radius: 999px; padding: 3px 9px; font-size: 0.78rem; color: ${isFee ? '#fde68a' : '#bae6fd'};">
+            ${isFee ? '🧾' : '💰'} <strong>${escapeHtml(b.label)}:</strong> ${unitTxt}${timeTxt ? ' (' + escapeHtml(timeTxt) + ')' : ''}
+        </span>`;
+    }).join('');
+
+    let dateSummary = [];
+    if (prof.dp1Date) dateSummary.push(`DP1: ${prof.dp1Date}`);
+    if (prof.dp2Date) dateSummary.push(`DP2: ${prof.dp2Date}`);
+    if (prof.delivDate) dateSummary.push(`استلام: ${prof.delivDate}`);
+    if (prof.firstInstDate) dateSummary.push(`أول قسط: ${prof.firstInstDate}`);
+
+    let byNum = prof.baseYears || 8;
+    let qStdC = window.getStandardInstCount ? window.getStandardInstCount(prof, byNum, 3) : (prof.instCountMinusOne ? (byNum * 4 - 1) : (byNum * 4));
+    let saStdC = window.getStandardInstCount ? window.getStandardInstCount(prof, byNum, 6) : (byNum * 2);
+    let instSummaryPill = `<span style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); border-radius: 999px; padding: 3px 9px; font-size: 0.76rem; color: #6ee7b7;">🔢 ${byNum}Y: ربع سنوي <strong>${qStdC}</strong> | نصف سنوي <strong>${saStdC}</strong></span>`;
+
+    banner.style.display = 'block';
+    banner.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-weight: bold; color: #7dd3fc; font-size: 0.88rem;">${prof.icon || '🏗️'} مشروع مضاف: ${escapeHtml(prof.name || currentProject)}</span>
+                ${instSummaryPill}
+                ${dateSummary.length > 0 ? `<span style="font-size: 0.76rem; color: #94a3b8;">(${dateSummary.join(' | ')})</span>` : ''}
+                ${finPills}
+            </div>
+            <button type="button" class="btn btn-outline" onclick="editCustomProject('${safeProj}')" style="padding: 4px 12px; font-size: 0.8rem; color: #38bdf8; border-color: rgba(56,189,248,0.5); font-weight: bold;">✏️ تعديل التواريخ / إضافة مربعات</button>
+        </div>
+        ${notePills ? `<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">${notePills}</div>` : ''}
+    `;
+};
 
 
 
@@ -794,6 +1031,7 @@ function toggleFixedInst() {
         }
 
         if (window.onFixedTargetModeChange) window.onFixedTargetModeChange();
+        if (window.renderExtraFixedRulesUI) window.renderExtraFixedRulesUI();
 
 
 
@@ -895,16 +1133,43 @@ window.renderAnnualCollectionTable = function(flows, price, years, freqMonths, c
     let freq = parseInt(freqMonths) || 3;
     let instsPerYear = Math.round(12 / freq);
 
-    // Standard annual targets based on selected duration
-    let isZomra = (currentProject === 'Zomra');
-    let isSkyRidge = (currentProject === 'Sky Ridge');
-    let totalDpPct = 0.10; // 10% standard down payment
-    let delivPct = isZomra ? 0.05 : 0.0;
-    let delivMonth = (isSkyRidge ? 6 : (currentProject === 'ORB' ? 51 : (isZomra ? 37 : (currentProject === 'Perla' ? 51 : 48))));
+    // Standard annual targets based on selected duration (separating Year 1 milestones vs Delivery year & using actual per-year installment counts)
+    let profStdTbl = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let delivMonth = window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : 48;
     let _delivFlowObj = (flows || []).find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
-    let delivYear = (_delivFlowObj && _delivFlowObj._instYear) ? _delivFlowObj._instYear : Math.max(1, Math.ceil(delivMonth / 12));
+    let getFlowYear = (f) => {
+        if (!f) return 1;
+        if (f._instYear) return Math.min(durYears, Math.max(1, f._instYear));
+        if (f.id === 'deliv' || (f.label && f.label.includes('Delivery') && !f.isMnt)) {
+            return Math.min(durYears, Math.max(1, Math.ceil((f.months || delivMonth) / 12)));
+        }
+        if (['dp1', 'dp1_a', 'dp1_b', 'dp2', 'dp2_a', 'dp2_b', 'addl'].includes(f.id)) return 1;
+        return Math.min(durYears, Math.max(1, Math.ceil((f.months || 0) / 12)));
+    };
+    let delivYear = _delivFlowObj ? getFlowYear(_delivFlowObj) : Math.min(durYears, Math.max(1, Math.ceil(delivMonth / 12)));
 
-    let standardRemInstPct = (1.0 - totalDpPct - delivPct) / (durYears * instsPerYear);
+    let dp1Base = profStdTbl ? (profStdTbl.dp1Pct || 0) : 0.05;
+    let dp2Base = (profStdTbl && profStdTbl.hasDp2) ? (profStdTbl.dp2Pct || 0) : 0;
+    let addlBase = (profStdTbl && profStdTbl.hasAddl) ? (profStdTbl.addlPct || 0) : 0;
+    let year1MsPct = dp1Base + dp2Base + addlBase;
+    let delivOnlyPct = (profStdTbl && profStdTbl.hasDelivInBase && _delivFlowObj) ? (profStdTbl.delivPct || 0) : 0;
+
+    let extraByYear = {};
+    let extraTotalPct = 0;
+    if (profStdTbl && Array.isArray(profStdTbl.customMilestones)) {
+        profStdTbl.customMilestones.forEach((box, idx) => {
+            if (!box || box.category !== 'price') return;
+            let matched = flows.find(f => !f.isMnt && (f.id === (box.id || ('cp_box_' + idx)) || f.label === box.label));
+            let exY = matched ? getFlowYear(matched) : Math.min(durYears, Math.max(1, Math.ceil((parseInt(box.months) || 6) / 12)));
+            let exPct = matched ? ((effPrice > 0 ? (matched.amount / effPrice) : (matched.defaultPct || 0))) : ((box.valType === 'amt' && effPrice > 0) ? (box.val / effPrice) : ((parseFloat(box.val) || 0) / 100.0));
+            extraByYear[exY] = (extraByYear[exY] || 0) + exPct;
+            extraTotalPct += exPct;
+        });
+    }
+
+    let instsAll = flows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+    let totalInstCnt = Math.max(1, instsAll.length);
+    let standardRemInstPct = Math.max(0, 1.0 - year1MsPct - delivOnlyPct - extraTotalPct) / totalInstCnt;
 
     let rowsHtml = '';
     let grandTargetAmt = 0;
@@ -914,12 +1179,13 @@ window.renderAnnualCollectionTable = function(flows, price, years, freqMonths, c
     let allMatched = true;
 
     for (let y = 1; y <= durYears; y++) {
-        let stdPct_y = (y === 1 ? totalDpPct : 0) + (y === delivYear ? delivPct : 0) + (instsPerYear * standardRemInstPct);
+        let instsInYear_y = instsAll.filter(f => getFlowYear(f) === y).length;
+        let stdPct_y = (y === 1 ? year1MsPct : 0) + (y === delivYear ? delivOnlyPct : 0) + (extraByYear[y] || 0) + (instsInYear_y * standardRemInstPct);
         let targetAmt_y = Math.round(effPrice * stdPct_y);
         grandTargetAmt += targetAmt_y;
 
         // Group actual flows for Year y
-        let flowsInYear = flows.filter(f => !f.isMnt && (f._instYear === y || (f.isDP && y === 1) || (f.isFinishing && y === 1)));
+        let flowsInYear = flows.filter(f => !f.isMnt && getFlowYear(f) === y);
         
         let regInsts_y = 0;
         let balloon_y = 0;
@@ -1135,24 +1401,19 @@ window.renderFixedTargetMilestonesCheckboxes = function() {
     let container = document.getElementById('fixed-inst-target-milestones-checkboxes');
     if (!container) return;
     let prevChecked = new Set(Array.from(container.querySelectorAll('.fixed-target-milestone-chk:checked')).map(c => c.value));
-    let items = [{ id: 'dp1', label: (currentProject === 'Sky Ridge') ? 'المقدم (10%)' : ((currentProject === 'Zomra') ? 'المقدم الأول (2.5%)' : 'المقدم الأول (5%)') }];
-    if (currentProject !== 'Sky Ridge') {
-        items.push({ id: 'dp2', label: (currentProject === 'Zomra') ? 'المقدم الثاني (2.5%)' : 'المقدم الثاني (5%)' });
+    let profM = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let dp1P = profM ? +(profM.dp1Pct * 100).toFixed(2) : (currentProject === 'Sky Ridge' ? 10 : (currentProject === 'Zomra' ? 2.5 : 5));
+    let items = [{ id: 'dp1', label: `المقدم (${dp1P}%)` }];
+    if (!profM || profM.hasDp2) {
+        let dp2P = profM ? +(profM.dp2Pct * 100).toFixed(2) : (currentProject === 'Zomra' ? 2.5 : 5);
+        items.push({ id: 'dp2', label: `المقدم الثاني (${dp2P}%)` });
     }
-    let excelChainedDate = (baseStr, totalMonths, step = 3) => {
-        let cur = baseStr;
-        let rem = totalMonths;
-        while (rem >= step) {
-            cur = formatDate(addMonths(cur, step));
-            rem -= step;
-        }
-        if (rem > 0) cur = formatDate(addMonths(cur, rem));
-        return cur;
-    };
-
-    if (currentProject === 'Zomra') {
-        items.push({ id: 'addl', label: 'دفعة 6 شهور (5%)' });
-        items.push({ id: 'deliv', label: 'دفعة الاستلام (5%)' });
+    if (profM && profM.hasAddl && (profM.addlPct || 0) > 0) {
+        items.push({ id: 'addl', label: `دفعة ${profM.addlMonths || 6} شهور (${+(profM.addlPct * 100).toFixed(2)}%)` });
+    }
+    if ((profM && (profM.hasDelivInBase || (profM.delivPct || 0) > 0)) || currentProject === 'Zomra') {
+        let dlvP = profM ? +((profM.delivPct || 0.05) * 100).toFixed(2) : 5;
+        items.push({ id: 'deliv', label: `دفعة الاستلام (${dlvP}%)` });
     }
     if (window.customMilestonesState && Array.isArray(window.customMilestonesState.extraPayments)) {
         window.customMilestonesState.extraPayments.forEach((ex, i) => {
@@ -1176,6 +1437,348 @@ window.selectFixedTargetMilestonesPreset = function(preset) {
     let chks = document.querySelectorAll('.fixed-target-milestone-chk');
     chks.forEach((c, idx) => { c.checked = (preset === 'all') ? true : (idx === 0 && preset !== 'none'); });
     delayedCalculate();
+};
+
+// --- Multi-Rule Fixed Installments (Stacked Rules with Independent Targets) ---
+window.extraFixedRules = [];
+window._extraFixedRuleSeq = 1;
+
+window._getCurrentProjectTargetMilestonesList = function() {
+    let profM = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let dp1P = profM ? +(profM.dp1Pct * 100).toFixed(2) : (currentProject === 'Sky Ridge' ? 10 : (currentProject === 'Zomra' ? 2.5 : 5));
+    let items = [{ id: 'dp1', label: `المقدم (${dp1P}%)` }];
+    if (!profM || profM.hasDp2) {
+        let dp2P = profM ? +(profM.dp2Pct * 100).toFixed(2) : (currentProject === 'Zomra' ? 2.5 : 5);
+        items.push({ id: 'dp2', label: `المقدم الثاني (${dp2P}%)` });
+    }
+    if (profM && profM.hasAddl && (profM.addlPct || 0) > 0) {
+        items.push({ id: 'addl', label: `دفعة ${profM.addlMonths || 6} شهور (${+(profM.addlPct * 100).toFixed(2)}%)` });
+    }
+    if ((profM && (profM.hasDelivInBase || (profM.delivPct || 0) > 0)) || currentProject === 'Zomra') {
+        let dlvP = profM ? +((profM.delivPct || 0.05) * 100).toFixed(2) : 5;
+        items.push({ id: 'deliv', label: `دفعة الاستلام (${dlvP}%)` });
+    }
+    if (window.customMilestonesState && Array.isArray(window.customMilestonesState.extraPayments)) {
+        window.customMilestonesState.extraPayments.forEach((ex, i) => {
+            items.push({ id: ex.id || ('extra_' + i), label: ex.label || (`Additional Payment ${i + 1}`) });
+        });
+    }
+    return items;
+};
+
+window.getActiveExtraFixedRules = function() {
+    if (!Array.isArray(window.extraFixedRules)) return [];
+    return window.extraFixedRules.filter(r => r && r.enabled !== false && parseFloat(r.val) > 0);
+};
+
+window._getFixedRuleTotalInstsCount = function() {
+    let customCntEl = document.getElementById('custom-inst-count');
+    let customCnt = customCntEl ? parseInt(customCntEl.value) : 0;
+    if (customCnt > 0) return customCnt;
+    if (typeof window._lastTotalCustomInsts === 'number' && window._lastTotalCustomInsts > 0) {
+        return window._lastTotalCustomInsts;
+    }
+    let years = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let freqMonths = window.getFreqMonths ? window.getFreqMonths('payment-frequency') : 3;
+    return Math.max(1, years * (12 / freqMonths));
+};
+
+window.addExtraFixedRule = function(preset) {
+    if (!Array.isArray(window.extraFixedRules)) window.extraFixedRules = [];
+    let durYears = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let rule1Scope = document.getElementById('fixed-inst-scope')?.value || 'all';
+    let delivM = window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : 36;
+    let delivY = Math.max(1, Math.ceil(delivM / 12));
+    let totalInsts = window._getFixedRuleTotalInstsCount();
+
+    let defScope = 'post';
+    let defSelectedYears = Array.from(new Set([Math.min(durYears, delivY + 1), Math.min(durYears, delivY + 2)]));
+    let defTargetMode = 'all_remaining';
+    if (rule1Scope === 'pre') {
+        defScope = 'custom';
+        defTargetMode = 'all_remaining';
+    } else if (rule1Scope === 'post') {
+        defScope = 'pre';
+        defTargetMode = 'delivery_milestone';
+    }
+
+    let id = 'efr_' + Date.now() + '_' + (window._extraFixedRuleSeq++);
+    let rule = {
+        id: id,
+        enabled: true,
+        scope: defScope,
+        val: '',
+        type: 'amt',
+        selectedYears: defSelectedYears,
+        selectedInsts: [Math.min(totalInsts, 1)],
+        targetMode: defTargetMode,
+        singleTargetInst: totalInsts,
+        targetInsts: [totalInsts],
+        targetYears: [durYears],
+        targetMilestones: ['dp1']
+    };
+    if (preset && typeof preset === 'object') {
+        Object.keys(preset).forEach(k => {
+            if (preset[k] !== undefined) rule[k] = Array.isArray(preset[k]) ? preset[k].slice() : preset[k];
+        });
+    }
+    // Ensure primary fixed toggle is checked when user explicitly adds a rule
+    let mainChk = document.getElementById('fixed-inst-toggle');
+    if (mainChk && !mainChk.checked) {
+        mainChk.checked = true;
+        let wrap = document.getElementById('fixed-inst-controls-wrapper');
+        if (wrap) wrap.style.display = 'block';
+        let badge = document.getElementById('fixed-inst-status-badge');
+        if (badge) { badge.innerText = 'مفعّل'; badge.style.color = 'var(--gold)'; }
+    }
+    window.extraFixedRules.push(rule);
+    window.renderExtraFixedRulesUI();
+    calculate();
+    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
+    return rule.id;
+};
+
+window.removeExtraFixedRule = function(id) {
+    if (!Array.isArray(window.extraFixedRules)) return;
+    window.extraFixedRules = window.extraFixedRules.filter(r => r && r.id !== id);
+    window.renderExtraFixedRulesUI();
+    calculate();
+    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
+};
+
+window._updateExtraFixedRuleHint = function(r) {
+    if (!r) return;
+    let hintEl = document.getElementById('efr-hint-' + r.id);
+    if (!hintEl) return;
+    let v = parseFloat(r.val);
+    if (isNaN(v) || v <= 0) {
+        hintEl.style.display = 'none';
+        return;
+    }
+    let freqMonths = window.getFreqMonths ? window.getFreqMonths('payment-frequency') : 3;
+    let refPrice = window.lastCalculatedPrice || (typeof basePriceCache !== 'undefined' ? basePriceCache : 0) || 0;
+    let instAmt = (r.type === 'pct') ? (refPrice * v / 100) : v;
+    let monthly = freqMonths > 0 ? (instAmt / freqMonths) : instAmt;
+    hintEl.style.display = 'block';
+    hintEl.innerText = `💡 القسط الواحد: ${Math.round(instAmt).toLocaleString('en-US')} ج.م  |  يعادل شهرياً: ${Math.round(monthly).toLocaleString('en-US')} ج.م / شهر`;
+};
+
+window.updateExtraFixedRuleField = function(id, field, val) {
+    if (!Array.isArray(window.extraFixedRules)) return;
+    let r = window.extraFixedRules.find(x => x && x.id === id);
+    if (!r) return;
+    r[field] = val;
+    if (field === 'scope' || field === 'targetMode' || field === 'enabled') {
+        window.renderExtraFixedRulesUI();
+        calculate();
+        if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
+    } else {
+        window._updateExtraFixedRuleHint(r);
+        delayedCalculate();
+    }
+};
+
+window.toggleExtraFixedRuleArrayVal = function(id, field, rawVal, isChecked) {
+    if (!Array.isArray(window.extraFixedRules)) return;
+    let r = window.extraFixedRules.find(x => x && x.id === id);
+    if (!r) return;
+    let isNumeric = (field !== 'targetMilestones');
+    let parsed = isNumeric ? parseInt(rawVal) : String(rawVal);
+    if (isNumeric && isNaN(parsed)) return;
+    let arr = Array.isArray(r[field]) ? r[field].slice() : [];
+    if (isChecked) {
+        if (!arr.includes(parsed)) arr.push(parsed);
+    } else {
+        arr = arr.filter(x => x !== parsed);
+    }
+    if (isNumeric) arr.sort((a, b) => a - b);
+    r[field] = arr;
+    delayedCalculate();
+};
+
+window.applyExtraFixedRuleYearsPreset = function(id, field, preset) {
+    if (!Array.isArray(window.extraFixedRules)) return;
+    let r = window.extraFixedRules.find(x => x && x.id === id);
+    if (!r) return;
+    let durYears = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let delivM = window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : 36;
+    let delivY = Math.max(1, Math.ceil(delivM / 12));
+    if (preset === 'y4_5') {
+        r[field] = Array.from(new Set([Math.min(durYears, 4), Math.min(durYears, 5)])).sort((a, b) => a - b);
+    } else if (preset === 'post') {
+        let ys = [];
+        for (let y = delivY + 1; y <= durYears; y++) ys.push(y);
+        r[field] = ys.length > 0 ? ys : [durYears];
+    } else if (preset === 'last2') {
+        r[field] = Array.from(new Set([Math.max(1, durYears - 1), durYears])).sort((a, b) => a - b);
+    } else if (preset === 'none') {
+        r[field] = [];
+    }
+    window.renderExtraFixedRulesUI();
+    calculate();
+};
+
+window.renderExtraFixedRulesUI = function() {
+    let listEl = document.getElementById('extra-fixed-rules-list');
+    if (!listEl) return;
+    if (!Array.isArray(window.extraFixedRules) || window.extraFixedRules.length === 0) {
+        listEl.innerHTML = '';
+        return;
+    }
+    let durYears = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let totalInsts = window._getFixedRuleTotalInstsCount();
+    let msList = window._getCurrentProjectTargetMilestonesList();
+
+    listEl.innerHTML = window.extraFixedRules.map((r, idx) => {
+        let ruleNo = idx + 2;
+        let isOn = (r.enabled !== false);
+        let safeScope = r.scope || 'custom';
+        let safeType = r.type || 'amt';
+        let safeTarget = r.targetMode || 'all_remaining';
+        let selYears = Array.isArray(r.selectedYears) ? r.selectedYears : [];
+        let selInsts = Array.isArray(r.selectedInsts) ? r.selectedInsts : [];
+        let tgtYears = Array.isArray(r.targetYears) ? r.targetYears : [];
+        let tgtInsts = Array.isArray(r.targetInsts) ? r.targetInsts : [];
+        let tgtMs = Array.isArray(r.targetMilestones) ? r.targetMilestones : ['dp1'];
+        let singleTgt = parseInt(r.singleTargetInst) || totalInsts;
+        if (singleTgt > totalInsts) singleTgt = totalInsts;
+
+        let scopePickerHtml = '';
+        if (safeScope === 'custom') {
+            let yChks = '';
+            for (let y = 1; y <= durYears; y++) {
+                let checked = selYears.includes(y) ? 'checked' : '';
+                yChks += `<label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; color:#e2e8f0; background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.4); padding:3px 7px; border-radius:5px; cursor:pointer;"><input type="checkbox" class="efr-scope-year-chk" ${checked} onchange="window.toggleExtraFixedRuleArrayVal('${r.id}','selectedYears',this.value,this.checked)" value="${y}" style="accent-color:#a855f7;"> سنة ${y}</label>`;
+            }
+            scopePickerHtml = `
+                <div style="margin-top:8px; padding:8px; background:rgba(0,0,0,0.22); border-radius:6px; border:1px solid rgba(168,85,247,0.35);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+                        <span style="font-size:0.78rem; color:#c084fc; font-weight:bold;">📅 اختر السنوات المثبتة بهذه القاعدة:</span>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" class="btn btn-outline" onclick="window.applyExtraFixedRuleYearsPreset('${r.id}','selectedYears','y4_5')" style="padding:1px 7px; font-size:0.72rem; border-color:rgba(168,85,247,0.5); color:#c084fc;">سنة 4-5</button>
+                            <button type="button" class="btn btn-outline" onclick="window.applyExtraFixedRuleYearsPreset('${r.id}','selectedYears','post')" style="padding:1px 7px; font-size:0.72rem; border-color:rgba(168,85,247,0.5); color:#c084fc;">بعد الاستلام</button>
+                            <button type="button" class="btn btn-outline" onclick="window.applyExtraFixedRuleYearsPreset('${r.id}','selectedYears','none')" style="padding:1px 7px; font-size:0.72rem; border-color:rgba(255,255,255,0.2);">مسح</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">${yChks}</div>
+                </div>`;
+        } else if (safeScope === 'specific_inst') {
+            let iChks = '';
+            for (let i = 1; i <= totalInsts; i++) {
+                let checked = selInsts.includes(i) ? 'checked' : '';
+                iChks += `<label style="display:inline-flex; align-items:center; gap:3px; font-size:0.75rem; color:#e2e8f0; background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.35); padding:2px 6px; border-radius:4px; cursor:pointer;"><input type="checkbox" class="efr-scope-inst-chk" ${checked} onchange="window.toggleExtraFixedRuleArrayVal('${r.id}','selectedInsts',this.value,this.checked)" value="${i}" style="accent-color:var(--gold);"> ${i}</label>`;
+            }
+            scopePickerHtml = `
+                <div style="margin-top:8px; padding:8px; background:rgba(0,0,0,0.22); border-radius:6px; border:1px solid rgba(212,175,55,0.35);">
+                    <div style="font-size:0.78rem; color:var(--gold); font-weight:bold; margin-bottom:5px;">🎯 اختر أرقام الأقساط المثبتة بهذه القاعدة:</div>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap; max-height:110px; overflow-y:auto;">${iChks}</div>
+                </div>`;
+        }
+
+        let targetPickerHtml = '';
+        if (safeTarget === 'single_inst') {
+            let opts = '';
+            for (let i = 1; i <= totalInsts; i++) {
+                opts += `<option value="${i}" ${i === singleTgt ? 'selected' : ''}>قسط رقم ${i}</option>`;
+            }
+            targetPickerHtml = `
+                <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:0.78rem; color:#38bdf8; font-weight:bold;">🎯 القسط المستهدف:</span>
+                    <select onchange="window.updateExtraFixedRuleField('${r.id}','singleTargetInst',parseInt(this.value))" style="padding:4px 8px; font-size:0.8rem; font-weight:bold; border-radius:4px; background:#1a1e29; color:#38bdf8; border:1px solid rgba(56,189,248,0.5);">${opts}</select>
+                </div>`;
+        } else if (safeTarget === 'specific_insts') {
+            let tiChks = '';
+            for (let i = 1; i <= totalInsts; i++) {
+                let checked = tgtInsts.includes(i) ? 'checked' : '';
+                tiChks += `<label style="display:inline-flex; align-items:center; gap:3px; font-size:0.75rem; color:#e2e8f0; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); padding:2px 6px; border-radius:4px; cursor:pointer;"><input type="checkbox" class="efr-target-inst-chk" ${checked} onchange="window.toggleExtraFixedRuleArrayVal('${r.id}','targetInsts',this.value,this.checked)" value="${i}" style="accent-color:#38bdf8;"> ${i}</label>`;
+            }
+            targetPickerHtml = `
+                <div style="margin-top:6px; padding:6px 8px; background:rgba(0,0,0,0.2); border-radius:5px; border:1px solid rgba(56,189,248,0.3);">
+                    <div style="font-size:0.76rem; color:#38bdf8; font-weight:bold; margin-bottom:4px;">📋 اختر الأقساط التي تتحمل فرق القاعدة #${ruleNo}:</div>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap; max-height:105px; overflow-y:auto;">${tiChks}</div>
+                </div>`;
+        } else if (safeTarget === 'specific_years') {
+            let tyChks = '';
+            for (let y = 1; y <= durYears; y++) {
+                let checked = tgtYears.includes(y) ? 'checked' : '';
+                tyChks += `<label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; color:#e2e8f0; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.4); padding:3px 7px; border-radius:5px; cursor:pointer;"><input type="checkbox" class="efr-target-year-chk" ${checked} onchange="window.toggleExtraFixedRuleArrayVal('${r.id}','targetYears',this.value,this.checked)" value="${y}" style="accent-color:#38bdf8;"> سنة ${y}</label>`;
+            }
+            targetPickerHtml = `
+                <div style="margin-top:6px; padding:6px 8px; background:rgba(0,0,0,0.2); border-radius:5px; border:1px solid rgba(56,189,248,0.3);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px; margin-bottom:4px;">
+                        <span style="font-size:0.76rem; color:#38bdf8; font-weight:bold;">🎯 السنوات التي تتحمل فرق القاعدة #${ruleNo}:</span>
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="btn btn-outline" onclick="window.applyExtraFixedRuleYearsPreset('${r.id}','targetYears','last2')" style="padding:1px 6px; font-size:0.7rem; border-color:rgba(56,189,248,0.5); color:#38bdf8;">آخر سنتين</button>
+                            <button type="button" class="btn btn-outline" onclick="window.applyExtraFixedRuleYearsPreset('${r.id}','targetYears','none')" style="padding:1px 6px; font-size:0.7rem; border-color:rgba(255,255,255,0.2);">مسح</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">${tyChks}</div>
+                </div>`;
+        } else if (safeTarget === 'specific_milestones') {
+            let mChks = msList.map(it => {
+                let checked = tgtMs.includes(it.id) ? 'checked' : '';
+                return `<label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; color:#e2e8f0; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.4); padding:3px 7px; border-radius:5px; cursor:pointer;"><input type="checkbox" class="efr-target-ms-chk" ${checked} onchange="window.toggleExtraFixedRuleArrayVal('${r.id}','targetMilestones',this.value,this.checked)" value="${escapeHtml(it.id)}" style="accent-color:#38bdf8;"> ${escapeHtml(it.label)}</label>`;
+            }).join('');
+            targetPickerHtml = `
+                <div style="margin-top:6px; padding:6px 8px; background:rgba(0,0,0,0.2); border-radius:5px; border:1px solid rgba(56,189,248,0.3);">
+                    <div style="font-size:0.76rem; color:#38bdf8; font-weight:bold; margin-bottom:4px;">🏦 اختر المقدمات / الدفعات التي تتحمل فرق القاعدة #${ruleNo}:</div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">${mChks}</div>
+                </div>`;
+        }
+
+        let safeVal = (r.val !== undefined && r.val !== null) ? String(r.val) : '';
+        return `
+            <div class="extra-fixed-rule-card" data-rule-id="${r.id}" style="background: rgba(15, 23, 42, 0.72); border: 1px solid ${isOn ? 'rgba(56, 189, 248, 0.55)' : 'rgba(148, 163, 184, 0.3)'}; border-radius: 8px; padding: 10px 12px; opacity: ${isOn ? '1' : '0.68'};">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:bold; color:#38bdf8; cursor:pointer;">
+                        <input type="checkbox" ${isOn ? 'checked' : ''} onchange="window.updateExtraFixedRuleField('${r.id}','enabled',this.checked)" style="width:15px; height:15px; accent-color:#38bdf8;">
+                        📌 قاعدة تثبيت إضافية #${ruleNo}
+                    </label>
+                    <button type="button" class="btn btn-outline" onclick="window.removeExtraFixedRule('${r.id}')" style="padding: 2px 8px; font-size: 0.75rem; border-color: rgba(231, 76, 60, 0.6); color: #f87171; cursor: pointer;">🗑️ حذف القاعدة</button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.25fr 1.35fr 0.85fr; gap: 8px; align-items: end;">
+                    <div class="input-group">
+                        <label style="font-size: 0.78rem;">نطاق التثبيت</label>
+                        <select onchange="window.updateExtraFixedRuleField('${r.id}','scope',this.value)" style="padding: 6px 8px; font-weight: bold; font-size: 0.82rem;">
+                            <option value="pre" ${safeScope === 'pre' ? 'selected' : ''}>قبل الاستلام فقط</option>
+                            <option value="post" ${safeScope === 'post' ? 'selected' : ''}>بعد الاستلام فقط</option>
+                            <option value="custom" ${safeScope === 'custom' ? 'selected' : ''}>سنوات محددة (Custom Years)</option>
+                            <option value="specific_inst" ${safeScope === 'specific_inst' ? 'selected' : ''}>أرقام أقساط محددة</option>
+                            <option value="all" ${safeScope === 'all' ? 'selected' : ''}>باقي الأقساط غير المثبتة</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label style="font-size: 0.78rem;">قيمة كل قسط</label>
+                        <input type="number" class="efr-val-input" value="${escapeHtml(safeVal)}" oninput="window.updateExtraFixedRuleField('${r.id}','val',this.value)" placeholder="أدخل القسط..." style="padding: 6px 8px; font-weight: bold; font-size: 0.92rem;">
+                    </div>
+                    <div class="input-group">
+                        <label style="font-size: 0.78rem;">النوع</label>
+                        <select onchange="window.updateExtraFixedRuleField('${r.id}','type',this.value)" style="padding: 6px; font-size: 0.82rem;">
+                            <option value="amt" ${safeType === 'amt' ? 'selected' : ''}>ج.م (EGP)</option>
+                            <option value="pct" ${safeType === 'pct' ? 'selected' : ''}>% من السعر</option>
+                        </select>
+                    </div>
+                </div>
+                ${scopePickerHtml}
+                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(56, 189, 248, 0.35);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                        <label style="font-size: 0.79rem; font-weight: bold; color: var(--gold);">⚖️ وجهة تحميل فرق القاعدة #${ruleNo}:</label>
+                        <select onchange="window.updateExtraFixedRuleField('${r.id}','targetMode',this.value)" style="padding: 5px 8px; font-size: 0.79rem; font-weight: bold; border-radius: 4px; background: #1a1e29; color: var(--gold); border: 1px solid rgba(212, 175, 55, 0.5);">
+                            <option value="all_remaining" ${safeTarget === 'all_remaining' ? 'selected' : ''}>توزيع الفرق على باقي الأقساط غير المثبتة</option>
+                            <option value="annual_balloon" ${safeTarget === 'annual_balloon' ? 'selected' : ''}>⭐ ترحيل الفرق على دفعة في نهاية كل سنة (Year-End Balloon)</option>
+                            <option value="single_inst" ${safeTarget === 'single_inst' ? 'selected' : ''}>تحميل الفرق بالكامل على قسط واحد فقط</option>
+                            <option value="specific_insts" ${safeTarget === 'specific_insts' ? 'selected' : ''}>تحميل الفرق على أرقام أقساط معينة</option>
+                            <option value="specific_years" ${safeTarget === 'specific_years' ? 'selected' : ''}>تحميل الفرق على سنة / سنوات معينة</option>
+                            <option value="delivery_milestone" ${safeTarget === 'delivery_milestone' ? 'selected' : ''}>تحميل الفرق على دفعة الاستلام (Delivery)</option>
+                            <option value="specific_milestones" ${safeTarget === 'specific_milestones' ? 'selected' : ''}>⭐ تحميل الفرق على المقدمات / الدفعات المحددة (DP1 / DP2 / 6M / استلام)</option>
+                        </select>
+                    </div>
+                    ${targetPickerHtml}
+                </div>
+                <div id="efr-hint-${r.id}" style="margin-top: 6px; font-size: 0.78rem; color: #2ecc71; font-weight: bold; background: rgba(46, 204, 113, 0.08); padding: 3px 8px; border-radius: 5px; display: none;"></div>
+            </div>`;
+    }).join('');
+    window.extraFixedRules.forEach(r => window._updateExtraFixedRuleHint(r));
 };
 
 
@@ -1238,7 +1841,14 @@ window.selectFixedInstPreset = function(preset) {
 
     else if (preset === 'year1') {
 
-        for (let i = 1; i <= instsPerYear; i++) targetInsts.push(i);
+        let y1FromFlows = (window.globalCustomFlows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f._instYear === 1).map(f => f._instNum).filter(Boolean);
+        if (y1FromFlows.length > 0) {
+            targetInsts = y1FromFlows;
+        } else {
+            let profY1 = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+            let y1Cnt = ((profY1 && profY1.instCountMinusOne) || currentProject === 'Perla') && freqMonths === 3 ? Math.max(1, instsPerYear - 1) : instsPerYear;
+            for (let i = 1; i <= y1Cnt; i++) targetInsts.push(i);
+        }
 
     } else if (preset === 'none') {
 
@@ -1411,6 +2021,8 @@ window.renderFixedInstCheckboxes = function(totalInsts) {
     window.renderFixedTargetInstsCheckboxes(totalInsts);
 
     window.renderFixedSingleTargetSelect(totalInsts);
+
+    if (window.renderExtraFixedRulesUI) window.renderExtraFixedRulesUI();
 
 };
 
@@ -3174,6 +3786,8 @@ window.onShiftDestModeChange = function() {
 
     let wrapper = document.getElementById('target-inst-ids-wrapper');
 
+    let pickerSection = document.getElementById('target-inst-picker-section');
+
     let desc = document.getElementById('dest-mode-desc');
 
     
@@ -3182,28 +3796,162 @@ window.onShiftDestModeChange = function() {
 
         if (wrapper) wrapper.style.display = 'none';
 
+        if (pickerSection) pickerSection.style.display = 'none';
+
         if (desc) desc.innerText = 'يوزع المبلغ بالتساوي على جميع الأقساط المتبقية في الخطة (قبل وبعد التصفير)';
+
+    } else if (mode === 'pre_deliv') {
+
+        if (wrapper) wrapper.style.display = 'none';
+
+        if (pickerSection) pickerSection.style.display = 'none';
+
+        if (desc) desc.innerText = 'يوزع المبلغ المرحّل داخل أقساط ما قبل الاستلام فقط دون المساس بأقساط ما بعد الاستلام أو البالون';
+
+    } else if (mode === 'post_deliv') {
+
+        if (wrapper) wrapper.style.display = 'none';
+
+        if (pickerSection) pickerSection.style.display = 'none';
+
+        if (desc) desc.innerText = 'يوزع المبلغ المرحّل على أقساط ما بعد الاستلام فقط (مع حماية البالون)';
 
     } else if (mode === 'specific') {
 
         if (wrapper) wrapper.style.display = 'block';
 
-        if (desc) desc.innerText = 'حدد أرقام الأقساط التي تستقبل المبلغ بالكامل (مثال: 5, 6)';
+        if (pickerSection) pickerSection.style.display = 'block';
+
+        if (desc) desc.innerText = 'اضغط على الأقساط التي تستقبل المبلغ أو اكتب أرقامها (مثال: 5, 6)';
 
     } else if (mode === 'balloon') {
 
         if (wrapper) wrapper.style.display = 'none';
 
-        if (desc) desc.innerText = 'يُرحل إلى القسط الأخير (البالون) في نهاية كل سنة';
+        if (pickerSection) pickerSection.style.display = 'none';
+
+        if (desc) desc.innerText = 'يُرحل إلى القسط الأخير (البالون) في نهاية نفس السنة';
 
     } else {
 
         if (wrapper) wrapper.style.display = 'none';
 
+        if (pickerSection) pickerSection.style.display = 'none';
+
         if (desc) desc.innerText = 'يوزع المبلغ بالتساوي على الأقساط التالية له فقط دون المساس بالأقساط السابقة';
 
     }
 
+    if (typeof window.renderZeroShiftPickers === 'function') {
+        window.renderZeroShiftPickers(window.globalCustomFlows);
+    }
+
+};
+
+window.renderZeroShiftPickers = function(flows) {
+    let zeroGrid = document.getElementById('zero-inst-picker-grid');
+    let targetGrid = document.getElementById('target-inst-picker-grid');
+    if (!zeroGrid && !targetGrid) return;
+
+    let srcFlows = (Array.isArray(flows) && flows.length > 0) ? flows : (window.globalCustomFlows || []);
+    let instList = srcFlows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+    let delivFlow = srcFlows.find(f => !f.isMnt && (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery'))));
+    let delivMonth = delivFlow ? delivFlow.months : (window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : 48);
+
+    let parseIds = (str) => (str || '').split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+    let zStr = document.getElementById('zero-inst-ids')?.value || '';
+    let tStr = document.getElementById('target-inst-ids')?.value || '';
+    let zeros = zStr.trim() ? parseIds(zStr) : ((window.installmentShiftState && window.installmentShiftState.zeroInsts) || []);
+    let targets = tStr.trim() ? parseIds(tStr) : ((window.installmentShiftState && window.installmentShiftState.targetInsts) || []);
+
+    if (zeroGrid) {
+        zeroGrid.innerHTML = instList.map((f, idx) => {
+            let num = f._instNum || (idx + 1);
+            let y = f._instYear || 1;
+            let isPre = f.months <= delivMonth;
+            let isSel = zeros.includes(num);
+            let bg = isSel ? '#7c3aed' : (isPre ? 'rgba(16,185,129,0.10)' : 'rgba(56,189,248,0.08)');
+            let border = isSel ? '#a855f7' : (isPre ? 'rgba(16,185,129,0.4)' : 'rgba(56,189,248,0.35)');
+            let col = isSel ? '#ffffff' : (isPre ? '#6ee7b7' : '#93c5fd');
+            return `<button type="button" onclick="toggleZeroInstPick(${num})" style="background:${bg}; border:1px solid ${border}; color:${col}; border-radius:5px; padding:3px 7px; font-size:0.75rem; font-weight:bold; cursor:pointer; line-height:1.2;" title="${escapeHtml(f.date || '')} | ${isPre ? 'قبل الاستلام' : 'بعد الاستلام'}">ق${num}<span style="opacity:0.7; font-size:0.65rem; margin-right:2px;">Y${y}</span></button>`;
+        }).join('');
+    }
+
+    if (targetGrid) {
+        targetGrid.innerHTML = instList.map((f, idx) => {
+            let num = f._instNum || (idx + 1);
+            let y = f._instYear || 1;
+            let isPre = f.months <= delivMonth;
+            let isZero = zeros.includes(num);
+            let isSel = targets.includes(num) && !isZero;
+            let bg = isZero ? 'rgba(255,255,255,0.03)' : (isSel ? '#059669' : (isPre ? 'rgba(16,185,129,0.08)' : 'rgba(56,189,248,0.07)'));
+            let border = isZero ? 'rgba(255,255,255,0.1)' : (isSel ? '#10b981' : (isPre ? 'rgba(16,185,129,0.35)' : 'rgba(56,189,248,0.3)'));
+            let col = isZero ? '#475569' : (isSel ? '#ffffff' : (isPre ? '#6ee7b7' : '#93c5fd'));
+            return `<button type="button" ${isZero ? 'disabled' : ''} onclick="toggleTargetInstPick(${num})" style="background:${bg}; border:1px solid ${border}; color:${col}; border-radius:5px; padding:3px 7px; font-size:0.75rem; font-weight:bold; cursor:${isZero ? 'not-allowed' : 'pointer'}; opacity:${isZero ? '0.4' : '1'}; line-height:1.2;" title="${escapeHtml(f.date || '')} | ${isPre ? 'قبل الاستلام' : 'بعد الاستلام'}">ق${num}<span style="opacity:0.7; font-size:0.65rem; margin-right:2px;">Y${y}</span></button>`;
+        }).join('');
+    }
+};
+
+window.toggleZeroInstPick = function(num) {
+    let zEl = document.getElementById('zero-inst-ids');
+    if (!zEl) return;
+    let cur = (zEl.value || '').split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+    if (cur.includes(num)) cur = cur.filter(x => x !== num);
+    else cur.push(num);
+    cur = Array.from(new Set(cur)).sort((a, b) => a - b);
+    zEl.value = cur.join(', ');
+    window._shiftAppliedFromOR = false;
+    window.applyInstallmentShift();
+};
+
+window.toggleTargetInstPick = function(num) {
+    let tEl = document.getElementById('target-inst-ids');
+    let mEl = document.getElementById('inst-shift-dest-mode');
+    if (!tEl) return;
+    if (mEl && mEl.value !== 'specific') {
+        mEl.value = 'specific';
+        window.onShiftDestModeChange();
+    }
+    let cur = (tEl.value || '').split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+    if (cur.includes(num)) cur = cur.filter(x => x !== num);
+    else cur.push(num);
+    cur = Array.from(new Set(cur)).sort((a, b) => a - b);
+    tEl.value = cur.join(', ');
+    window._shiftAppliedFromOR = false;
+    window.applyInstallmentShift();
+};
+
+window.selectTargetInstsPreset = function(preset) {
+    let tEl = document.getElementById('target-inst-ids');
+    let mEl = document.getElementById('inst-shift-dest-mode');
+    if (!tEl) return;
+    if (preset === 'clear') {
+        tEl.value = '';
+        window.applyInstallmentShift();
+        return;
+    }
+    let srcFlows = window.globalCustomFlows || [];
+    let instList = srcFlows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+    let delivFlow = srcFlows.find(f => !f.isMnt && (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery'))));
+    let delivMonth = delivFlow ? delivFlow.months : (window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : 48);
+    let zEl = document.getElementById('zero-inst-ids');
+    let zeros = (zEl?.value || '').split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
+
+    let picked = [];
+    instList.forEach((f, idx) => {
+        let num = f._instNum || (idx + 1);
+        if (zeros.includes(num)) return;
+        if (preset === 'pre' && f.months <= delivMonth) picked.push(num);
+        else if (preset === 'post' && f.months > delivMonth) picked.push(num);
+        else if (preset === 'y3' && f._instYear === 3) picked.push(num);
+    });
+    if (mEl) {
+        mEl.value = 'specific';
+        window.onShiftDestModeChange();
+    }
+    tEl.value = picked.join(', ');
+    window._shiftAppliedFromOR = false;
+    window.applyInstallmentShift();
 };
 
 
@@ -3273,6 +4021,8 @@ window.resetInstallmentShifts = function() {
     }
 
     calculate();
+
+    if (typeof window.renderZeroShiftPickers === 'function') window.renderZeroShiftPickers(window.globalCustomFlows);
 
 };
 
@@ -3460,7 +4210,8 @@ function renderIntraGuidanceBox(g) {
 
 function resetCustomInputs() {
 
-    document.getElementById('duration-years').value = (currentProject === 'Sky Ridge') ? 6 : 8;
+    let prof = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    document.getElementById('duration-years').value = (prof && prof.baseYears) ? prof.baseYears : 8;
 
     document.getElementById('payment-frequency').value = 4;
 
@@ -3517,6 +4268,29 @@ function resetCustomInputs() {
     let guidanceBox = document.getElementById('fixed-inst-guidance-box');
 
     if (guidanceBox) guidanceBox.style.display = 'none';
+
+    window.extraFixedRules = [];
+    if (typeof window.renderExtraFixedRulesUI === 'function') window.renderExtraFixedRulesUI();
+
+    // Upgrade & Downgrade Mode Reset
+    let upgChk = document.getElementById('upgrade-mode-toggle');
+    if (upgChk) upgChk.checked = false;
+    let upgWrap = document.getElementById('upgrade-mode-controls-wrapper');
+    if (upgWrap) upgWrap.style.display = 'none';
+    let upgBadge = document.getElementById('upgrade-mode-status-badge');
+    if (upgBadge) {
+        upgBadge.innerText = 'غير مفعّل';
+        upgBadge.style.color = 'var(--text-muted)';
+        upgBadge.style.background = 'rgba(255,255,255,0.1)';
+    }
+    ['upgrade-dp-val', 'upgrade-dp-date', 'upgrade-first-inst-date', 'upgrade-inst-count', 'upgrade-end-date'].forEach(id => {
+        let el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    window._upgradeDriveMode = 'endDate';
+    let upgSum = document.getElementById('upgrade-summary-box');
+    if (upgSum) upgSum.innerHTML = '';
+    window._lastUpgradeMeta = null;
 
     
 
@@ -3725,13 +4499,23 @@ function createInputGroup(id, label) {
 
 function renderBaseInputs() {
 
+    let prof = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let bYears = (prof && prof.baseYears) ? prof.baseYears : (currentProject === 'Sky Ridge' ? 6 : 8);
+    let dp1P = prof ? +(prof.dp1Pct * 100).toFixed(4) : (currentProject === 'Sky Ridge' ? 10 : (currentProject === 'Zomra' ? 2.5 : 5));
+    let hasDp2 = prof ? Boolean(prof.hasDp2) : (currentProject !== 'Sky Ridge');
+    let dp2P = prof ? +(prof.dp2Pct * 100).toFixed(4) : (currentProject === 'Zomra' ? 2.5 : 5);
+    let hasAddl = prof ? Boolean(prof.hasAddl) : (currentProject === 'Zomra');
+    let addlP = prof ? +((prof.addlPct || 0) * 100).toFixed(4) : 5;
+    let hasDeliv = prof ? Boolean(prof.hasDelivInBase || (prof.delivPct > 0)) : (currentProject === 'Zomra');
+    let delivP = prof ? +((prof.delivPct || 0) * 100).toFixed(4) : 5;
+
     let html = '';
 
     html += `<div class="input-group">
 
         <label>Base Years</label>
 
-        <input type="number" id="base-duration-years" value="${currentProject === 'Sky Ridge' ? 6 : 8}" min="1" max="10" oninput="delayedCalculate()">
+        <input type="number" id="base-duration-years" value="${bYears}" min="1" max="15" oninput="delayedCalculate()">
 
     </div>`;
 
@@ -3775,19 +4559,18 @@ function renderBaseInputs() {
 
         
 
-    if (currentProject === 'Sky Ridge') {
-        html += createBaseInput('dp1', 'Base DP (10%)', 10);
+    if (!hasDp2) {
+        html += createBaseInput('dp1', `Base DP (${dp1P}%)`, dp1P);
     } else {
-        html += createBaseInput('dp1', 'Base DP 1', currentProject==='Zomra'?2.5:5);
-        html += createBaseInput('dp2', 'Base DP 2', currentProject==='Zomra'?2.5:5);
+        html += createBaseInput('dp1', 'Base DP 1', dp1P);
+        html += createBaseInput('dp2', 'Base DP 2', dp2P);
     }
 
-    if(currentProject === 'Zomra') {
-
-        html += createBaseInput('addl', 'Base 6-Months', 5);
-
-        html += createBaseInput('deliv', 'Base Delivery', 5);
-
+    if (hasAddl) {
+        html += createBaseInput('addl', `Base ${prof ? prof.addlMonths : 6}-Months`, addlP);
+    }
+    if (hasDeliv) {
+        html += createBaseInput('deliv', 'Base Delivery', delivP);
     }
 
     
@@ -3884,7 +4667,7 @@ window.addExtraPayment = function() {
 
         id: 'extra_' + Date.now(),
 
-        label: 'دفعة إضافية ' + count,
+        label: 'Additional Payment ' + count,
 
         val: 2.5,
 
@@ -3942,7 +4725,11 @@ function renderCustomInputs() {
 
     
 
+    let prof = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
     let isZomra = (currentProject === 'Zomra');
+    let hasDp2 = prof ? Boolean(prof.hasDp2) : (currentProject !== 'Sky Ridge');
+    let hasAddl = prof ? Boolean(prof.hasAddl) : isZomra;
+    let hasDelivField = prof ? (Boolean(prof.hasDelivInBase) || (prof.delivPct > 0) || isZomra) : isZomra;
 
     let s = window.customMilestonesState || {};
 
@@ -3956,15 +4743,17 @@ function renderCustomInputs() {
 
 
 
-    let defDp1Pct = currentProject === 'Sky Ridge' ? 10.0 : (isZomra ? 2.5 : 5.0);
+    let defDp1Pct = prof ? +(prof.dp1Pct * 100).toFixed(4) : (currentProject === 'Sky Ridge' ? 10.0 : (isZomra ? 2.5 : 5.0));
 
-    let defDp2Pct = currentProject === 'Sky Ridge' ? 0.0 : (isZomra ? 2.5 : 5.0);
+    let defDp2Pct = prof ? +(prof.dp2Pct * 100).toFixed(4) : (currentProject === 'Sky Ridge' ? 0.0 : (isZomra ? 2.5 : 5.0));
+
+    let defDp2M = prof ? (prof.dp2Months || 3) : ((isZomra || currentProject === 'Jirian') ? 1 : 3);
 
 
 
-    let dp1Label = currentProject === 'Sky Ridge' ? 'المقدم (Down Payment 10%)' : (currentProject === 'Jirian' ? 'Down Payment (5%)' : 'المقدم الأول (Down Payment 1)');
+    let dp1Label = !hasDp2 ? `المقدم (Down Payment ${defDp1Pct}%)` : (currentProject === 'Jirian' ? `Down Payment (${defDp1Pct}%)` : 'المقدم الأول (Down Payment 1)');
 
-    let dp2Label = currentProject === 'Sky Ridge' ? 'لا يوجد دفعة ثانية (N/A)' : ((isZomra || currentProject === 'Jirian') ? 'الدفعة الثانية بعد شهر (DP 2)' : 'الدفعة الثانية بعد 3 شهور (DP 2)');
+    let dp2Label = !hasDp2 ? 'لا يوجد دفعة ثانية (N/A)' : `الدفعة الثانية بعد ${defDp2M === 1 ? 'شهر' : (defDp2M + ' شهور')} (DP 2)`;
 
 
 
@@ -4104,7 +4893,7 @@ function renderCustomInputs() {
 
         let t1 = s.dp1_type || 'pct';
 
-        let d1 = s.dp1_date || cDateStr;
+        let d1 = s.dp1_date || (prof && prof.dp1Date) || cDateStr;
 
         html += `
 
@@ -4148,14 +4937,14 @@ function renderCustomInputs() {
 
 
 
-    if (currentProject !== 'Sky Ridge') {
+    if (hasDp2) {
     // DP2 Split vs Single
 
     html += `<div class="${s.splitDP2 ? 'milestone-card-wide' : ''}">`;
 
-    let defMonth2 = isZomra ? 1 : 3;
+    let defMonth2 = defDp2M;
 
-    let defDate2 = formatDate(addMonths(cDateStr, defMonth2));
+    let defDate2 = (prof && prof.dp2Date) ? prof.dp2Date : formatDate(addMonths(cDateStr, defMonth2));
 
 
 
@@ -4296,35 +5085,29 @@ function renderCustomInputs() {
 
 
 
-    // Project-specific additions (Zomra)
+    // Project-specific / Dynamic Bulk & Delivery additions
 
-    if (isZomra) {
+    if (hasAddl) {
 
         let vAddl = s.addl_val !== undefined ? s.addl_val : '';
 
         let tAddl = s.addl_type || 'pct';
 
-        let dAddl = s.addl_date || formatDate(addMonths(cDateStr, 6));
+        let addlM = prof ? (prof.addlMonths || 6) : 6;
 
+        let defAddlPct = prof ? +((prof.addlPct || 0.05) * 100).toFixed(4) : 5;
 
-
-        let vDeliv = s.deliv_val !== undefined ? s.deliv_val : '';
-
-        let tDeliv = s.deliv_type || 'pct';
-
-        let dDeliv = s.deliv_date || formatDate(addMonths(cDateStr, 37));
-
-
+        let dAddl = s.addl_date || (prof && prof.addlDate) || formatDate(addMonths(cDateStr, addlM));
 
         html += `
 
         <div style="margin-bottom: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 10px;">
 
-            <label style="font-size: 0.85rem; font-weight: bold; color: var(--gold); margin-bottom: 6px; display: block;">دفعة بعد 6 شهور (6-Months Payment)</label>
+            <label style="font-size: 0.85rem; font-weight: bold; color: var(--gold); margin-bottom: 6px; display: block;">دفعة بعد ${addlM} شهور (${addlM}-Months Payment)</label>
 
             <div style="display: grid; grid-template-columns: 1fr 90px 1.2fr; gap: 6px; align-items: center;">
 
-                <input type="number" step="0.01" id="addl-val" value="${vAddl}" oninput="onCustomMilestoneChange('addl_val', this.value)" placeholder="افتراضي 5%" style="padding: 6px;">
+                <input type="number" step="0.01" id="addl-val" value="${vAddl}" oninput="onCustomMilestoneChange('addl_val', this.value)" placeholder="افتراضي ${defAddlPct}%" style="padding: 6px;">
 
                 <select id="addl-type" onchange="onCustomMilestoneChange('addl_type', this.value)" style="padding: 6px;">
 
@@ -4338,9 +5121,23 @@ function renderCustomInputs() {
 
             </div>
 
-        </div>
+        </div>`;
 
+    }
 
+    if (hasDelivField) {
+
+        let vDeliv = s.deliv_val !== undefined ? s.deliv_val : '';
+
+        let tDeliv = s.deliv_type || 'pct';
+
+        let delivM = prof ? (prof.delivMonth || 37) : 37;
+
+        let defDelivPct = prof ? +((prof.delivPct || 0.05) * 100).toFixed(4) : 5;
+
+        let dDeliv = s.deliv_date || (prof && prof.delivDate) || formatDate(addMonths(cDateStr, delivM));
+
+        html += `
 
         <div style="margin-bottom: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 10px;">
 
@@ -4348,7 +5145,7 @@ function renderCustomInputs() {
 
             <div style="display: grid; grid-template-columns: 1fr 90px 1.2fr; gap: 6px; align-items: center;">
 
-                <input type="number" step="0.01" id="deliv-val" value="${vDeliv}" oninput="onCustomMilestoneChange('deliv_val', this.value)" placeholder="افتراضي 5%" style="padding: 6px;">
+                <input type="number" step="0.01" id="deliv-val" value="${vDeliv}" oninput="onCustomMilestoneChange('deliv_val', this.value)" placeholder="افتراضي ${defDelivPct}%" style="padding: 6px;">
 
                 <select id="deliv-type" onchange="onCustomMilestoneChange('deliv_type', this.value)" style="padding: 6px;">
 
@@ -4362,9 +5159,7 @@ function renderCustomInputs() {
 
             </div>
 
-        </div>
-
-        `;
+        </div>`;
 
     }
 
@@ -4688,6 +5483,9 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
         return cur;
     };
 
+    let profMelt = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    if (false && profMelt) { /* removed duplicate */ }
+
     if (currentProject === 'Zomra') {
 
         if (f.isMnt) {
@@ -4809,9 +5607,13 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
         } else {
 
+            let ovAdjZ = window.projectExcelOverrides && window.projectExcelOverrides['Zomra'];
+            if (ovAdjZ && ovAdjZ.periodRates && ovAdjZ.periodRates[pmt] !== undefined) {
+                rate = ovAdjZ.periodRates[pmt] / 100;
+            }
             f.rate = rate;
 
-            if (f.id === 'dp1' || f.id === 'dp2') {
+            if (f.id === 'dp1' || (f.id === 'dp2' && !(ovAdjZ && ovAdjZ.dp2DiscountPeriod > 0))) {
 
                 f.rate = 0;
 
@@ -4823,7 +5625,7 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
             } else if (f.id === 'addl') {
 
-                let ov = window.projectExcelOverrides && window.projectExcelOverrides['Zomra'];
+                let ov = ovAdjZ;
                 let addlFrac = (ov && ov.addlFraction > 0) ? ov.addlFraction : (6 / 12);
                 f.period = 2;
 
@@ -4912,7 +5714,8 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
         } else {
 
-            if (f.id === 'dp1' || f.id === 'dp2') {
+            let ovAdjJ = window.projectExcelOverrides && window.projectExcelOverrides['Jirian'];
+            if (f.id === 'dp1' || (f.id === 'dp2' && !(ovAdjJ && ovAdjJ.dp2DiscountPeriod > 0))) {
 
                 f.rate = (discountRates[0] !== undefined ? discountRates[0] : 19) / 100;
 
@@ -4922,9 +5725,22 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
                 f.pv = f.amount || 0;
 
+            } else if (f.id === 'addl') {
+
+                f.period = 2;
+                let rAddl = (ovAdjJ && ovAdjJ.periodRates && ovAdjJ.periodRates[2] !== undefined) ? (ovAdjJ.periodRates[2] / 100) : ((discountRates[1] !== undefined ? discountRates[1] : 19) / 100);
+                f.rate = rAddl;
+                let addlFrac = (ovAdjJ && ovAdjJ.addlFraction > 0) ? ovAdjJ.addlFraction : 0.5;
+                f.pvFactor = 1.0 / Math.pow(1.0 + rAddl * addlFrac, 2);
+                f.pv = (f.amount || 0) * f.pvFactor;
+
             } else {
 
-                if (pmt <= 4) {
+                if (ovAdjJ && ovAdjJ.periodRates && ovAdjJ.periodRates[pmt] !== undefined) {
+
+                    f.rate = ovAdjJ.periodRates[pmt] / 100;
+
+                } else if (pmt <= 4) {
 
                     f.rate = (discountRates[1] !== undefined ? discountRates[1] : 19) / 100;
 
@@ -5093,7 +5909,8 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
         } else {
 
-            if (f.id === 'dp1') {
+            let ovAdjP = window.projectExcelOverrides && window.projectExcelOverrides[currentProject];
+            if (f.id === 'dp1' || (f.id === 'dp2' && ovAdjP && ovAdjP.dp2DiscountPeriod === 0)) {
 
                 f.rate = 0;
 
@@ -5102,6 +5919,15 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
                 f.pvFactor = 1.0;
 
                 f.pv = f.amount || 0;
+
+            } else if (f.id === 'addl') {
+
+                f.period = 2;
+                let rAddl = (ovAdjP && ovAdjP.periodRates && ovAdjP.periodRates[2] !== undefined) ? (ovAdjP.periodRates[2] / 100) : ((discountRates[1] !== undefined ? discountRates[1] : 19) / 100);
+                f.rate = rAddl;
+                let addlFrac = (ovAdjP && ovAdjP.addlFraction > 0) ? ovAdjP.addlFraction : 0.5;
+                f.pvFactor = 1.0 / Math.pow(1.0 + rAddl * addlFrac, 2);
+                f.pv = (f.amount || 0) * f.pvFactor;
 
             } else if (f.id === 'dp2' || pmt <= 1) {
 
@@ -5115,7 +5941,11 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
             } else {
 
-                if (pmt <= 5) {
+                if (ovAdjP && ovAdjP.periodRates && ovAdjP.periodRates[pmt] !== undefined) {
+
+                    f.rate = ovAdjP.periodRates[pmt] / 100;
+
+                } else if (pmt <= 5) {
 
                     f.rate = (discountRates[1] !== undefined ? discountRates[1] : 19) / 100;
 
@@ -5171,13 +6001,85 @@ function applyDiscountLogic(f, contractDateStr, forceNormal = false, forceFlex =
 
     } else {
 
-        f.period = getPeriod(f.months);
-
-        f.rate = getRateForPeriod(f.period, f.isDP && f.months === 0);
-
-        f.pvFactor = 1 / Math.pow(1 + f.rate / 4, f.period);
-
-        f.pv = (f.amount || 0) * f.pvFactor;
+        // Dynamic / Custom Project Profile-Driven Discount Logic
+        let prof = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+        if (f.isMnt) {
+            f.rate = 0;
+            f.period = 0;
+            f.pvFactor = 1;
+            f.pv = f.amount || 0;
+            return;
+        }
+        let pmt = Math.max(0, Math.round(months / 3));
+        f.period = pmt;
+        if (isFlexible && prof && Array.isArray(prof.flexCurve) && prof.flexCurve.length > 0) {
+            let [fy, fm, fd] = f.date.split('-').map(Number);
+            let originUtc;
+            if (prof.flexOriginDate && prof.flexOriginDate !== 'contract') {
+                let [oy, om, od] = prof.flexOriginDate.split('-').map(Number);
+                originUtc = Date.UTC(oy, om - 1, od);
+            } else {
+                let [cy, cm, cd] = contractDateStr.split('-').map(Number);
+                originUtc = Date.UTC(cy, cm - 1, cd);
+            }
+            let diffDays = Math.round((Date.UTC(fy, fm - 1, fd) - originUtc) / 86400000);
+            if (diffDays < 0) diffDays = 0;
+            let r = prof.flexCurve[prof.flexCurve.length - 1].r;
+            for (let step of prof.flexCurve) {
+                if (step.maxDays === null || step.maxDays === undefined || diffDays < step.maxDays) {
+                    r = step.r;
+                    break;
+                }
+            }
+            f.rate = r;
+            f.pvFactor = 1.0 / Math.pow(1.0 + r / 365.0, diffDays);
+            f.pv = (f.amount || 0) * f.pvFactor;
+        } else {
+            let dp2P = prof && prof.dp2DiscountPeriod !== undefined ? prof.dp2DiscountPeriod : 1;
+            let ybMode = (prof && prof.yearBoundaryMode) ? prof.yearBoundaryMode : 'standard';
+            if (f.id === 'dp1') {
+                f.rate = 0;
+                f.period = 0;
+                f.pvFactor = 1.0;
+                f.pv = f.amount || 0;
+            } else if (f.id === 'dp2') {
+                if (dp2P === 0) {
+                    f.rate = 0;
+                    f.period = 0;
+                    f.pvFactor = 1.0;
+                    f.pv = f.amount || 0;
+                } else {
+                    f.rate = (discountRates[0] !== undefined ? discountRates[0] : 20) / 100;
+                    f.period = dp2P;
+                    f.pvFactor = 1.0 / Math.pow(1.0 + f.rate / 4.0, dp2P);
+                    f.pv = (f.amount || 0) * f.pvFactor;
+                }
+            } else if (f.id === 'addl') {
+                let addlFrac = (prof && prof.addlFraction > 0) ? prof.addlFraction : 0.5;
+                let rAddl = (prof && prof.periodRates && prof.periodRates[2] !== undefined) ? (prof.periodRates[2] / 100) : ((discountRates[1] !== undefined ? discountRates[1] : 19) / 100);
+                f.rate = rAddl;
+                f.period = 2;
+                f.pvFactor = 1.0 / Math.pow(1.0 + rAddl * addlFrac, 2);
+                f.pv = (f.amount || 0) * f.pvFactor;
+            } else {
+                let ratePct;
+                if (prof && prof.periodRates && prof.periodRates[pmt] !== undefined) {
+                    ratePct = prof.periodRates[pmt];
+                } else if (ybMode === 'zomra') {
+                    let yr = pmt === 0 ? 0 : (pmt <= 3 ? 1 : (pmt <= 7 ? 2 : (pmt <= 11 ? 3 : (pmt <= 15 ? 4 : (pmt <= 19 ? 5 : (pmt <= 23 ? 6 : (pmt <= 27 ? 7 : (pmt <= 32 ? 8 : (pmt <= 36 ? 9 : 10)))))))));
+                    ratePct = discountRates[yr] !== undefined ? discountRates[yr] : 10;
+                } else if (ybMode === 'jirian') {
+                    let yr = pmt === 0 ? 0 : Math.min(12, Math.max(1, Math.ceil(pmt / 4)));
+                    ratePct = discountRates[yr] !== undefined ? discountRates[yr] : 10;
+                } else {
+                    let yr = pmt <= 1 ? 0 : Math.min(12, Math.max(1, Math.ceil((pmt - 1) / 4)));
+                    ratePct = discountRates[yr] !== undefined ? discountRates[yr] : 10;
+                }
+                f.rate = ratePct / 100.0;
+                f.pvFactor = 1.0 / Math.pow(1.0 + f.rate / 4.0, f.period);
+                f.pv = (f.amount || 0) * f.pvFactor;
+            }
+        }
 
     }
 
@@ -5204,6 +6106,325 @@ function getRateForPeriod(period, isDP) {
 }
 
 
+
+// ============================================================================
+// UPGRADE & DOWNGRADE MODE (No NPV — Exact Balance Divided Over Date Range)
+// ============================================================================
+window.isUpgradeDowngradeActive = function() {
+    let chk = document.getElementById('upgrade-mode-toggle');
+    return Boolean(chk && chk.checked);
+};
+
+window._upgradeDriveMode = 'endDate';
+
+window._upgradeAddMonthsClamped = function(baseStr, addM) {
+    let [by, bm, bd] = String(baseStr).split('-').map(Number);
+    let totalM = (bm - 1) + addM;
+    let ty = by + Math.floor(totalM / 12);
+    let tm = ((totalM % 12) + 12) % 12; // 0-based month
+    let lastDay = new Date(ty, tm + 1, 0).getDate();
+    let td = Math.min(bd, lastDay);
+    return `${ty}-${String(tm + 1).padStart(2, '0')}-${String(td).padStart(2, '0')}`;
+};
+
+window._getUpgradeScheduleAnchor = function(fallbackContractDateStr) {
+    let cDateEl = document.getElementById('contract-date');
+    let baseFallback = fallbackContractDateStr || ((cDateEl && cDateEl.value) ? cDateEl.value : formatDate(new Date()));
+    let dpDateEl = document.getElementById('upgrade-dp-date');
+    let dpDateStr = (dpDateEl && dpDateEl.value && !isNaN(new Date(dpDateEl.value + 'T00:00:00').getTime())) ? dpDateEl.value : baseFallback;
+    let uFreqVal = document.getElementById('upgrade-freq')?.value || document.getElementById('payment-frequency')?.value || '4';
+    let freqMonths = (uFreqVal === '1') ? 12 : ((uFreqVal === '2') ? 6 : 3);
+    let firstEl = document.getElementById('upgrade-first-inst-date');
+    let customFirstStr = (firstEl && firstEl.value && !isNaN(new Date(firstEl.value + 'T00:00:00').getTime())) ? firstEl.value : '';
+    let firstInstDateStr = customFirstStr || window._upgradeAddMonthsClamped(dpDateStr, freqMonths);
+    return { dpDateStr, firstInstDateStr, freqMonths };
+};
+
+window._countUpgradeInstsUntilEnd = function(firstInstDateStr, endDateStr, freqMonths) {
+    let endObj = new Date(endDateStr + 'T00:00:00');
+    if (isNaN(endObj.getTime())) return 1;
+    let cnt = 0;
+    for (let i = 0; i < 120; i++) {
+        let dStr = window._upgradeAddMonthsClamped(firstInstDateStr, i * freqMonths);
+        let dObj = new Date(dStr + 'T00:00:00');
+        if (dObj > endObj) break;
+        cnt++;
+    }
+    return Math.max(1, cnt);
+};
+
+window.toggleUpgradeModeUIOnly = function() {
+    let chk = document.getElementById('upgrade-mode-toggle');
+    let isOn = Boolean(chk && chk.checked);
+    let wrap = document.getElementById('upgrade-mode-controls-wrapper');
+    let badge = document.getElementById('upgrade-mode-status-badge');
+    if (wrap) wrap.style.display = isOn ? 'block' : 'none';
+    if (badge) {
+        badge.innerText = isOn ? 'مفعّل — بدون NPV' : 'غير مفعّل';
+        badge.style.color = isOn ? '#34d399' : 'var(--text-muted)';
+        badge.style.background = isOn ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.1)';
+    }
+};
+
+window.toggleUpgradeMode = function() {
+    let isOn = window.isUpgradeDowngradeActive();
+    window.toggleUpgradeModeUIOnly();
+    if (isOn) {
+        let dpDateEl = document.getElementById('upgrade-dp-date');
+        let endDateEl = document.getElementById('upgrade-end-date');
+        let countEl = document.getElementById('upgrade-inst-count');
+        let freqEl = document.getElementById('upgrade-freq');
+        let mainFreqEl = document.getElementById('payment-frequency');
+        let cDateEl = document.getElementById('contract-date');
+        let cDateStr = (cDateEl && cDateEl.value) ? cDateEl.value : formatDate(new Date());
+        if (dpDateEl && !dpDateEl.value) dpDateEl.value = cDateStr;
+        if (endDateEl && !endDateEl.value) endDateEl.value = formatDate(addMonths(dpDateEl && dpDateEl.value ? dpDateEl.value : cDateStr, 60));
+        if (freqEl && mainFreqEl) freqEl.value = mainFreqEl.value || '4';
+        if (countEl && !countEl.value && endDateEl && endDateEl.value) {
+            let { firstInstDateStr, freqMonths } = window._getUpgradeScheduleAnchor(cDateStr);
+            countEl.value = String(window._countUpgradeInstsUntilEnd(firstInstDateStr, endDateEl.value, freqMonths));
+        }
+    }
+    window.globalTableOverrides = {};
+    window._lastEditedFlowId = null;
+    calculate();
+    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
+};
+
+window.onUpgradeFreqChange = function() {
+    let uFreq = document.getElementById('upgrade-freq');
+    let mFreq = document.getElementById('payment-frequency');
+    if (uFreq && mFreq) mFreq.value = uFreq.value;
+    let { firstInstDateStr, freqMonths } = window._getUpgradeScheduleAnchor();
+    let countEl = document.getElementById('upgrade-inst-count');
+    let endEl = document.getElementById('upgrade-end-date');
+    let n = countEl ? parseInt(countEl.value, 10) : NaN;
+    if (window._upgradeDriveMode === 'count' && !isNaN(n) && n >= 1 && n <= 120) {
+        if (endEl) endEl.value = window._upgradeAddMonthsClamped(firstInstDateStr, (n - 1) * freqMonths);
+    } else if (endEl && endEl.value && !isNaN(new Date(endEl.value + 'T00:00:00').getTime())) {
+        if (countEl) countEl.value = String(window._countUpgradeInstsUntilEnd(firstInstDateStr, endEl.value, freqMonths));
+    }
+    window.globalTableOverrides = {};
+    calculate();
+};
+
+window.onUpgradeInstCountChange = function() {
+    let countEl = document.getElementById('upgrade-inst-count');
+    let endEl = document.getElementById('upgrade-end-date');
+    if (!countEl || countEl.value === '') {
+        window._upgradeDriveMode = 'endDate';
+        delayedCalculate();
+        return;
+    }
+    window._upgradeDriveMode = 'count';
+    let n = parseInt(countEl.value, 10);
+    if (!isNaN(n) && n >= 1 && n <= 120) {
+        let { firstInstDateStr, freqMonths } = window._getUpgradeScheduleAnchor();
+        if (endEl) endEl.value = window._upgradeAddMonthsClamped(firstInstDateStr, (n - 1) * freqMonths);
+    }
+    delayedCalculate();
+};
+
+window.onUpgradeEndDateChange = function() {
+    window._upgradeDriveMode = 'endDate';
+    let endEl = document.getElementById('upgrade-end-date');
+    let countEl = document.getElementById('upgrade-inst-count');
+    if (endEl && endEl.value && !isNaN(new Date(endEl.value + 'T00:00:00').getTime())) {
+        let { firstInstDateStr, freqMonths } = window._getUpgradeScheduleAnchor();
+        if (countEl) countEl.value = String(window._countUpgradeInstsUntilEnd(firstInstDateStr, endEl.value, freqMonths));
+    }
+    delayedCalculate();
+};
+
+window.onUpgradeAnchorDateChange = function() {
+    let { firstInstDateStr, freqMonths } = window._getUpgradeScheduleAnchor();
+    let countEl = document.getElementById('upgrade-inst-count');
+    let endEl = document.getElementById('upgrade-end-date');
+    let n = countEl ? parseInt(countEl.value, 10) : NaN;
+    if (window._upgradeDriveMode === 'count' && !isNaN(n) && n >= 1 && n <= 120) {
+        if (endEl) endEl.value = window._upgradeAddMonthsClamped(firstInstDateStr, (n - 1) * freqMonths);
+    } else if (endEl && endEl.value && !isNaN(new Date(endEl.value + 'T00:00:00').getTime())) {
+        if (countEl) countEl.value = String(window._countUpgradeInstsUntilEnd(firstInstDateStr, endEl.value, freqMonths));
+    }
+    delayedCalculate();
+};
+
+window.buildUpgradeDowngradeTemplate = function(unitPrice, contractDateStr) {
+    let opType = document.getElementById('upgrade-mode-type')?.value || 'upgrade';
+    let dpRaw = parseFloat(document.getElementById('upgrade-dp-val')?.value);
+    let dpVal = (!isNaN(dpRaw) && dpRaw > 0) ? dpRaw : 0;
+    let dpType = document.getElementById('upgrade-dp-type')?.value || 'amt';
+    let { dpDateStr, firstInstDateStr, freqMonths } = window._getUpgradeScheduleAnchor(contractDateStr);
+    let endEl = document.getElementById('upgrade-end-date');
+    let countEl = document.getElementById('upgrade-inst-count');
+    let endDateStr = (endEl && endEl.value && !isNaN(new Date(endEl.value + 'T00:00:00').getTime())) ? endEl.value : formatDate(addMonths(dpDateStr, 60));
+    let instsPerYear = 12 / freqMonths;
+    let includeMnt = Boolean(document.getElementById('upgrade-include-mnt')?.checked);
+
+    let addMonthsClamped = window._upgradeAddMonthsClamped;
+    let endObj = new Date(endDateStr + 'T00:00:00');
+    let instDates = [];
+    let warning = null;
+
+    let manualCount = countEl ? parseInt(countEl.value, 10) : NaN;
+    if (window._upgradeDriveMode === 'count' && !isNaN(manualCount) && manualCount >= 1 && manualCount <= 120) {
+        for (let i = 0; i < manualCount; i++) {
+            instDates.push(addMonthsClamped(firstInstDateStr, i * freqMonths));
+        }
+        endDateStr = instDates[instDates.length - 1];
+        if (endEl && document.activeElement !== endEl && endEl.value !== endDateStr) {
+            endEl.value = endDateStr;
+        }
+    } else {
+        for (let i = 0; i < 120; i++) {
+            let dStr = addMonthsClamped(firstInstDateStr, i * freqMonths);
+            let dObj = new Date(dStr + 'T00:00:00');
+            if (dObj > endObj) break;
+            instDates.push(dStr);
+        }
+        if (instDates.length === 0) {
+            instDates.push(endDateStr);
+            warning = 'تاريخ أول قسط بعد تاريخ النهاية — تم وضع قسط واحد في تاريخ النهاية.';
+        }
+        if (countEl && document.activeElement !== countEl) {
+            countEl.value = String(instDates.length);
+        }
+    }
+
+    let getMonthsBetween = (dStr, refStr) => {
+        let [dy, dm, dd] = String(dStr).split('-').map(Number);
+        let [ry, rm, rd] = String(refStr).split('-').map(Number);
+        return Math.max(0, (dy - ry) * 12 + (dm - rm) + (dd >= rd ? 0 : -1));
+    };
+
+    let dpAmt = (dpType === 'pct') ? (unitPrice * (dpVal / 100)) : dpVal;
+    let flows = [];
+    let hasDpOverride = Boolean(window.globalTableOverrides && window.globalTableOverrides['dp1']);
+    if (dpVal > 0 || hasDpOverride) {
+        let dpPct = unitPrice > 0 ? (dpAmt / unitPrice) : 0;
+        let dpFlow = {
+            id: 'dp1',
+            label: 'Down Payment',
+            date: dpDateStr,
+            months: 0,
+            isDP: true,
+            defaultPct: dpPct,
+            exactPct: dpPct
+        };
+        if (dpType === 'amt') {
+            dpFlow._isFixedCash = true;
+            dpFlow._exactFixedVal = dpVal;
+        } else {
+            dpFlow._exactFixedPct = dpVal;
+        }
+        flows.push(dpFlow);
+    }
+
+    // Include any extra payments added by the user via "+ إضافة دفعة إضافية"
+    let extraTotAmt = 0;
+    if (window.customMilestonesState && Array.isArray(window.customMilestonesState.extraPayments)) {
+        window.customMilestonesState.extraPayments.forEach((extra, idx) => {
+            let v = parseFloat(extra.val) || 0;
+            let t = extra.type || 'pct';
+            let d = extra.date || formatDate(addMonths(dpDateStr, (idx + 1) * 6));
+            let p = t === 'pct' ? (v / 100) : (unitPrice > 0 ? v / unitPrice : 0);
+            extraTotAmt += (t === 'pct' ? unitPrice * p : v);
+            let fExtra = {
+                id: extra.id || ('extra_' + idx),
+                label: extra.label || (`Additional Payment ${idx + 1}`),
+                date: d,
+                months: getMonthsBetween(d, dpDateStr),
+                isDP: true,
+                isExtra: true,
+                defaultPct: p,
+                exactPct: (t === 'pct' ? p : null)
+            };
+            if (t === 'pct') fExtra._exactFixedPct = v;
+            else { fExtra._exactFixedVal = v; fExtra._isFixedCash = true; }
+            flows.push(fExtra);
+        });
+    }
+
+    let remBalance = Math.max(0, unitPrice - dpAmt - extraTotAmt);
+    let remPct = unitPrice > 0 ? (remBalance / unitPrice) : 0;
+    let instCount = instDates.length;
+    let eachPct = instCount > 0 ? (remPct / instCount) : 0;
+
+    instDates.forEach((dStr, idx) => {
+        flows.push({
+            id: 'inst_' + idx,
+            label: 'Installment ' + (idx + 1),
+            date: dStr,
+            months: getMonthsBetween(dStr, dpDateStr),
+            isInst: true,
+            defaultPct: eachPct,
+            exactPct: eachPct,
+            _instYear: Math.floor(idx / instsPerYear) + 1,
+            _instNum: idx + 1
+        });
+    });
+
+    if (includeMnt) {
+        let profU = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+        let mntHalf = profU ? ((profU.mntTotalPct || 0.08) / 2) : 0.04;
+        let delivM = profU ? (profU.delivMonth || 48) : 48;
+        let mnt1M = Math.max(6, delivM - 12);
+        flows.push({ id: 'mnt1', label: `Maintenance 1 (${Math.round(mntHalf * 100)}%)`, date: formatDate(addMonths(dpDateStr, mnt1M)), months: mnt1M, isMnt: true, mntPct: mntHalf });
+        flows.push({ id: 'mnt2', label: `Maintenance 2 (${Math.round(mntHalf * 100)}%)`, date: formatDate(addMonths(dpDateStr, delivM)), months: delivM, isMnt: true, mntPct: mntHalf });
+    }
+
+    flows._upgradeMeta = {
+        opType: opType,
+        unitPrice: unitPrice,
+        dpVal: dpVal,
+        dpType: dpType,
+        dpAmt: dpAmt,
+        extraTotAmt: extraTotAmt,
+        remBalance: remBalance,
+        dpDateStr: dpDateStr,
+        firstInstDateStr: instDates[0],
+        endDateStr: endDateStr,
+        lastInstDateStr: instDates[instDates.length - 1],
+        freqMonths: freqMonths,
+        freqLabelAr: freqMonths === 12 ? 'سنوي' : (freqMonths === 6 ? 'نصف سنوي' : 'ربع سنوي'),
+        freqLabelEn: freqMonths === 12 ? 'Annual' : (freqMonths === 6 ? 'Semi-Annual' : 'Quarterly'),
+        instCount: instCount,
+        eachInstAmt: instCount > 0 ? (remBalance / instCount) : 0,
+        monthlyEq: (instCount > 0 && freqMonths > 0) ? (remBalance / (instCount * freqMonths)) : 0,
+        warning: warning
+    };
+    return flows;
+};
+
+window.renderUpgradeSummaryBox = function(meta, flows) {
+    let box = document.getElementById('upgrade-summary-box');
+    if (!box) return;
+    if (!meta || !window.isUpgradeDowngradeActive()) {
+        box.innerHTML = '';
+        return;
+    }
+    let instRows = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+    let dpRow = (flows || []).find(f => f.id === 'dp1');
+    let actualDpAmt = dpRow ? (dpRow.amount || 0) : meta.dpAmt;
+    let actualRem = instRows.reduce((s, f) => s + (f.amount || 0), 0);
+    let avgInst = instRows.length > 0 ? (actualRem / instRows.length) : meta.eachInstAmt;
+    let monthlyEq = (instRows.length > 0 && meta.freqMonths > 0) ? (actualRem / (instRows.length * meta.freqMonths)) : 0;
+    let opLabel = meta.opType === 'downgrade' ? '⬇️ تخفيض وحدة (Downgrade)' : '⬆️ ترقية وحدة (Upgrade)';
+    let warnHtml = meta.warning ? `<div style="color:#fbbf24; margin-top:4px;">⚠️ ${escapeHtml(meta.warning)}</div>` : '';
+    box.innerHTML = `
+        <div style="font-weight:bold; color:#34d399; margin-bottom:4px;">${opLabel} — حساب مباشر بدون أي NPV (نسبة الزيادة/الخصم: 0.00%)</div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:6px; color:#e2e8f0;">
+            <div>عدد الأقساط المحسوب: <strong style="color:#38bdf8;">${meta.instCount} قسط (${meta.freqLabelAr})</strong></div>
+            <div>أول قسط: <strong>${formatDateExport(meta.firstInstDateStr)}</strong></div>
+            <div>آخر قسط: <strong>${formatDateExport(meta.lastInstDateStr)}</strong></div>
+            <div>المقدم: <strong style="color:var(--gold);">${formatCurr(actualDpAmt)}</strong> (${meta.unitPrice > 0 ? (actualDpAmt / meta.unitPrice * 100).toFixed(2) : '0.00'}%)</div>
+            <div>الباقي على الأقساط: <strong>${formatCurr(actualRem)}</strong></div>
+            <div>متوسط القسط: <strong style="color:#2ecc71;">${formatCurr(avgInst)}</strong> <span style="font-size:0.78rem; color:#94a3b8;">(${formatCurr(monthlyEq)}/شهر)</span></div>
+        </div>
+        <div style="font-size:0.76rem; color:#94a3b8; margin-top:5px;">* يمكنك تعديل أي مبلغ أو نسبة أو تاريخ مباشرة داخل الجدول بالأسفل — سيظل إجمالي سعر الوحدة ثابتاً بدون أي تأثير NPV.</div>
+        ${warnHtml}
+    `;
+};
 
 function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = false, customFirstDateStrParam = null, isPureStandard = false, forceFlex = null) {
 
@@ -5328,7 +6549,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-    let pushDP1 = (defPct, defLabel) => {
+    let pushDP1 = (defPct, defLabel, defDateOverride = null) => {
 
         if (!isBase && msState && msState.splitDP1) {
 
@@ -5372,7 +6593,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         } else {
 
-            let d1 = (!isBase && msState && msState.dp1_date) ? msState.dp1_date : contractDateStr;
+            let d1 = (!isBase && msState && msState.dp1_date) ? msState.dp1_date : (defDateOverride || contractDateStr);
 
             let m1 = getMonthsDiff(d1, contractDateStr);
 
@@ -5410,7 +6631,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-    let pushDP2 = (defPct, defMonths, defLabel) => {
+    let pushDP2 = (defPct, defMonths, defLabel, defDateOverride = null) => {
 
         if (!isBase && msState && msState.splitDP2) {
 
@@ -5458,7 +6679,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         } else {
 
-            let d2 = (!isBase && msState && msState.dp2_date) ? msState.dp2_date : formatDate(addMonths(contractDateStr, defMonths));
+            let d2 = (!isBase && msState && msState.dp2_date) ? msState.dp2_date : (defDateOverride || formatDate(addMonths(contractDateStr, defMonths)));
 
             let m2 = getMonthsDiff(d2, contractDateStr);
 
@@ -5518,7 +6739,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
                     id: extra.id || ('extra_' + idx),
 
-                    label: extra.label || (`دفعة إضافية ${idx + 1}`),
+                    label: extra.label || (`Additional Payment ${idx + 1}`),
 
                     date: d,
 
@@ -5559,36 +6780,42 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
         return cur;
     };
 
+    let profTpl = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
     if (currentProject === 'Zomra') {
 
-        let zOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Zomra'] && window.projectExcelOverrides['Zomra'].milestones) || {};
-        let zDp1 = (zOvMs.dp1Pct !== undefined) ? zOvMs.dp1Pct : 0.025;
-        let zDp2 = (zOvMs.dp2Pct !== undefined) ? zOvMs.dp2Pct : 0.025;
-        let zDp2M = (zOvMs.dp2Months !== undefined) ? zOvMs.dp2Months : 1;
-        let zAddl = (zOvMs.addlPct !== undefined) ? zOvMs.addlPct : 0.05;
-        let zDeliv = (zOvMs.delivPct !== undefined) ? zOvMs.delivPct : 0.05;
+        let zDp1 = profTpl ? profTpl.dp1Pct : 0.025;
+        let zDp2 = profTpl ? profTpl.dp2Pct : 0.025;
+        let zDp2M = profTpl ? profTpl.dp2Months : 1;
+        let zAddl = profTpl ? profTpl.addlPct : 0.05;
+        let zDeliv = profTpl ? profTpl.delivPct : 0.05;
+        let zDelivM = profTpl ? profTpl.delivMonth : 37;
 
         pushDP1(zDp1, 'Down Payment');
 
-        pushDP2(zDp2, zDp2M, '2nd Payment');
+        if (!profTpl || profTpl.hasDp2) pushDP2(zDp2, zDp2M, '2nd Payment');
 
         
 
-        let addlDate = (!isBase && msState && msState.addl_date) ? msState.addl_date : formatDate(addMonths(contractDateStr, 6));
+        if (!profTpl || profTpl.hasAddl || zAddl > 0) {
 
-        let isAddlMelted = (!isBase && window.meltState && window.meltState['addl']);
+            let addlM = profTpl ? (profTpl.addlMonths || 6) : 6;
+            let addlDate = (!isBase && msState && msState.addl_date) ? msState.addl_date : formatDate(addMonths(contractDateStr, addlM));
 
-        let addlPct = isAddlMelted ? 0 : (isBase ? zAddl : getOverridePct('addl', zAddl));
+            let isAddlMelted = (!isBase && window.meltState && window.meltState['addl']);
 
-        let flowAddl = { id: 'addl', label: '6-Months Payment', date: addlDate, months: getMonthsDiff(addlDate, contractDateStr), isDP: true, defaultPct: addlPct };
+            let addlPct = isAddlMelted ? 0 : (isBase ? zAddl : getOverridePct('addl', zAddl));
 
-        if (isAddlMelted) { flowAddl._exactFixedPct = 0; flowAddl._isMelted = true; }
+            let flowAddl = { id: 'addl', label: `${addlM}-Months Payment`, date: addlDate, months: getMonthsDiff(addlDate, contractDateStr), isDP: true, defaultPct: addlPct };
 
-        flows.push(flowAddl);
+            if (isAddlMelted) { flowAddl._exactFixedPct = 0; flowAddl._isMelted = true; }
+
+            flows.push(flowAddl);
+
+        }
 
         
 
-        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 37));
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, zDelivM));
 
         let isDelivMelted = (!isBase && window.meltState && window.meltState['deliv']);
 
@@ -5604,17 +6831,19 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         } else if (!isDelivMelted && years >= 3 && zDeliv > 0) {
 
-            flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: 37, isDP: true, defaultPct: zDeliv });
+            flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: zDelivM, isDP: true, defaultPct: zDeliv });
 
         }
 
         
 
-        let mnt1Date = formatDate(addMonths(contractDateStr, 25));
+        let mnt1M = Math.max(6, zDelivM - 12);
+        let mnt1Date = formatDate(addMonths(contractDateStr, mnt1M));
+        let mntHalf = profTpl ? (profTpl.mntTotalPct / 2) : 0.04;
 
-        flows.push({ id: 'mnt1', label: 'Maintenance 1', date: mnt1Date, months: 25, isMnt: true });
+        flows.push({ id: 'mnt1', label: 'Maintenance 1', date: mnt1Date, months: mnt1M, isMnt: true, mntPct: mntHalf });
 
-        flows.push({ id: 'mnt2', label: 'Maintenance 2', date: delivDate, months: 37, isMnt: true });
+        flows.push({ id: 'mnt2', label: 'Maintenance 2', date: delivDate, months: zDelivM, isMnt: true, mntPct: mntHalf });
 
         
 
@@ -5654,20 +6883,33 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else if (currentProject === 'Jirian') {
 
-        let jOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Jirian'] && window.projectExcelOverrides['Jirian'].milestones) || {};
-        pushDP1(jOvMs.dp1Pct !== undefined ? jOvMs.dp1Pct : 0.05, 'Down Payment (5%)');
+        let jDp1 = profTpl ? profTpl.dp1Pct : 0.05;
+        let jDp2 = profTpl ? profTpl.dp2Pct : 0.05;
+        let jDp2M = profTpl ? profTpl.dp2Months : 1;
+        let jDeliv = profTpl ? (profTpl.delivPct || 0) : 0;
+        let jDelivM = profTpl ? (profTpl.delivMonth || 48) : 48;
 
-        pushDP2(jOvMs.dp2Pct !== undefined ? jOvMs.dp2Pct : 0.05, jOvMs.dp2Months !== undefined ? jOvMs.dp2Months : 1, '2nd Payment (After 1 Month)');
+        pushDP1(jDp1, `Down Payment (${(jDp1 * 100).toFixed(1).replace(/\.0$/, '')}%)`);
 
-        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 48));
+        if (!profTpl || profTpl.hasDp2) pushDP2(jDp2, jDp2M, `2nd Payment (After ${jDp2M} Month${jDp2M > 1 ? 's' : ''})`);
 
-        let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, 36));
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, jDelivM));
+        let isDelivMeltedJ = (!isBase && window.meltState && window.meltState['deliv']);
+        let delivOverrideJ = isDelivMeltedJ ? 0 : (isBase ? (profTpl && profTpl.hasDelivInBase ? jDeliv : 0) : getOverridePct('deliv', profTpl && profTpl.hasDelivInBase ? jDeliv : 0));
+        if (delivOverrideJ > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0 && !isDelivMeltedJ)) {
+            let dPctJ = delivOverrideJ > 0 ? delivOverrideJ : (parseFloat(msState.deliv_val) / 100);
+            flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: getMonthsDiff(delivDate, contractDateStr), isDP: true, defaultPct: dPctJ, exactPct: dPctJ });
+        }
+
+        let mnt1M = Math.max(6, jDelivM - 12);
+        let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, mnt1M));
 
         let mnt2Date = (!isBase && msState && msState.mnt2_date) ? msState.mnt2_date : delivDate;
+        let mntHalfJ = profTpl ? (profTpl.mntTotalPct / 2) : 0.04;
 
-        flows.push({ id: 'mnt1', label: 'Maintenance 1 (4% - 1 Year Pre-Delivery)', date: mnt1Date, months: 36, isMnt: true });
+        flows.push({ id: 'mnt1', label: `Maintenance 1 (${(mntHalfJ*100).toFixed(0)}% - 1 Year Pre-Delivery)`, date: mnt1Date, months: mnt1M, isMnt: true, mntPct: mntHalfJ });
 
-        flows.push({ id: 'mnt2', label: 'Maintenance 2 (4% - At Delivery)', date: mnt2Date, months: 48, isMnt: true });
+        flows.push({ id: 'mnt2', label: `Maintenance 2 (${(mntHalfJ*100).toFixed(0)}% - At Delivery)`, date: mnt2Date, months: jDelivM, isMnt: true, mntPct: mntHalfJ });
 
         
 
@@ -5683,7 +6925,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         if (diffMonths < 0) diffMonths = startMonth;
 
-        let stdNumInst = years * (12 / freqMonths);
+        let stdNumInst = (profTpl && profTpl.instCountMinusOne && freqMonths === 3) ? (years * 4 - 1) : (years * (12 / freqMonths));
 
         let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
 
@@ -5708,18 +6950,31 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else if (currentProject === 'ORB') {
 
-        let oOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['ORB'] && window.projectExcelOverrides['ORB'].milestones) || {};
-        pushDP1(oOvMs.dp1Pct !== undefined ? oOvMs.dp1Pct : 0.05, 'Down Payment 1');
+        let oDp1 = profTpl ? profTpl.dp1Pct : 0.05;
+        let oDp2 = profTpl ? profTpl.dp2Pct : 0.05;
+        let oDp2M = profTpl ? profTpl.dp2Months : 3;
+        let oDeliv = profTpl ? (profTpl.delivPct || 0) : 0;
+        let oDelivM = profTpl ? (profTpl.delivMonth || 51) : 51;
 
-        pushDP2(oOvMs.dp2Pct !== undefined ? oOvMs.dp2Pct : 0.05, oOvMs.dp2Months !== undefined ? oOvMs.dp2Months : 3, 'Down Payment 2');
+        pushDP1(oDp1, 'Down Payment 1');
 
-        
+        if (!profTpl || profTpl.hasDp2) pushDP2(oDp2, oDp2M, 'Down Payment 2');
 
-        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 51));
+        if (profTpl && profTpl.hasAddl && (profTpl.addlPct || 0) > 0) {
+            let addlM = profTpl.addlMonths || 6;
+            let addlDate = (!isBase && msState && msState.addl_date) ? msState.addl_date : formatDate(addMonths(contractDateStr, addlM));
+            let isAddlMelted = (!isBase && window.meltState && window.meltState['addl']);
+            let addlPct = isAddlMelted ? 0 : (isBase ? profTpl.addlPct : getOverridePct('addl', profTpl.addlPct));
+            let fA = { id: 'addl', label: `${addlM}-Months Payment`, date: addlDate, months: getMonthsDiff(addlDate, contractDateStr), isDP: true, defaultPct: addlPct };
+            if (isAddlMelted) { fA._exactFixedPct = 0; fA._isMelted = true; }
+            flows.push(fA);
+        }
 
-        let delivOverride = isBase ? 0 : getOverridePct('deliv', 0);
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, oDelivM));
+        let isDelivMeltedO = (!isBase && window.meltState && window.meltState['deliv']);
+        let delivOverride = isDelivMeltedO ? 0 : (isBase ? (profTpl && profTpl.hasDelivInBase ? oDeliv : 0) : getOverridePct('deliv', profTpl && profTpl.hasDelivInBase ? oDeliv : 0));
 
-        if (delivOverride > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0)) {
+        if (delivOverride > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0 && !isDelivMeltedO)) {
 
             let dPct = delivOverride > 0 ? delivOverride : (parseFloat(msState.deliv_val) / 100);
 
@@ -5729,13 +6984,15 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         
 
-        let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, 39));
+        let oMnt1M = Math.max(6, oDelivM - 12);
+        let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, oMnt1M));
 
         let mnt2Date = (!isBase && msState && msState.mnt2_date) ? msState.mnt2_date : delivDate;
+        let mntHalfO = profTpl ? (profTpl.mntTotalPct / 2) : 0.04;
 
-        flows.push({ id: 'mnt1', label: 'Maintenance 1 (4% - 1 Year Pre-Delivery)', date: mnt1Date, months: 39, isMnt: true });
+        flows.push({ id: 'mnt1', label: `Maintenance 1 (${(mntHalfO*100).toFixed(0)}% - 1 Year Pre-Delivery)`, date: mnt1Date, months: oMnt1M, isMnt: true, mntPct: mntHalfO });
 
-        flows.push({ id: 'mnt2', label: 'Maintenance 2 (4% - Delivery)', date: mnt2Date, months: 51, isMnt: true });
+        flows.push({ id: 'mnt2', label: `Maintenance 2 (${(mntHalfO*100).toFixed(0)}% - Delivery)`, date: mnt2Date, months: oDelivM, isMnt: true, mntPct: mntHalfO });
 
         
 
@@ -5743,7 +7000,8 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-        let startMonth = (freqMonths === 12) ? 15 : ((freqMonths === 6) ? 9 : 6);
+        let baseAnchorO = (profTpl && profTpl.hasDp2 && profTpl.instAnchor === 'dp2') ? oDp2M : 0;
+        let startMonth = (freqMonths === 12) ? (12 + baseAnchorO) : ((freqMonths === 6) ? (6 + baseAnchorO) : (3 + baseAnchorO));
 
         let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
 
@@ -5751,7 +7009,7 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         if (diffMonths < 0) diffMonths = startMonth;
 
-        let stdNumInst = years * (12 / freqMonths);
+        let stdNumInst = (profTpl && profTpl.instCountMinusOne && freqMonths === 3) ? (years * 4 - 1) : (years * (12 / freqMonths));
 
         let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
 
@@ -5776,14 +7034,16 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
     } else if (currentProject === 'Sky Ridge') {
 
-        let sOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Sky Ridge'] && window.projectExcelOverrides['Sky Ridge'].milestones) || {};
-        pushDP1(sOvMs.dp1Pct !== undefined ? sOvMs.dp1Pct : 0.10, 'Down Payment');
+        let sDp1 = profTpl ? profTpl.dp1Pct : 0.10;
+        let sDeliv = profTpl ? (profTpl.delivPct || 0) : 0;
+        let sDelivM = profTpl ? (profTpl.delivMonth || 6) : 6;
+        pushDP1(sDp1, 'Down Payment');
 
-        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 6));
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, sDelivM));
+        let isDelivMeltedS = (!isBase && window.meltState && window.meltState['deliv']);
+        let delivOverride = isDelivMeltedS ? 0 : (isBase ? (profTpl && profTpl.hasDelivInBase ? sDeliv : 0) : getOverridePct('deliv', profTpl && profTpl.hasDelivInBase ? sDeliv : 0));
 
-        let delivOverride = isBase ? 0 : getOverridePct('deliv', 0);
-
-        if (delivOverride > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0)) {
+        if (delivOverride > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0 && !isDelivMeltedS)) {
 
             let dPct = delivOverride > 0 ? delivOverride : (parseFloat(msState.deliv_val) / 100);
 
@@ -5791,13 +7051,14 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         }
 
+        let mntHalfS = profTpl ? (profTpl.mntTotalPct / 2) : 0.05;
         let mnt1Date = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : formatDate(addMonths(contractDateStr, 6));
 
         let mnt2Date = (!isBase && msState && msState.mnt2_date) ? msState.mnt2_date : formatDate(addMonths(contractDateStr, 9));
 
-        flows.push({ id: 'mnt1', label: 'Maintenance 1 (5% - Month 6)', date: mnt1Date, months: 6, isMnt: true, mntPct: 0.05 });
+        flows.push({ id: 'mnt1', label: `Maintenance 1 (${(mntHalfS*100).toFixed(0)}% - Month 6)`, date: mnt1Date, months: 6, isMnt: true, mntPct: mntHalfS });
 
-        flows.push({ id: 'mnt2', label: 'Maintenance 2 (5% - Month 9)', date: mnt2Date, months: 9, isMnt: true, mntPct: 0.05 });
+        flows.push({ id: 'mnt2', label: `Maintenance 2 (${(mntHalfS*100).toFixed(0)}% - Month 9)`, date: mnt2Date, months: 9, isMnt: true, mntPct: mntHalfS });
 
         let finishDate = (!isBase && msState && msState.finish_date) ? msState.finish_date : formatDate(addMonths(contractDateStr, 9));
 
@@ -5834,20 +7095,25 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         }
 
-    } else { // Perla
+    } else if (currentProject === 'Perla') {
 
-        let pOvMs = (window.projectExcelOverrides && window.projectExcelOverrides['Perla'] && window.projectExcelOverrides['Perla'].milestones) || {};
-        pushDP1(pOvMs.dp1Pct !== undefined ? pOvMs.dp1Pct : 0.05, 'Down Payment 1');
+        let pDp1 = profTpl ? profTpl.dp1Pct : 0.05;
+        let pDp2 = profTpl ? profTpl.dp2Pct : 0.05;
+        let pDp2M = profTpl ? profTpl.dp2Months : 3;
+        let pDeliv = profTpl ? (profTpl.delivPct || 0) : 0;
+        let pDelivM = profTpl ? (profTpl.delivMonth || 48) : 48;
 
-        pushDP2(pOvMs.dp2Pct !== undefined ? pOvMs.dp2Pct : 0.05, pOvMs.dp2Months !== undefined ? pOvMs.dp2Months : 3, 'Down Payment 2');
+        pushDP1(pDp1, 'Down Payment 1');
+
+        if (!profTpl || profTpl.hasDp2) pushDP2(pDp2, pDp2M, 'Down Payment 2');
 
         
 
-        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, 51));
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : formatDate(addMonths(contractDateStr, pDelivM));
+        let isDelivMeltedP = (!isBase && window.meltState && window.meltState['deliv']);
+        let delivOverride = isDelivMeltedP ? 0 : (isBase ? (profTpl && profTpl.hasDelivInBase ? pDeliv : 0) : getOverridePct('deliv', profTpl && profTpl.hasDelivInBase ? pDeliv : 0));
 
-        let delivOverride = isBase ? 0 : getOverridePct('deliv', 0);
-
-        if (delivOverride > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0)) {
+        if (delivOverride > 0 || (!isBase && msState && msState.deliv_val && parseFloat(msState.deliv_val) > 0 && !isDelivMeltedP)) {
 
             let dPct = delivOverride > 0 ? delivOverride : (parseFloat(msState.deliv_val) / 100);
 
@@ -5857,11 +7123,13 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         
 
-        let mnt1Date = formatDate(addMonths(contractDateStr, 39));
+        let pMnt1M = Math.max(6, pDelivM - 12);
+        let mnt1Date = formatDate(addMonths(contractDateStr, pMnt1M));
+        let mntHalfP = profTpl ? (profTpl.mntTotalPct / 2) : 0.04;
 
-        flows.push({ id: 'mnt1', label: 'Maintenance 1', date: mnt1Date, months: 39, isMnt: true });
+        flows.push({ id: 'mnt1', label: 'Maintenance 1', date: mnt1Date, months: pMnt1M, isMnt: true, mntPct: mntHalfP });
 
-        flows.push({ id: 'mnt2', label: 'Maintenance 2', date: delivDate, months: 51, isMnt: true });
+        flows.push({ id: 'mnt2', label: 'Maintenance 2', date: delivDate, months: pDelivM, isMnt: true, mntPct: mntHalfP });
 
         
 
@@ -5869,7 +7137,8 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 
 
-        let startMonth = (freqMonths === 12) ? 15 : ((freqMonths === 6) ? 9 : 6);
+        let baseAnchorP = (profTpl && profTpl.hasDp2 && profTpl.instAnchor === 'dp2') ? pDp2M : 0;
+        let startMonth = (freqMonths === 12) ? (12 + baseAnchorP) : ((freqMonths === 6) ? (6 + baseAnchorP) : (3 + baseAnchorP));
 
         let firstDate = customFirstDateStr ? new Date(customFirstDateStr) : null;
 
@@ -5877,7 +7146,8 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
         if (diffMonths < 0) diffMonths = startMonth;
 
-        let stdNumInst = freqMonths === 3 ? (years * 4 - 1) : (years * (12 / freqMonths));
+        let useMinusOne = profTpl ? Boolean(profTpl.instCountMinusOne) : true;
+        let stdNumInst = (useMinusOne && freqMonths === 3) ? (years * 4 - 1) : (years * (12 / freqMonths));
 
         let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
 
@@ -5898,6 +7168,141 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
             let stdInstPct = (currentProject === 'Zomra') ? (0.85 / numInst) : (0.90 / numInst);
         flows.push({ id: 'inst_' + i, label: 'Installment ' + (i+1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct, exactPct: defaultInstPct, _standardBasePct: stdInstPct });
 
+        }
+
+    } else { // Dynamic Custom Project (100% Profile-Driven)
+
+        let cpDp1 = profTpl ? profTpl.dp1Pct : 0.05;
+        let cpHasDp2 = profTpl ? Boolean(profTpl.hasDp2) : true;
+        let cpDp2 = profTpl ? (profTpl.dp2Pct || 0) : 0.05;
+        let cpDp2M = profTpl ? (profTpl.dp2Months || 3) : 3;
+        let cpHasAddl = profTpl ? Boolean(profTpl.hasAddl && profTpl.addlPct > 0) : false;
+        let cpAddl = profTpl ? (profTpl.addlPct || 0) : 0;
+        let cpAddlM = profTpl ? (profTpl.addlMonths || 6) : 6;
+        let cpDeliv = profTpl ? (profTpl.delivPct || 0) : 0;
+        let cpDelivM = profTpl ? (profTpl.delivMonth || 48) : 48;
+
+        pushDP1(cpDp1, 'Down Payment 1', (profTpl && profTpl.dp1Date) ? profTpl.dp1Date : null);
+        if (cpHasDp2 && cpDp2 > 0) {
+            pushDP2(cpDp2, cpDp2M, 'Down Payment 2', (profTpl && profTpl.dp2Date) ? profTpl.dp2Date : null);
+        }
+        if (cpHasAddl && cpAddl > 0) {
+            let defAddlDate = (profTpl && profTpl.addlDate) ? profTpl.addlDate : formatDate(addMonths(contractDateStr, cpAddlM));
+            let addlDate = (!isBase && msState && msState.addl_date) ? msState.addl_date : defAddlDate;
+            let isAddlMelted = (!isBase && window.meltState && window.meltState['addl']);
+            let addlPct = isAddlMelted ? 0 : (isBase ? cpAddl : getOverridePct('addl', cpAddl));
+            let flowAddl = { id: 'addl', label: `${cpAddlM}-Months Payment`, date: addlDate, months: getMonthsDiff(addlDate, contractDateStr), isDP: true, defaultPct: addlPct };
+            if (isAddlMelted) { flowAddl._exactFixedPct = 0; flowAddl._isMelted = true; }
+            flows.push(flowAddl);
+        }
+
+        let defDelivDate = (profTpl && profTpl.delivDate) ? profTpl.delivDate : formatDate(addMonths(contractDateStr, cpDelivM));
+        let delivDate = (!isBase && msState && msState.deliv_date) ? msState.deliv_date : defDelivDate;
+        let isDelivMeltedC = (!isBase && window.meltState && window.meltState['deliv']);
+        let delivOverrideC = isDelivMeltedC ? 0 : (isBase ? (profTpl && profTpl.hasDelivInBase ? cpDeliv : 0) : getOverridePct('deliv', cpDeliv));
+        let hasCustomDelivC = (!isBase && msState && msState.deliv_val !== undefined && msState.deliv_val !== null && msState.deliv_val !== '');
+        if (!isDelivMeltedC && (delivOverrideC > 0 || hasCustomDelivC || (isBase && cpDeliv > 0 && profTpl && profTpl.hasDelivInBase))) {
+            let dPctC = delivOverrideC > 0 ? delivOverrideC : (hasCustomDelivC ? (parseFloat(msState.deliv_val) / 100) : cpDeliv);
+            if (dPctC > 0) {
+                flows.push({ id: 'deliv', label: 'Delivery Payment', date: delivDate, months: getMonthsDiff(delivDate, contractDateStr), isDP: true, defaultPct: dPctC, exactPct: dPctC });
+            }
+        }
+
+        let mntHalfC = profTpl ? ((profTpl.mntTotalPct !== undefined ? profTpl.mntTotalPct : 0.08) / 2) : 0.04;
+        let cpMnt1M = (profTpl && profTpl.mnt1Month) ? profTpl.mnt1Month : Math.max(6, cpDelivM - 12);
+        let cpMnt2M = (profTpl && profTpl.mnt2Month) ? profTpl.mnt2Month : cpDelivM;
+        let defMnt1Date = (profTpl && profTpl.mnt1Date) ? profTpl.mnt1Date : formatDate(addMonths(contractDateStr, cpMnt1M));
+        let defMnt2Date = (profTpl && profTpl.mnt2Date) ? profTpl.mnt2Date : ((profTpl && profTpl.delivDate) ? profTpl.delivDate : formatDate(addMonths(contractDateStr, cpMnt2M)));
+        let mnt1DateC = (!isBase && msState && msState.mnt1_date) ? msState.mnt1_date : defMnt1Date;
+        let mnt2DateC = (!isBase && msState && msState.mnt2_date) ? msState.mnt2_date : defMnt2Date;
+        if (mntHalfC > 0) {
+            flows.push({ id: 'mnt1', label: 'Maintenance 1', date: mnt1DateC, months: getMonthsDiff(mnt1DateC, contractDateStr), isMnt: true, mntPct: mntHalfC });
+            flows.push({ id: 'mnt2', label: 'Maintenance 2', date: mnt2DateC, months: getMonthsDiff(mnt2DateC, contractDateStr), isMnt: true, mntPct: mntHalfC });
+        }
+        if (profTpl && profTpl.hasFinishing && (profTpl.finishingPct || 0) > 0) {
+            let finM = profTpl.finishingMonth || 9;
+            flows.push({ id: 'finishing', label: `Finishing Fee (${(profTpl.finishingPct*100).toFixed(0)}%)`, date: formatDate(addMonths(contractDateStr, finM)), months: finM, isMnt: true, isFinishing: true, mntPct: profTpl.finishingPct });
+        }
+
+        // Project-level Custom Boxes (price payments & extra fees defined in the project builder)
+        if (profTpl && Array.isArray(profTpl.customMilestones)) {
+            profTpl.customMilestones.forEach((box, idx) => {
+                if (!box || box.category === 'note') return;
+                let v = parseFloat(box.val);
+                if (isNaN(v) || v <= 0) return;
+                let isAmt = (box.valType === 'amt');
+                if (box.category === 'fee') {
+                    let fM = (box.months !== null && box.months !== undefined) ? Math.max(0, parseInt(box.months)) : cpDelivM;
+                    let fDate = box.date ? box.date : formatDate(addMonths(contractDateStr, fM));
+                    flows.push({
+                        id: box.id || ('cp_fee_' + idx),
+                        label: box.label || ('Additional Fee ' + (idx + 1)),
+                        date: fDate,
+                        months: getMonthsDiff(fDate, contractDateStr),
+                        isMnt: true,
+                        isFinishing: true,
+                        mntPct: isAmt ? 0 : (v / 100.0),
+                        _fixedMntAmt: isAmt ? v : null
+                    });
+                } else {
+                    let bId = box.id || ('cp_box_' + idx);
+                    let bM = (box.months !== null && box.months !== undefined) ? Math.max(0, parseInt(box.months)) : 6;
+                    let bDate = box.date ? box.date : formatDate(addMonths(contractDateStr, bM));
+                    let isBoxMelted = (!isBase && !isPureStandard && window.meltState && window.meltState[bId]);
+                    let bPct = isBoxMelted ? 0 : (isAmt ? (basePriceCache > 0 ? (v / basePriceCache) : 0) : (v / 100.0));
+                    let fBox = {
+                        id: bId,
+                        label: box.label || ('Additional Payment ' + (idx + 1)),
+                        date: bDate,
+                        months: getMonthsDiff(bDate, contractDateStr),
+                        isDP: true,
+                        isExtra: true,
+                        _isProjectBox: true,
+                        defaultPct: bPct,
+                        exactPct: (isBoxMelted || !isAmt) ? bPct : null
+                    };
+                    if (isBoxMelted) {
+                        fBox._exactFixedPct = 0;
+                        fBox._isMelted = true;
+                    } else if (isAmt) {
+                        fBox._exactFixedVal = v;
+                        fBox._isFixedCash = true;
+                    } else {
+                        fBox._exactFixedPct = v;
+                    }
+                    flows.push(fBox);
+                }
+            });
+        }
+
+        pushExtraPayments();
+
+        let anchorM = (cpHasDp2 && profTpl && profTpl.instAnchor === 'dp2') ? cpDp2M : 0;
+        let startMonth = anchorM + freqMonths;
+        let effFirstDateStr = customFirstDateStr || ((profTpl && profTpl.firstInstDate) ? profTpl.firstInstDate : null);
+        let firstDate = effFirstDateStr ? new Date(effFirstDateStr) : null;
+        let diffMonths = firstDate ? Math.round((firstDate - cDate) / (1000 * 60 * 60 * 24 * 30.44)) : startMonth;
+        if (diffMonths < 0) diffMonths = startMonth;
+
+        let stdNumInst = window.getStandardInstCount
+            ? window.getStandardInstCount(profTpl, years, freqMonths)
+            : ((profTpl && profTpl.instCountMinusOne && freqMonths === 3) ? (years * 4 - 1) : (years * (12 / freqMonths)));
+        let numInst = overrideInstCount !== null ? overrideInstCount : resolveCompressedCount(stdNumInst, startMonth, diffMonths);
+        let totalMilestonesPct = flows.filter(f => f.isDP).reduce((s, f) => s + (f.defaultPct || 0), 0);
+        let poolForInst = Math.max(0, 1.0 - totalMilestonesPct);
+        let defaultInstPct = numInst > 0 ? (poolForInst / numInst) : 0;
+
+        for (let i = 0; i < numInst; i++) {
+            let m = diffMonths + i * freqMonths;
+            let dStr;
+            if (effFirstDateStr) {
+                dStr = excelChainedDate(effFirstDateStr, i * freqMonths, freqMonths);
+            } else if (anchorM > 0) {
+                dStr = excelChainedDate(formatDate(addMonths(contractDateStr, anchorM)), m - anchorM, 3);
+            } else {
+                dStr = excelChainedDate(contractDateStr, m, 3);
+            }
+            flows.push({ id: 'inst_' + i, label: 'Installment ' + (i + 1), date: dStr, months: m, isInst: true, defaultPct: defaultInstPct, exactPct: defaultInstPct, _standardBasePct: defaultInstPct });
         }
 
     }
@@ -5932,6 +7337,46 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
             }
 
             existing.label += ' + ' + f.label;
+
+            let hasActualInst = Boolean(existing.isInst || f.isInst);
+
+            if (!hasActualInst) {
+                // Merging two pure milestones/DPs (no installment on this date) -> keep as pure DP/milestone!
+                let exIsCash = Boolean(existing._isFixedCash && existing._exactFixedVal !== undefined);
+                let fIsCash = Boolean(f._isFixedCash && f._exactFixedVal !== undefined);
+                let exPct = (!exIsCash) ? (existing._mixedPctPart !== undefined ? existing._mixedPctPart : (existing.defaultPct || 0)) : 0;
+                let fPct = (!fIsCash) ? (f.defaultPct || 0) : 0;
+                let totCash = (existing._mixedCashAdd || 0) + (exIsCash ? existing._exactFixedVal : 0) + (fIsCash ? f._exactFixedVal : 0);
+                let totPct = exPct + fPct;
+
+                existing.isMerged = false;
+                existing.isInst = false;
+                existing.isDP = true;
+                existing.id = existing.id + '__' + f.id;
+                existing.defaultPct = (existing.defaultPct || 0) + (f.defaultPct || 0);
+                if (totCash > 0 && totPct <= 0) {
+                    existing._isFixedCash = true;
+                    existing._exactFixedVal = totCash;
+                    delete existing._exactFixedPct;
+                    delete existing._mixedCashAdd;
+                    delete existing._mixedPctPart;
+                } else if (totCash > 0 && totPct > 0) {
+                    existing._isFixedCash = false;
+                    existing._mixedCashAdd = totCash;
+                    existing._mixedPctPart = totPct;
+                    delete existing._exactFixedVal;
+                    delete existing._exactFixedPct;
+                } else {
+                    existing._isFixedCash = false;
+                    existing._exactFixedPct = totPct * 100;
+                    delete existing._exactFixedVal;
+                    delete existing._mixedCashAdd;
+                    delete existing._mixedPctPart;
+                }
+                existing.mergedIds = existing.mergedIds || [existing.id.split('__')[0]];
+                existing.mergedIds.push(f.id);
+                return;
+            }
 
             existing.isMerged = true;
 
@@ -6022,27 +7467,39 @@ function calculateBaseFlows(price, template, contractDateStr) {
 
         if (f.isMnt) {
 
-            f.amount = basePriceCache * (f.mntPct !== undefined ? f.mntPct : 0.04);
+            f.amount = (f._fixedMntAmt !== undefined && f._fixedMntAmt !== null) ? f._fixedMntAmt : (basePriceCache * (f.mntPct !== undefined ? f.mntPct : 0.04));
 
         } else if (f.isMerged) {
 
-            let delivPct = f._delivDefaultPct !== undefined ? f._delivDefaultPct : 0.05;
+            let mergedFixedAmt = 0;
+            let mergedFixedPct = 0;
+            if (f.hasDeliv || f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv'))) {
+                let delivPct = f._delivDefaultPct !== undefined ? f._delivDefaultPct : 0.05;
+                mergedFixedAmt += price * delivPct;
+                mergedFixedPct += delivPct;
+            }
+            if (f.hasExtra) {
+                mergedFixedAmt += (f._extraCash || 0) + (price * (f._extraPct || 0));
+                mergedFixedPct += (price > 0 && f._extraCash ? (f._extraCash / price) : 0) + (f._extraPct || 0);
+            }
 
-            let delivAmt = price * delivPct;
+            f._delivPortionAmt = mergedFixedAmt;
+            f._mergedFixedPct = mergedFixedPct;
+            f._exactMergedDelivPct = mergedFixedPct * 100;
 
-            f._delivPortionAmt = delivAmt;
-
-            f._exactMergedDelivPct = delivPct * 100;
-
-            remaining -= delivAmt;
+            remaining -= mergedFixedAmt;
 
             instCount++;
 
         } else if (f.isDP) {
 
-            f.amount = price * (f.defaultPct || 0);
-
-            if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+            if (f._isFixedCash && f._exactFixedVal !== undefined) {
+                f.amount = f._exactFixedVal;
+                f.defaultPct = price > 0 ? (f.amount / price) : 0;
+            } else {
+                f.amount = price * (f.defaultPct || 0);
+                if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+            }
 
             remaining -= f.amount;
 
@@ -6064,9 +7521,9 @@ function calculateBaseFlows(price, template, contractDateStr) {
 
         if (f.isMerged) {
 
-            let delivPct = f._delivDefaultPct !== undefined ? f._delivDefaultPct : 0.05;
+            let mergedPct = f._mergedFixedPct !== undefined ? f._mergedFixedPct : (f._delivDefaultPct !== undefined ? f._delivDefaultPct : 0.05);
 
-            f.exactPct = delivPct + instPct;
+            f.exactPct = mergedPct + instPct;
 
             f.defaultPct = f.exactPct;
 
@@ -6166,14 +7623,18 @@ function solveForPrice(basePv, template) {
 
     if (Math.abs(slope) > 1e-9) {
         solvedPrice = p1 + (basePv - pv1) / slope;
-        
-        let curPv = getPv(solvedPrice);
-        let err = curPv - basePv;
-        if (Math.abs(err) > 1e-5) {
-            let nextPrice = solvedPrice - err / slope;
-            if (!isNaN(nextPrice) && isFinite(nextPrice) && nextPrice > 0) {
-                solvedPrice = nextPrice;
+
+        for (let iter = 0; iter < 6; iter++) {
+            let curPv = getPv(solvedPrice);
+            let err = curPv - basePv;
+            if (Math.abs(err) <= 1e-4) break;
+            let localSlope = (getPv(solvedPrice + 10) - curPv) / 10;
+            if (isNaN(localSlope) || !isFinite(localSlope) || Math.abs(localSlope) <= 1e-9) {
+                localSlope = slope;
             }
+            let nextPrice = solvedPrice - err / localSlope;
+            if (isNaN(nextPrice) || !isFinite(nextPrice) || nextPrice <= 0) break;
+            solvedPrice = nextPrice;
         }
     }
 
@@ -6323,13 +7784,17 @@ function calculateCustomFlows(price, template, options = {}) {
 
     let isPure = options.isPureStandard === true;
 
-    let dp1Data = isPure ? null : getCustomInputData('dp1', price);
+    let isUpgradeCtx = (options.isUpgradeMode === true) || ((typeof window.isUpgradeDowngradeActive === 'function') && window.isUpgradeDowngradeActive() && !isPure);
 
-    let dp2Data = isPure ? null : getCustomInputData('dp2', price);
+    let skipOverrides = options._skipTableOverrides === true;
 
-    let addlData = isPure ? null : getCustomInputData('addl', price);
+    let dp1Data = (isPure || isUpgradeCtx) ? null : getCustomInputData('dp1', price);
 
-    let delivData = isPure ? null : getCustomInputData('deliv', price);
+    let dp2Data = (isPure || isUpgradeCtx) ? null : getCustomInputData('dp2', price);
+
+    let addlData = (isPure || isUpgradeCtx) ? null : getCustomInputData('addl', price);
+
+    let delivData = (isPure || isUpgradeCtx) ? null : getCustomInputData('deliv', price);
 
     let dp1 = dp1Data ? dp1Data.amount : null;
 
@@ -6347,7 +7812,201 @@ function calculateCustomFlows(price, template, options = {}) {
 
     
 
-    let overrides = isPure ? {} : (window.globalTableOverrides || {});
+    let overrides = (isPure || skipOverrides) ? {} : (window.globalTableOverrides || {});
+
+    if (!isPure && !skipOverrides) {
+        let hasAmountOverrides = Object.keys(overrides).some(k => overrides[k] && overrides[k].amount !== undefined);
+        let absorbMode = document.getElementById('table-edit-absorb-mode')?.value || 'auto';
+        let hasFixedToggleUI = Boolean(document.getElementById('fixed-inst-toggle')?.checked);
+        let hasIntraToggleUI = Boolean(
+            (document.getElementById('toggle-intra-year')?.checked) ||
+            (document.getElementById('toggle-70-30')?.checked)
+        );
+        if (hasAmountOverrides && (hasFixedToggleUI || hasIntraToggleUI || absorbMode !== 'auto')) {
+            let baseFlows = calculateCustomFlows(price, template, Object.assign({}, options, { _skipTableOverrides: true }));
+            let delivTpl = template.find(t => t.id === 'deliv' || (t.mergedIds && t.mergedIds.includes('deliv')) || (t.label && t.label.includes('Delivery') && !t.isMnt));
+            let delivMonthLoc = delivTpl ? delivTpl.months : (window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : 48);
+
+            let totalDelta = 0;
+            let msDelta = 0;
+            let deltaByYear = {};
+            let editedInstRows = [];
+
+            baseFlows.forEach(f => {
+                if (f.isMnt) return;
+                let ov = overrides[f.id];
+                if (!ov) return;
+                if (ov.date && ov.date !== f.date) {
+                    f.date = ov.date;
+                    let cDate = new Date(document.getElementById('contract-date').value);
+                    let pDate = new Date(f.date);
+                    let m = (pDate.getFullYear() - cDate.getFullYear()) * 12 + (pDate.getMonth() - cDate.getMonth());
+                    if (pDate.getDate() < cDate.getDate() && pDate.getDate() < 28) m--;
+                    f.months = Math.max(0, m);
+                }
+                if (ov.amount !== undefined) {
+                    let oldAmt = f.amount || 0;
+                    let newAmt = ov.isPct ? (price * (ov.amount / 100.0)) : ov.amount;
+                    let d = newAmt - oldAmt;
+                    totalDelta += d;
+                    if (f.isInst || f.isMerged) {
+                        let y = f._instYear || 1;
+                        deltaByYear[y] = (deltaByYear[y] || 0) + d;
+                        editedInstRows.push(f);
+                    } else {
+                        msDelta += d;
+                    }
+                    f.amount = newAmt;
+                    f.isFixedOverride = true;
+                    f._isManualTableOverride = true;
+                    if (ov.isPct) {
+                        f._exactFixedPct = ov.amount;
+                        f.exactPct = ov.amount / 100.0;
+                        f._isFixedCash = false;
+                        delete f._exactFixedVal;
+                    } else {
+                        f._exactFixedVal = ov.amount;
+                        f._isFixedCash = true;
+                        f.exactPct = price > 0 ? (newAmt / price) : 0;
+                        delete f._exactFixedPct;
+                    }
+                    if (f.isMerged) {
+                        let delivPart = f._delivPortionAmt !== undefined ? f._delivPortionAmt : (f._savedMergedDelivAmt || 0);
+                        f._instPortionAmt = Math.max(0, newAmt - delivPart);
+                    }
+                }
+                applyDiscountLogic(f);
+            });
+
+            if (Math.abs(totalDelta) > 0.005) {
+                let allInsts = baseFlows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+                let unlockedInsts = allInsts.filter(f => !f._isManualTableOverride && !f._isZeroShifted);
+                let intraScopeLoc = document.getElementById('intra-year-scope')?.value || 'all';
+                let intraValLoc = parseFloat(document.getElementById('intra-year-val')?.value);
+                let isLegacyLoc = Boolean(document.getElementById('toggle-70-30')?.checked);
+                if (isLegacyLoc && (!document.getElementById('toggle-intra-year')?.checked || isNaN(intraValLoc) || intraValLoc <= 0)) {
+                    intraScopeLoc = 'all';
+                }
+                let intraSpecRawLoc = document.getElementById('intra-specific-inst-ids')?.value || '';
+                let intraSpecLoc = intraSpecRawLoc ? intraSpecRawLoc.split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0) : [];
+                let intraSelYearsLoc = (intraScopeLoc === 'custom' && window.getIntraSelectedYears) ? window.getIntraSelectedYears() : [1, 2];
+
+                let isLightBalloonLoc = (f) => {
+                    if (!hasIntraToggleUI || !f) return false;
+                    let y = f._instYear || 1;
+                    let yg = allInsts.filter(x => x._instYear === y);
+                    let isBump = yg.length > 0 && (yg[yg.length - 1] === f);
+                    if (isBump) return false;
+                    if (intraScopeLoc === 'all') return true;
+                    if (intraScopeLoc === 'pre') return f.months <= delivMonthLoc;
+                    if (intraScopeLoc === 'post') return f.months > delivMonthLoc;
+                    if (intraScopeLoc === 'custom') return intraSelYearsLoc.includes(y);
+                    if (intraScopeLoc === 'specific_inst') return intraSpecLoc.includes(f._instNum);
+                    return false;
+                };
+
+                let absorbAcrossPool = (pool, amountToAdd, proportional = true) => {
+                    if (!pool || pool.length === 0 || Math.abs(amountToAdd) <= 0.001) return amountToAdd;
+                    let rem = amountToAdd;
+                    let active = pool.slice();
+                    for (let pass = 0; pass < 6 && Math.abs(rem) > 0.005 && active.length > 0; pass++) {
+                        let poolSum = active.reduce((s, a) => {
+                            let avail = a.isMerged ? (a._instPortionAmt !== undefined ? a._instPortionAmt : Math.max(0, (a.amount || 0) - (a._delivPortionAmt || a._savedMergedDelivAmt || 0))) : Math.max(0, a.amount || 0);
+                            return s + avail;
+                        }, 0);
+                        let nextActive = [];
+                        let nextRem = 0;
+                        active.forEach(a => {
+                            let delivPart = a.isMerged ? (a._delivPortionAmt !== undefined ? a._delivPortionAmt : (a._savedMergedDelivAmt || 0)) : 0;
+                            let curInst = a.isMerged ? (a._instPortionAmt !== undefined ? a._instPortionAmt : Math.max(0, (a.amount || 0) - delivPart)) : Math.max(0, a.amount || 0);
+                            let share = (proportional && poolSum > 0.01) ? (rem * (curInst / poolSum)) : (rem / active.length);
+                            let candInst = curInst + share;
+                            if (candInst < 0) {
+                                nextRem += candInst;
+                                curInst = 0;
+                            } else {
+                                curInst = candInst;
+                                nextActive.push(a);
+                            }
+                            if (a.isMerged) {
+                                a._instPortionAmt = curInst;
+                                a.amount = delivPart + curInst;
+                            } else {
+                                a.amount = curInst;
+                            }
+                            a.exactPct = price > 0 ? (a.amount / price) : 0;
+                            if (a.isFixedOverride) {
+                                if (a._exactFixedVal !== undefined && a._exactFixedPct === undefined) a._exactFixedVal = a.amount;
+                                else a._exactFixedPct = a.exactPct * 100;
+                            }
+                            applyDiscountLogic(a);
+                        });
+                        rem = nextRem;
+                        active = nextActive;
+                    }
+                    return rem;
+                };
+
+                let buildAutoPool = () => {
+                    let targetInstsPool = unlockedInsts.filter(f => f._isTargetInst && !isLightBalloonLoc(f));
+                    let nonFixedNonLight = unlockedInsts.filter(f => !f._isFixedInst && !isLightBalloonLoc(f));
+                    let nonFixedAll = unlockedInsts.filter(f => !f._isFixedInst);
+                    return { targetInstsPool, nonFixedNonLight, nonFixedAll, all: unlockedInsts };
+                };
+
+                let remLeft = -totalDelta;
+                if (absorbMode === 'all_unlocked') {
+                    remLeft = absorbAcrossPool(unlockedInsts, remLeft, false);
+                } else if (absorbMode === 'post_deliv') {
+                    let postPool = unlockedInsts.filter(f => f.months > delivMonthLoc);
+                    let postNonLight = postPool.filter(f => !isLightBalloonLoc(f));
+                    if (postNonLight.length > 0) remLeft = absorbAcrossPool(postNonLight, remLeft, true);
+                    if (Math.abs(remLeft) > 0.01 && postPool.length > 0) remLeft = absorbAcrossPool(postPool, remLeft, true);
+                    if (Math.abs(remLeft) > 0.01) remLeft = absorbAcrossPool(unlockedInsts, remLeft, true);
+                } else if (absorbMode === 'same_year_balloon') {
+                    let yearOverflow = 0;
+                    Object.keys(deltaByYear).forEach(yKey => {
+                        let dy = deltaByYear[yKey];
+                        if (Math.abs(dy) <= 0.005) return;
+                        let yNum = parseInt(yKey);
+                        let yUnlocked = unlockedInsts.filter(f => f._instYear === yNum);
+                        if (yUnlocked.length > 0) {
+                            let bump = yUnlocked[yUnlocked.length - 1];
+                            yearOverflow += absorbAcrossPool([bump], -dy, false);
+                        } else {
+                            yearOverflow += -dy;
+                        }
+                    });
+                    remLeft = -msDelta + yearOverflow;
+                    if (Math.abs(remLeft) > 0.01) {
+                        let pools = buildAutoPool();
+                        let p = pools.nonFixedNonLight.length > 0 ? pools.nonFixedNonLight : (pools.nonFixedAll.length > 0 ? pools.nonFixedAll : pools.all);
+                        remLeft = absorbAcrossPool(p, remLeft, true);
+                    }
+                } else {
+                    // auto: preserve pre-delivery Fixed Inst + post-delivery light quarters!
+                    let pools = buildAutoPool();
+                    let allEditsNotTargets = editedInstRows.every(r => !r._isTargetInst);
+                    let allEditsPreOrMs = editedInstRows.every(r => r.months <= delivMonthLoc);
+                    if (pools.targetInstsPool.length > 0 && allEditsNotTargets && allEditsPreOrMs) {
+                        remLeft = absorbAcrossPool(pools.targetInstsPool, remLeft, true);
+                    }
+                    if (Math.abs(remLeft) > 0.01 && pools.nonFixedNonLight.length > 0) {
+                        remLeft = absorbAcrossPool(pools.nonFixedNonLight, remLeft, true);
+                    }
+                    if (Math.abs(remLeft) > 0.01 && pools.nonFixedAll.length > 0) {
+                        remLeft = absorbAcrossPool(pools.nonFixedAll, remLeft, true);
+                    }
+                    if (Math.abs(remLeft) > 0.01) {
+                        remLeft = absorbAcrossPool(pools.all, remLeft, true);
+                    }
+                }
+            }
+
+            baseFlows._intraGuidance = baseFlows._intraGuidance || {};
+            return baseFlows;
+        }
+    }
 
     
 
@@ -6355,7 +8014,7 @@ function calculateCustomFlows(price, template, options = {}) {
 
         if (f.isMnt) {
 
-            f.amount = basePriceCache * (f.mntPct !== undefined ? f.mntPct : 0.04);
+            f.amount = (f._fixedMntAmt !== undefined && f._fixedMntAmt !== null) ? f._fixedMntAmt : (basePriceCache * (f.mntPct !== undefined ? f.mntPct : 0.04));
 
         } else {
 
@@ -6407,6 +8066,8 @@ function calculateCustomFlows(price, template, options = {}) {
 
                 f.isFixedOverride = true;
 
+                f._isManualTableOverride = true;
+
             } 
 
             // If milestone is melted in meltState (never zero merged installment rows!):
@@ -6439,6 +8100,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     }
 
+                } else if (isUpgradeCtx) {
+                    if (f._isFixedCash && f._exactFixedVal !== undefined) {
+                        f.amount = f._exactFixedVal;
+                    } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null) {
+                        f.amount = price * (f._exactFixedPct / 100);
+                    } else {
+                        f.amount = price * (f.defaultPct || 0);
+                        if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+                    }
                 } else {
 
                     f.amount = price * (f.defaultPct || 0);
@@ -6467,6 +8137,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     }
 
+                } else if (isUpgradeCtx) {
+                    if (f._isFixedCash && f._exactFixedVal !== undefined) {
+                        f.amount = f._exactFixedVal;
+                    } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null) {
+                        f.amount = price * (f._exactFixedPct / 100);
+                    } else {
+                        f.amount = price * (f.defaultPct || 0);
+                        if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+                    }
                 } else {
 
                     f.amount = price * (f.defaultPct || 0);
@@ -6495,6 +8174,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     }
 
+                } else if (isUpgradeCtx) {
+                    if (f._isFixedCash && f._exactFixedVal !== undefined) {
+                        f.amount = f._exactFixedVal;
+                    } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null) {
+                        f.amount = price * (f._exactFixedPct / 100);
+                    } else {
+                        f.amount = price * (f.defaultPct || 0);
+                        if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+                    }
                 } else {
 
                     f.amount = price * (f.defaultPct || 0);
@@ -6583,6 +8271,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     }
 
+                } else if (isUpgradeCtx) {
+                    if (f._isFixedCash && f._exactFixedVal !== undefined) {
+                        f.amount = f._exactFixedVal;
+                    } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null) {
+                        f.amount = price * (f._exactFixedPct / 100);
+                    } else {
+                        f.amount = price * (f.defaultPct || 0);
+                        if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+                    }
                 } else {
 
                     f.amount = price * (f.defaultPct || 0);
@@ -6602,11 +8299,27 @@ function calculateCustomFlows(price, template, options = {}) {
                 }
             }
 
+            else if (f.id === 'dp1_a' || f.id === 'dp1_b' || f.id === 'dp2_a' || f.id === 'dp2_b' || (f.isDP && !f.isInst && !f.isMerged)) {
+                if (f._mixedCashAdd !== undefined && f._mixedCashAdd > 0) {
+                    f.amount = (price * (f._mixedPctPart || 0)) + f._mixedCashAdd;
+                    f._exactFixedVal = f.amount;
+                    f._isFixedCash = true;
+                    delete f._exactFixedPct;
+                } else if (f._isFixedCash && f._exactFixedVal !== undefined) {
+                    f.amount = f._exactFixedVal;
+                } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null) {
+                    f.amount = price * (f._exactFixedPct / 100);
+                } else {
+                    f.amount = price * (f.defaultPct || 0);
+                    if (f.defaultPct) f._exactFixedPct = (f.defaultPct || 0) * 100;
+                }
+            }
+
             
 
             if (f.amount !== undefined) {
 
-                if (f.isMerged) remAmt -= (f._mergedDelivAmt || 0);
+                if (f.isMerged) remAmt -= (f.isFixedOverride ? (f.amount || 0) : (f._mergedDelivAmt || 0));
 
                 if (f.id === 'deliv' && !f.isMerged) remAmt -= f.amount;
 
@@ -6669,10 +8382,15 @@ function calculateCustomFlows(price, template, options = {}) {
     let allInstFlows = flows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
 
     let _durY = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let _profYr = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let _isMinusOneYr = Boolean((_profYr && _profYr.instCountMinusOne) || currentProject === 'Perla')
+        && instsPerYear === 4 && allInstFlows.length === (_durY * 4 - 1);
     allInstFlows.forEach((f, idx) => {
 
         let _hasCustomFirst = !!(document.getElementById('first-inst-date')?.value);
-        if (currentProject === 'Perla' && instsPerYear === 4 && !_hasCustomFirst && typeof f.months === 'number' && !isNaN(f.months)) {
+        if (_isMinusOneYr) {
+            f._instYear = Math.min(_durY, Math.floor((idx + 1) / 4) + 1);
+        } else if (currentProject === 'Perla' && instsPerYear === 4 && !_hasCustomFirst && typeof f.months === 'number' && !isNaN(f.months)) {
             f._instYear = Math.min(_durY, Math.max(1, Math.ceil(f.months / 12)));
         } else {
             f._instYear = Math.floor(idx / instsPerYear) + 1;
@@ -6701,21 +8419,18 @@ function calculateCustomFlows(price, template, options = {}) {
     let multiYearsData = (typeof window.getFixedMultiYearsValues === 'function') ? window.getFixedMultiYearsValues() : {};
     let hasMultiYears = Object.keys(multiYearsData).some(k => multiYearsData[k] && multiYearsData[k].val > 0);
 
-    let hasFixedInst = isFixedInst && (
+    let activeExtraRulesCalc = (isFixedInst && typeof window.getActiveExtraFixedRules === 'function') ? window.getActiveExtraFixedRules() : [];
+    let hasPrimaryFixedRuleCalc = isFixedInst && (
         (fixedInstScope === 'split_pre_post' && ((!isNaN(fixedPreVal) && fixedPreVal > 0) || (!isNaN(fixedPostVal) && fixedPostVal > 0))) ||
         (fixedInstScope === 'by_years_multi' && hasMultiYears) ||
         (fixedInstVal > 0)
     );
+    let hasFixedInst = hasPrimaryFixedRuleCalc || (isFixedInst && activeExtraRulesCalc.length > 0);
 
     
 
     let delivFlowTpl = template.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
-    let delivMonth = delivFlowTpl ? delivFlowTpl.months : (
-        (currentProject === 'Sky Ridge') ? 6 :
-        ((currentProject === 'ORB') ? 51 :
-        ((currentProject === 'Zomra') ? 37 :
-        ((currentProject === 'Perla') ? 51 : 48)))
-    );
+    let delivMonth = delivFlowTpl ? delivFlowTpl.months : window.getProjectDelivMonth(currentProject);
 
     let preInsts = dynamicInsts.filter(f => f.months <= delivMonth);
 
@@ -6731,7 +8446,11 @@ function calculateCustomFlows(price, template, options = {}) {
 
     let remPct = price > 0 ? (remAmt / price) * 100 : 0;
 
-    let standardMilestonesPct = (currentProject === 'Zomra') ? (template.some(t => t.id === 'deliv' || (t.mergedIds && t.mergedIds.includes('deliv'))) ? 15.0 : 10.0) : 10.0;
+    let profDyn = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let hasDelivTplC = template.some(t => t.id === 'deliv' || (t.mergedIds && t.mergedIds.includes('deliv')));
+    let standardMilestonesPct = profDyn
+        ? ((profDyn.dp1Pct || 0) + (profDyn.hasDp2 ? (profDyn.dp2Pct || 0) : 0) + (profDyn.hasAddl ? (profDyn.addlPct || 0) : 0) + (hasDelivTplC ? (profDyn.delivPct || 0) : 0)) * 100
+        : ((currentProject === 'Zomra') ? (hasDelivTplC ? 15.0 : 10.0) : 10.0);
 
     let standardBaselinePool = 100.0 - standardMilestonesPct;
 
@@ -6825,6 +8544,459 @@ function calculateCustomFlows(price, template, options = {}) {
 
 
 
+    let intraGuidanceInfo = {
+        active: hasIntraYearShift,
+        scope: intraScope,
+        type: intraType,
+        val: intraValRaw,
+        freqMonths: freqMonths,
+        instsPerYear: instsPerYear,
+        regularAmt: 0,
+        bumpAmt: 0,
+        yearTotal: 0,
+        warning: null
+    };
+
+    if (!isPure && hasFixedInst && activeExtraRulesCalc.length > 0) {
+        // === Unified Multi-Rule Fixed Installment Engine (Exact Per-Rule Shortfall Conservation) ===
+        let multiRules = [];
+        let makeScopeMatcher = (sc, sYrs, sInsts) => (f) => {
+            if (sc === 'all') return true;
+            if (sc === 'pre') return f.months <= delivMonth;
+            if (sc === 'post') return f.months > delivMonth;
+            if (sc === 'custom') return (sYrs || []).includes(f._instYear);
+            if (sc === 'specific_inst') return (sInsts || []).includes(f._instNum);
+            if (sc === 'split_pre_post') {
+                if (f.months <= delivMonth && !isNaN(fixedPreVal) && fixedPreVal > 0) return true;
+                if (f.months > delivMonth && !isNaN(fixedPostVal) && fixedPostVal > 0) return true;
+                return false;
+            }
+            if (sc === 'by_years_multi') {
+                return !!(multiYearsData[f._instYear] && multiYearsData[f._instYear].val > 0);
+            }
+            return false;
+        };
+
+        if (hasPrimaryFixedRuleCalc) {
+            let r1TargetMode = document.getElementById('fixed-inst-target-mode')?.value || 'all_remaining';
+            multiRules.push({
+                label: 'القاعدة #1',
+                scope: fixedInstScope,
+                val: fixedInstVal,
+                type: fixedInstType,
+                selectedYears: fixedSelectedYears.slice(),
+                selectedInsts: fixedSelectedInsts.slice(),
+                targetMode: r1TargetMode,
+                targetYears: (r1TargetMode === 'specific_years' && window.getFixedTargetYears) ? window.getFixedTargetYears() : [],
+                targetInsts: (r1TargetMode === 'specific_insts' && window.getFixedTargetInsts) ? window.getFixedTargetInsts() : [],
+                singleTargetInst: (r1TargetMode === 'single_inst' && window.getFixedSingleTargetInst) ? window.getFixedSingleTargetInst() : 8,
+                targetMilestoneIds: (r1TargetMode === 'specific_milestones' && window.getFixedTargetMilestones) ? window.getFixedTargetMilestones() : [],
+                matchesScope: makeScopeMatcher(fixedInstScope, fixedSelectedYears, fixedSelectedInsts),
+                getAmt: (f) => getFlowFixedAmt(f),
+                isCash: (f) => {
+                    if (fixedInstScope === 'split_pre_post') {
+                        return (f.months <= delivMonth) ? (fixedPreType === 'amt') : (fixedPostType === 'amt');
+                    }
+                    if (fixedInstScope === 'by_years_multi') {
+                        let my = multiYearsData[f._instYear];
+                        return !(my && my.type === 'pct');
+                    }
+                    return (fixedInstType !== 'pct');
+                },
+                getPctVal: (f) => {
+                    if (fixedInstScope === 'split_pre_post') {
+                        return (f.months <= delivMonth) ? fixedPreVal : fixedPostVal;
+                    }
+                    if (fixedInstScope === 'by_years_multi') {
+                        let my = multiYearsData[f._instYear];
+                        return my ? my.val : 0;
+                    }
+                    return fixedInstVal;
+                }
+            });
+        }
+
+        activeExtraRulesCalc.forEach((er, eIdx) => {
+            let erVal = parseFloat(er.val) || 0;
+            if (erVal <= 0) return;
+            let erScope = er.scope || 'custom';
+            let erType = er.type || 'amt';
+            let erSelYrs = Array.isArray(er.selectedYears) ? er.selectedYears.map(Number).filter(n => !isNaN(n)) : [];
+            let erSelInsts = Array.isArray(er.selectedInsts) ? er.selectedInsts.map(Number).filter(n => !isNaN(n)) : [];
+            let erTargetMode = er.targetMode || 'all_remaining';
+            let erTgtYrs = Array.isArray(er.targetYears) ? er.targetYears.map(Number).filter(n => !isNaN(n)) : [];
+            let erTgtInsts = Array.isArray(er.targetInsts) ? er.targetInsts.map(Number).filter(n => !isNaN(n)) : [];
+            let erSingleTgt = parseInt(er.singleTargetInst) || (dynamicInsts.length > 0 ? dynamicInsts[dynamicInsts.length - 1]._instNum : 1);
+            let erTgtMs = Array.isArray(er.targetMilestones) ? er.targetMilestones.map(String) : [];
+
+            multiRules.push({
+                label: `القاعدة #${eIdx + 2}`,
+                scope: erScope,
+                val: erVal,
+                type: erType,
+                selectedYears: erSelYrs,
+                selectedInsts: erSelInsts,
+                targetMode: erTargetMode,
+                targetYears: erTgtYrs,
+                targetInsts: erTgtInsts,
+                singleTargetInst: erSingleTgt,
+                targetMilestoneIds: erTgtMs,
+                matchesScope: makeScopeMatcher(erScope, erSelYrs, erSelInsts),
+                getAmt: () => (erType === 'pct') ? (price * (erVal / 100)) : erVal,
+                isCash: () => (erType !== 'pct'),
+                getPctVal: () => erVal
+            });
+        });
+
+        // Ensure Delivery flow exists if ANY rule targets delivery_milestone
+        let anyDelivRule = multiRules.some(r => r.targetMode === 'delivery_milestone');
+        let findDelivFlowMulti = () => flows.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
+        if (anyDelivRule && !findDelivFlowMulti()) {
+            let cdStrM = document.getElementById('contract-date')?.value || formatDate(new Date());
+            let dDateStrM = formatDate(addMonths(cdStrM, delivMonth));
+            flows.push({ id: 'deliv', label: 'Delivery Payment', date: dDateStrM, months: delivMonth, isDP: true, defaultPct: 0, exactPct: 0, amount: 0 });
+        }
+        let delivFlowMulti = findDelivFlowMulti();
+
+        // Pass 1: Disjoint Fixed Claiming (each rule skips flows already claimed or explicitly targeted by itself)
+        let claimedFixedSet = new Set();
+        let flowFixedMeta = new Map();
+        multiRules.forEach((r, rIdx) => {
+            let ownExplicitTargets = [];
+            if (r.targetMode === 'single_inst') {
+                ownExplicitTargets = dynamicInsts.filter(f => f._instNum === r.singleTargetInst);
+            } else if (r.targetMode === 'specific_insts') {
+                ownExplicitTargets = dynamicInsts.filter(f => r.targetInsts.includes(f._instNum));
+            } else if (r.targetMode === 'specific_years') {
+                ownExplicitTargets = dynamicInsts.filter(f => r.targetYears.includes(f._instYear));
+            }
+            r.fixedFlows = dynamicInsts.filter(f => r.matchesScope(f) && !claimedFixedSet.has(f) && !ownExplicitTargets.includes(f));
+            r.fixedFlows.forEach(f => {
+                claimedFixedSet.add(f);
+                flowFixedMeta.set(f, {
+                    ruleIdx: rIdx,
+                    amt: r.getAmt(f),
+                    isCash: r.isCash(f),
+                    pctVal: r.getPctVal(f)
+                });
+            });
+        });
+
+        // Pass 2: Initialize working amounts to exact baseline cash conservation
+        let normalBaseInstAmtM = nTotal > 0 ? (remAmt / nTotal) : 0;
+        let instWorkingAmt = new Map();
+        dynamicInsts.forEach(f => instWorkingAmt.set(f, normalBaseInstAmtM));
+        let milestoneDeltaMap = new Map();
+        let balloonDeltaMap = new Map();
+        let allTargetInstSet = new Set();
+        let allTargetMsSet = new Set();
+        let allTargetDelivSet = new Set();
+        let rulesSummary = [];
+        let targetModeLabelMap = {
+            all_remaining: 'توزيع على باقي الأقساط',
+            annual_balloon: 'دفعة في نهاية كل سنة (Year-End Balloon)',
+            single_inst: 'قسط واحد محدد',
+            specific_insts: 'أقساط محددة',
+            specific_years: 'سنوات محددة',
+            delivery_milestone: 'دفعة الاستلام (Delivery)',
+            specific_milestones: 'المقدمات / الدفعات المحددة'
+        };
+
+        // Pass 3: Per-Rule Shortfall Carry (Strict sum(delta) === 0 per rule)
+        multiRules.forEach((r) => {
+            if (!r.fixedFlows || r.fixedFlows.length === 0) {
+                rulesSummary.push({ label: r.label, nFixed: 0, fixedAmt: 0, shortfall: 0, targetDesc: targetModeLabelMap[r.targetMode] || r.targetMode });
+                return;
+            }
+            let rShortfall = 0;
+            let sampleAmt = 0;
+            r.fixedFlows.forEach((f, idx) => {
+                let meta = flowFixedMeta.get(f);
+                let baseF = normalBaseInstAmtM;
+                let fixF = meta.amt;
+                if (idx === 0) sampleAmt = fixF;
+                instWorkingAmt.set(f, fixF);
+                rShortfall += (baseF - fixF);
+            });
+
+            let targetDesc = targetModeLabelMap[r.targetMode] || r.targetMode;
+            if (r.targetMode === 'delivery_milestone' && delivFlowMulti) {
+                milestoneDeltaMap.set(delivFlowMulti, (milestoneDeltaMap.get(delivFlowMulti) || 0) + rShortfall);
+                allTargetDelivSet.add(delivFlowMulti);
+            } else if (r.targetMode === 'specific_milestones') {
+                let msTargets = flows.filter(f => !f.isMnt && (r.targetMilestoneIds.includes(f.id) || (f.mergedIds && f.mergedIds.some(mid => r.targetMilestoneIds.includes(mid)))));
+                if (msTargets.length === 0 && delivFlowMulti) msTargets = [delivFlowMulti];
+                if (msTargets.length > 0) {
+                    let perMs = rShortfall / msTargets.length;
+                    msTargets.forEach(mf => {
+                        milestoneDeltaMap.set(mf, (milestoneDeltaMap.get(mf) || 0) + perMs);
+                        allTargetMsSet.add(mf);
+                    });
+                } else {
+                    let remTargets = dynamicInsts.filter(f => !claimedFixedSet.has(f));
+                    if (remTargets.length > 0) {
+                        let perInst = rShortfall / remTargets.length;
+                        remTargets.forEach(tf => { instWorkingAmt.set(tf, instWorkingAmt.get(tf) + perInst); allTargetInstSet.add(tf); });
+                    }
+                }
+            } else if (r.targetMode === 'annual_balloon') {
+                let byYear = new Map();
+                r.fixedFlows.forEach(f => {
+                    let y = f._instYear || 1;
+                    let sf = normalBaseInstAmtM - flowFixedMeta.get(f).amt;
+                    byYear.set(y, (byYear.get(y) || 0) + sf);
+                });
+                byYear.forEach((sfY, y) => {
+                    let yearInsts = dynamicInsts.filter(x => x._instYear === y);
+                    if (yearInsts.length > 0) {
+                        let lastInst = yearInsts[yearInsts.length - 1];
+                        balloonDeltaMap.set(lastInst, (balloonDeltaMap.get(lastInst) || 0) + sfY);
+                    }
+                });
+            } else if (r.targetMode === 'single_inst') {
+                let t = dynamicInsts.find(f => f._instNum === r.singleTargetInst && !claimedFixedSet.has(f))
+                     || dynamicInsts.find(f => f._instNum === r.singleTargetInst)
+                     || dynamicInsts.find(f => !claimedFixedSet.has(f));
+                if (t) {
+                    instWorkingAmt.set(t, instWorkingAmt.get(t) + rShortfall);
+                    if (!claimedFixedSet.has(t)) allTargetInstSet.add(t);
+                    targetDesc = `قسط رقم ${t._instNum}`;
+                }
+            } else if (r.targetMode === 'specific_insts') {
+                let tList = dynamicInsts.filter(f => r.targetInsts.includes(f._instNum) && !claimedFixedSet.has(f));
+                if (tList.length === 0) tList = dynamicInsts.filter(f => !claimedFixedSet.has(f));
+                if (tList.length > 0) {
+                    let perT = rShortfall / tList.length;
+                    tList.forEach(tf => { instWorkingAmt.set(tf, instWorkingAmt.get(tf) + perT); allTargetInstSet.add(tf); });
+                    targetDesc = `أقساط (${tList.map(x => x._instNum).join(', ')})`;
+                } else if (delivFlowMulti) {
+                    milestoneDeltaMap.set(delivFlowMulti, (milestoneDeltaMap.get(delivFlowMulti) || 0) + rShortfall);
+                    allTargetDelivSet.add(delivFlowMulti);
+                }
+            } else if (r.targetMode === 'specific_years') {
+                let tList = dynamicInsts.filter(f => r.targetYears.includes(f._instYear) && !claimedFixedSet.has(f));
+                if (tList.length === 0) tList = dynamicInsts.filter(f => !claimedFixedSet.has(f));
+                if (tList.length > 0) {
+                    let perT = rShortfall / tList.length;
+                    tList.forEach(tf => { instWorkingAmt.set(tf, instWorkingAmt.get(tf) + perT); allTargetInstSet.add(tf); });
+                    targetDesc = `سنوات (${r.targetYears.join(', ')})`;
+                } else if (delivFlowMulti) {
+                    milestoneDeltaMap.set(delivFlowMulti, (milestoneDeltaMap.get(delivFlowMulti) || 0) + rShortfall);
+                    allTargetDelivSet.add(delivFlowMulti);
+                }
+            } else {
+                // all_remaining
+                let tList = dynamicInsts.filter(f => !claimedFixedSet.has(f));
+                if (tList.length > 0) {
+                    let perT = rShortfall / tList.length;
+                    tList.forEach(tf => { instWorkingAmt.set(tf, instWorkingAmt.get(tf) + perT); allTargetInstSet.add(tf); });
+                } else if (delivFlowMulti) {
+                    milestoneDeltaMap.set(delivFlowMulti, (milestoneDeltaMap.get(delivFlowMulti) || 0) + rShortfall);
+                    allTargetDelivSet.add(delivFlowMulti);
+                }
+            }
+
+            rulesSummary.push({
+                label: r.label,
+                nFixed: r.fixedFlows.length,
+                fixedAmt: sampleAmt,
+                shortfall: rShortfall,
+                targetDesc: targetDesc,
+                scope: r.scope,
+                targetMode: r.targetMode
+            });
+        });
+
+        // Pass 4: Apply computed amounts, flags & NPV discounting
+        let preCashM = 0;
+        let postCashM = 0;
+        let mAccumWithheld = 0;
+        let mInstIndex = 0;
+        flows.forEach(f => {
+            if (milestoneDeltaMap.has(f) && Math.abs(milestoneDeltaMap.get(f)) > 1e-9) {
+                let mDelta = milestoneDeltaMap.get(f);
+                if (f.isMerged) {
+                    let baseDelivM = (f._mergedDelivAmt !== undefined && f._mergedDelivAmt !== null) ? f._mergedDelivAmt : (price * (f._delivDefaultPct || 0));
+                    let augDelivM = Math.max(0, baseDelivM + mDelta);
+                    f._mergedDelivAmt = augDelivM;
+                    f._savedMergedDelivAmt = augDelivM;
+                    f._delivPortionAmt = augDelivM;
+                    delete f._exactMergedDelivPct;
+                    delete f._exactFixedPct;
+                    f._isTargetDeliv = true;
+                    if (allTargetMsSet.has(f)) f._isTargetMilestone = true;
+                } else {
+                    f.amount = Math.max(0, (f.amount || 0) + mDelta);
+                    if (allTargetMsSet.has(f)) f._isTargetMilestone = true;
+                    if (allTargetDelivSet.has(f) || f.id === 'deliv') f._isTargetDeliv = true;
+                    f._isFixedCash = true;
+                    f._exactFixedVal = f.amount;
+                    delete f._exactFixedPct;
+                    f.exactPct = price > 0 ? (f.amount / price) : 0;
+                }
+            }
+
+            if ((f.isInst || f.isMerged) && !f.isFixedOverride) {
+                let isFixed = claimedFixedSet.has(f);
+                let isTarget = !isFixed && allTargetInstSet.has(f);
+                let isNeutral = !isFixed && !isTarget;
+                f._isFixedInst = isFixed;
+                f._isTargetInst = isTarget;
+                f._isNeutralInst = isNeutral;
+
+                let baseInstAmt = instWorkingAmt.has(f) ? instWorkingAmt.get(f) : normalBaseInstAmtM;
+                if (isFixed) {
+                    let meta = flowFixedMeta.get(f);
+                    f._isFixedCash = meta.isCash;
+                    f._isFixedPct = !meta.isCash;
+                    if (meta.isCash || f.isMerged) {
+                        f._exactFixedVal = meta.amt;
+                        delete f._exactFixedPct;
+                    } else {
+                        f._exactFixedPct = meta.pctVal;
+                    }
+                    f.isFixedOverride = true;
+                } else {
+                    f.isFixedOverride = false;
+                }
+
+                if (balloonDeltaMap.has(f) && Math.abs(balloonDeltaMap.get(f)) > 1e-9) {
+                    let bDelta = balloonDeltaMap.get(f);
+                    baseInstAmt = Math.max(0, baseInstAmt + bDelta);
+                    f._isYearEndBalloon = true;
+                    f._balloonPortionAmt = bDelta;
+                }
+
+                let currentInstAmt = baseInstAmt;
+                let applyShiftM = hasIntraYearShift && !isFixed && !f._isYearEndBalloon;
+                let intraSpecRawM = document.getElementById('intra-specific-inst-ids')?.value || '';
+                let intraSpecIdsM = intraSpecRawM ? intraSpecRawM.split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0) : [];
+                let yrGrpM = dynamicInsts.filter(x => x._instYear === f._instYear);
+                let isBumpM = (yrGrpM[yrGrpM.length - 1] === f);
+                if (intraScope === 'pre' && f.months > delivMonth) applyShiftM = false;
+                if (intraScope === 'post' && f.months <= delivMonth) applyShiftM = false;
+                if (intraScope === 'custom') {
+                    let selYrsM = window.getIntraSelectedYears ? window.getIntraSelectedYears() : [1, 2];
+                    if (!selYrsM.includes(f._instYear)) applyShiftM = false;
+                }
+                if (intraScope === 'specific_inst') {
+                    let yrHasSelM = yrGrpM.some(x => intraSpecIdsM.includes(x._instNum));
+                    if (!intraSpecIdsM.includes(f._instNum) && !(isBumpM && yrHasSelM)) applyShiftM = false;
+                }
+                if (applyShiftM) {
+                    let yrCntM = Math.max(1, yrGrpM.length);
+                    let isLastM = (mInstIndex === dynamicInsts.length - 1);
+                    let cycTotM = baseInstAmt * yrCntM;
+                    let regCntM = Math.max(1, yrCntM - 1);
+                    let lightM = (intraType === 'pct') ? baseInstAmt * (intraValRaw / 100) : intraValRaw;
+                    if (intraType !== 'pct' && regCntM > 0 && lightM >= cycTotM / regCntM) {
+                        intraGuidanceInfo.warning = `القسط المدخل (${Math.round(lightM).toLocaleString()} ج.م) أكبر من المتاح لكل فترة (${Math.round(cycTotM / regCntM).toLocaleString()} ج.م)`;
+                        lightM = (yrCntM > 1) ? (cycTotM / regCntM) * 0.99 : cycTotM;
+                    }
+                    if (isBumpM || isLastM) {
+                        currentInstAmt = baseInstAmt + mAccumWithheld;
+                        mAccumWithheld = 0;
+                        if (intraGuidanceInfo.bumpAmt === 0) { intraGuidanceInfo.bumpAmt = currentInstAmt; intraGuidanceInfo.yearTotal = cycTotM; }
+                    } else {
+                        currentInstAmt = lightM;
+                        if (intraType === 'amt') f._exactFixedVal = intraValRaw;
+                        mAccumWithheld += (baseInstAmt - lightM);
+                        if (intraGuidanceInfo.regularAmt === 0) intraGuidanceInfo.regularAmt = lightM;
+                    }
+                }
+
+                f.amount = (f._mergedDelivAmt || 0) + currentInstAmt;
+                f._instPortionAmt = currentInstAmt;
+                f._delivPortionAmt = f._mergedDelivAmt || 0;
+                if (f.isMerged && f._mergedDelivAmt !== undefined) f._savedMergedDelivAmt = f._mergedDelivAmt;
+                if (f.months <= delivMonth) preCashM += currentInstAmt; else postCashM += currentInstAmt;
+                mInstIndex++;
+            } else if ((f.isInst || f.isMerged) && f.isFixedOverride) {
+                mInstIndex++;
+            }
+
+            delete f._mergedDelivAmt;
+            applyDiscountLogic(f);
+        });
+
+        // Precision penny balance so sum(nonMnt) === price strictly
+        let nonMntMulti = flows.filter(f => !f.isMnt);
+        let sumMulti = nonMntMulti.reduce((s, f) => s + (f.amount || 0), 0);
+        let diffMulti = price - sumMulti;
+        if (Math.abs(diffMulti) > 0.005) {
+            let balInsts = Array.from(allTargetInstSet);
+            if (balInsts.length > 0) {
+                let perB = diffMulti / balInsts.length;
+                balInsts.forEach(inst => {
+                    inst.amount = Math.max(0, (inst.amount || 0) + perB);
+                    if (inst.isMerged) inst._instPortionAmt = Math.max(0, (inst._instPortionAmt || 0) + perB);
+                    applyDiscountLogic(inst);
+                });
+            } else if (allTargetMsSet.size > 0) {
+                let msArr = Array.from(allTargetMsSet);
+                let perB = diffMulti / msArr.length;
+                msArr.forEach(mf => {
+                    if (mf.isMerged) {
+                        mf._delivPortionAmt = Math.max(0, (mf._delivPortionAmt || 0) + perB);
+                        mf._savedMergedDelivAmt = mf._delivPortionAmt;
+                        mf.amount = (mf._instPortionAmt || 0) + mf._delivPortionAmt;
+                    } else {
+                        mf.amount = Math.max(0, (mf.amount || 0) + perB);
+                        mf._exactFixedVal = mf.amount;
+                    }
+                    applyDiscountLogic(mf);
+                });
+            } else if (delivFlowMulti && anyDelivRule) {
+                if (delivFlowMulti.isMerged) {
+                    delivFlowMulti._delivPortionAmt = Math.max(0, (delivFlowMulti._delivPortionAmt || 0) + diffMulti);
+                    delivFlowMulti._savedMergedDelivAmt = delivFlowMulti._delivPortionAmt;
+                    delivFlowMulti.amount = (delivFlowMulti._instPortionAmt || 0) + delivFlowMulti._delivPortionAmt;
+                } else {
+                    delivFlowMulti.amount = Math.max(0, (delivFlowMulti.amount || 0) + diffMulti);
+                    delivFlowMulti._exactFixedVal = delivFlowMulti.amount;
+                }
+                applyDiscountLogic(delivFlowMulti);
+            }
+        }
+
+        actualPrePct = price > 0 ? (preCashM / price) * 100 : 0;
+        actualPostPct = price > 0 ? (postCashM / price) * 100 : 0;
+        let totFixedCashM = Array.from(claimedFixedSet).reduce((s, f) => s + (flowFixedMeta.get(f)?.amt || 0), 0);
+        let totShortfallM = rulesSummary.reduce((s, x) => s + (x.shortfall || 0), 0);
+        flows._distInfo = { remPct, actualPrePct, actualPostPct, mode: 'custom', nPre, nPost };
+        flows._fixedGuidance = {
+            isFixedInst: true,
+            hasFixedInst: true,
+            scope: 'multi_rules',
+            val: fixedInstVal,
+            type: fixedInstType,
+            fixedAmt: fixedAmt,
+            nFixed: claimedFixedSet.size,
+            nTarget: allTargetInstSet.size,
+            nNeutral: Math.max(0, dynamicInsts.length - claimedFixedSet.size - allTargetInstSet.size),
+            fixedSelectedYears,
+            fixedSelectedInsts,
+            targetMode: 'multi_rules',
+            targetYears: [],
+            targetInsts: [],
+            singleTargetInst: 0,
+            targetIsDelivery: anyDelivRule,
+            totalFixedCash: totFixedCashM,
+            normalBaseInstAmt: normalBaseInstAmtM,
+            totalShortfall: totShortfallM,
+            amtPerTarget: allTargetInstSet.size > 0 ? (Array.from(allTargetInstSet).reduce((s, f) => s + (f._instPortionAmt !== undefined ? f._instPortionAmt : (f.amount || 0)), 0) / allTargetInstSet.size) : normalBaseInstAmtM,
+            amtPerNeutral: normalBaseInstAmtM,
+            price,
+            nPre,
+            nPost,
+            nTotal,
+            remAmt,
+            actualPrePct,
+            actualPostPct,
+            rulesSummary: rulesSummary
+        };
+    } else {
+
     let fixedTargetMode = document.getElementById('fixed-inst-target-mode')?.value || 'all_remaining';
 
     let targetYears = (fixedTargetMode === 'specific_years' && window.getFixedTargetYears) ? window.getFixedTargetYears() : [];
@@ -6837,9 +9009,9 @@ function calculateCustomFlows(price, template, options = {}) {
 
 
 
-    let fixedFlows = allInstFlows.filter(f => isFlowFixedInst(f));
+    let fixedFlows = dynamicInsts.filter(f => isFlowFixedInst(f));
 
-    let unfixedFlows = allInstFlows.filter(f => !isFlowFixedInst(f));
+    let unfixedFlows = dynamicInsts.filter(f => !isFlowFixedInst(f));
 
     let targetIsDelivery = (fixedTargetMode === 'delivery_milestone');
 
@@ -6870,16 +9042,16 @@ function calculateCustomFlows(price, template, options = {}) {
 
         } else if (fixedTargetMode === 'single_inst') {
 
-            targetFlows = allInstFlows.filter(f => f._instNum === singleTargetInst);
+            targetFlows = dynamicInsts.filter(f => f._instNum === singleTargetInst);
             if (targetFlows.length === 0 && unfixedFlows.length > 0) targetFlows = [unfixedFlows[0]];
 
         } else if (fixedTargetMode === 'specific_insts') {
 
-            targetFlows = allInstFlows.filter(f => targetInsts.includes(f._instNum));
+            targetFlows = dynamicInsts.filter(f => targetInsts.includes(f._instNum));
 
         } else if (fixedTargetMode === 'specific_years') {
 
-            targetFlows = allInstFlows.filter(f => targetYears.includes(f._instYear));
+            targetFlows = dynamicInsts.filter(f => targetYears.includes(f._instYear));
 
         } else {
 
@@ -6887,7 +9059,7 @@ function calculateCustomFlows(price, template, options = {}) {
 
             targetFlows = unfixedFlows;
             if (targetFlows.length === 0 && fixedInstScope === 'split_pre_post') {
-                targetFlows = allInstFlows.filter(f => f.months > delivMonth);
+                targetFlows = dynamicInsts.filter(f => f.months > delivMonth);
             }
 
         }
@@ -6907,7 +9079,7 @@ function calculateCustomFlows(price, template, options = {}) {
     let totalFixedCash = fixedFlows.reduce((sum, f) => sum + getFlowFixedAmt(f), 0);
 
     // In Excel NPV model: Neutral installments retain Price * defaultPct!
-    let neutralFlows = allInstFlows.filter(f => !fixedFlows.includes(f) && !targetFlows.includes(f));
+    let neutralFlows = dynamicInsts.filter(f => !fixedFlows.includes(f) && !targetFlows.includes(f));
     let getNeutralFlowAmt = (f) => {
         if (distMode !== 'auto' && nPre > 0 && nPost > 0 && instAmtPre > 0 && instAmtPost > 0) {
             return (f.months <= delivMonth) ? instAmtPre : instAmtPost;
@@ -7100,30 +9272,6 @@ function calculateCustomFlows(price, template, options = {}) {
 
     let accumulatedWithheld = 0;
 
-    let intraGuidanceInfo = {
-
-        active: hasIntraYearShift,
-
-        scope: intraScope,
-
-        type: intraType,
-
-        val: intraValRaw,
-
-        freqMonths: freqMonths,
-
-        instsPerYear: instsPerYear,
-
-        regularAmt: 0,
-
-        bumpAmt: 0,
-
-        yearTotal: 0,
-
-        warning: null
-
-    };
-
 
 
     let targetMsFlows = [];
@@ -7136,27 +9284,32 @@ function calculateCustomFlows(price, template, options = {}) {
 
         if (hasFixedInst && targetIsMilestones && targetMsFlows.includes(f)) {
             if (f.isMerged) {
-                let baseDeliv = price * (f._delivDefaultPct || 0.05);
+                let baseDeliv = (f._mergedDelivAmt !== undefined && f._mergedDelivAmt !== null) ? f._mergedDelivAmt : (price * (f._delivDefaultPct || 0));
                 let augmentedDeliv = Math.max(0, baseDeliv + msSharePerTarget);
                 f._mergedDelivAmt = augmentedDeliv;
                 f._savedMergedDelivAmt = augmentedDeliv;
                 f._delivPortionAmt = augmentedDeliv;
+                delete f._exactMergedDelivPct;
+                delete f._exactFixedPct;
                 f._isTargetDeliv = true;
                 f._isTargetMilestone = true;
             } else {
                 f.amount = Math.max(0, (f.amount || 0) + msSharePerTarget);
                 f._isTargetMilestone = true;
                 f._isFixedCash = true;
+                f._exactFixedVal = f.amount;
                 delete f._exactFixedPct;
-                f.exactPct = null;
+                f.exactPct = price > 0 ? (f.amount / price) : 0;
             }
         } else if (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt)) {
 
             if (hasFixedInst && targetIsDelivery) {
 
-                let baseDeliv = f.isMerged ? (price * (f._delivDefaultPct || 0.05)) : (price * 0.05);
+                let baseDeliv = f.isMerged
+                    ? ((f._mergedDelivAmt !== undefined && f._mergedDelivAmt !== null) ? f._mergedDelivAmt : (price * (f._delivDefaultPct || 0)))
+                    : (f.amount || 0);
 
-                let augmentedDeliv = baseDeliv + totalShortfall;
+                let augmentedDeliv = Math.max(0, baseDeliv + totalShortfall);
 
                 if (f.isMerged) {
 
@@ -7166,9 +9319,21 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     f._delivPortionAmt = augmentedDeliv;
 
+                    delete f._exactMergedDelivPct;
+
+                    delete f._exactFixedPct;
+
                 } else {
 
                     f.amount = augmentedDeliv;
+
+                    f._exactFixedVal = augmentedDeliv;
+
+                    f._isFixedCash = true;
+
+                    delete f._exactFixedPct;
+
+                    f.exactPct = price > 0 ? (augmentedDeliv / price) : 0;
 
                 }
 
@@ -7483,7 +9648,60 @@ function calculateCustomFlows(price, template, options = {}) {
 
     }
 
-    
+    }
+
+    // Over-constrained rebalance guard: when all installments are locked via overrides
+    // and the user edits a row (so total non-maintenance != price), rebalance across
+    // the other active non-edited installments so NPV/Discount/Price stay exact.
+    if (!isPure && dynamicInsts.length === 0) {
+        let activeZerosForGuard = (window.installmentShiftState && Array.isArray(window.installmentShiftState.zeroInsts))
+            ? window.installmentShiftState.zeroInsts : [];
+        let nonMntSumGuard = flows.filter(f => !f.isMnt).reduce((s, f) => s + (f.amount || 0), 0);
+        let guardImbalance = price - nonMntSumGuard;
+        if (Math.abs(guardImbalance) > 0.01) {
+            let instGuardList = flows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+            let isZeroedGuard = (f, idx) => f._isZeroShifted || activeZerosForGuard.includes(idx + 1);
+            let absorbers = instGuardList.filter((f, idx) => !isZeroedGuard(f, idx) && f.id !== window._lastEditedFlowId);
+            if (absorbers.length === 0) {
+                absorbers = instGuardList.filter((f, idx) => !isZeroedGuard(f, idx));
+            }
+            if (absorbers.length > 0) {
+                let remaining = guardImbalance;
+                let pool = absorbers.slice();
+                for (let pass = 0; pass < 5 && Math.abs(remaining) > 0.01 && pool.length > 0; pass++) {
+                    let poolSum = pool.reduce((s, a) => s + Math.max(0, a.amount || 0), 0);
+                    let nextPool = [];
+                    let nextRemaining = 0;
+                    pool.forEach(a => {
+                        let baseAmt = Math.max(0, a.amount || 0);
+                        let delta = poolSum > 0.01 ? (remaining * (baseAmt / poolSum)) : (remaining / pool.length);
+                        let candidate = baseAmt + delta;
+                        if (candidate < 0) {
+                            nextRemaining += candidate;
+                            a.amount = 0;
+                        } else {
+                            a.amount = candidate;
+                            nextPool.push(a);
+                        }
+                        if (a.isMerged) {
+                            let delivPart = a._mergedDelivAmt !== undefined ? a._mergedDelivAmt : (a._savedMergedDelivAmt || 0);
+                            a._instPortionAmt = Math.max(0, a.amount - delivPart);
+                        }
+                        a.exactPct = price > 0 ? (a.amount / price) : 0;
+                        if (a._exactFixedVal !== undefined && a._exactFixedPct === undefined) {
+                            a._exactFixedVal = a.amount;
+                        } else {
+                            a._exactFixedPct = a.exactPct * 100;
+                        }
+                        applyDiscountLogic(a);
+                    });
+                    remaining = nextRemaining;
+                    pool = nextPool;
+                }
+                flows._overConstrainedRebalanced = true;
+            }
+        }
+    }
 
         // Custom Installment Zero & Shift Execution
 
@@ -7517,6 +9735,8 @@ function calculateCustomFlows(price, template, options = {}) {
 
         let zeroLabels = [];
 
+        let zeroedAmtByFlow = new Map();
+
         
 
         zeros.forEach(num => {
@@ -7533,11 +9753,15 @@ function calculateCustomFlows(price, template, options = {}) {
 
                 zeroLabels.push(`قسط ${num}`);
 
+                let zAmt = 0;
+
                 if (f.isMerged) {
 
                     let delivAmt = f._savedMergedDelivAmt !== undefined ? f._savedMergedDelivAmt : (price * (f._delivDefaultPct || 0.05));
 
                     let instPortion = Math.max(0, (f.amount || 0) - delivAmt);
+
+                    zAmt = instPortion;
 
                     totalShiftedAmt += instPortion;
 
@@ -7549,17 +9773,21 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     f._delivPortionAmt = delivAmt;
 
-                    f.exactPct = (f._exactMergedDelivPct !== undefined && f._exactMergedDelivPct !== null) ? (f._exactMergedDelivPct / 100.0) : 0.05;
+                    f.exactPct = price > 0 ? (delivAmt / price) : (f._delivDefaultPct || 0.05);
 
                 } else {
 
-                    totalShiftedAmt += (f.amount || 0);
+                    zAmt = (f.amount || 0);
+
+                    totalShiftedAmt += zAmt;
 
                     f.amount = 0;
 
                     f.exactPct = 0.0;
 
                 }
+
+                zeroedAmtByFlow.set(f, zAmt);
 
                 applyDiscountLogic(f);
 
@@ -7572,16 +9800,54 @@ function calculateCustomFlows(price, template, options = {}) {
         if (totalShiftedAmt > 0) {
 
             let recipientFlows = [];
+            let intraSpecRawShift = document.getElementById('intra-specific-inst-ids')?.value || '';
+            let intraSpecIdsShift = intraSpecRawShift ? intraSpecRawShift.split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0) : [];
+            let intraSelYearsShift = (intraScope === 'custom' && window.getIntraSelectedYears) ? window.getIntraSelectedYears() : [1, 2];
+
+            let isLightBalloonQuarter = (f) => {
+                if (!hasIntraYearShift || !f) return false;
+                let y = f._instYear || 1;
+                let yg = instFlowsList.filter(x => x._instYear === y);
+                let isBump = yg.length > 0 && (yg[yg.length - 1] === f);
+                if (isBump) return false;
+                if (intraScope === 'all') return true;
+                if (intraScope === 'pre') return f.months <= delivMonth;
+                if (intraScope === 'post') return f.months > delivMonth;
+                if (intraScope === 'custom') return intraSelYearsShift.includes(y);
+                if (intraScope === 'specific_inst') return intraSpecIdsShift.includes(f._instNum);
+                return false;
+            };
 
             
 
             if (destMode === 'all') {
 
-                // ترحيل وتوزيع بالتساوي على جميع الأقساط المتبقية (قبل وبعد التصفير)
+                // ترحيل وتوزيع بالتساوي على جميع الأقساط المتبقية (مع حماية المثبت والخفيف)
 
-                recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1) && !f.isFixedOverride);
+                let allNonFixed = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1) && !f.isFixedOverride && !f._isManualTableOverride);
+                let nonLight = hasIntraYearShift ? allNonFixed.filter(f => !isLightBalloonQuarter(f)) : allNonFixed;
+                recipientFlows = nonLight.length > 0 ? nonLight : allNonFixed;
+
+            } else if (destMode === 'pre_deliv') {
+
+                // ترحيل حصري داخل أقساط قبل الاستلام دون المساس بأقساط بعد الاستلام
+
+                let preCands = instFlowsList.filter((f, idx) => f.months <= delivMonth && !zeros.includes(idx + 1) && !f._isManualTableOverride);
+                let preUnlocked = preCands.filter(f => !f._isFixedInst && !f.isFixedOverride && !isLightBalloonQuarter(f));
+                recipientFlows = preUnlocked.length > 0 ? preUnlocked : preCands;
+
+            } else if (destMode === 'post_deliv') {
+
+                // ترحيل حصري داخل أقساط بعد الاستلام (مع حماية الأقساط الخفيفة في البالون)
+
+                let postCands = instFlowsList.filter((f, idx) => f.months > delivMonth && !zeros.includes(idx + 1) && !f._isManualTableOverride);
+                let postUnlocked = postCands.filter(f => !f._isFixedInst && !f.isFixedOverride && !isLightBalloonQuarter(f));
+                if (postUnlocked.length === 0) postUnlocked = postCands.filter(f => !isLightBalloonQuarter(f));
+                recipientFlows = postUnlocked.length > 0 ? postUnlocked : postCands;
 
             } else if (destMode === 'specific' && targets.length > 0) {
+
+                // احترام الأقساط التي اختارها المستخدم صراحة حتى لو كان عليها تثبيت أو بالون
 
                 targets.forEach(num => {
 
@@ -7595,13 +9861,27 @@ function calculateCustomFlows(price, template, options = {}) {
 
                 });
 
+                if (recipientFlows.length === 0) {
+
+                    let maxZeroSpec = Math.max(...zeros);
+
+                    recipientFlows = instFlowsList.filter((f, idx) => (idx + 1) > maxZeroSpec && !zeros.includes(idx + 1) && !f.isFixedOverride);
+
+                }
+
+                if (recipientFlows.length === 0) {
+
+                    recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1) && !f.isFixedOverride);
+
+                }
+
             } else if (destMode === 'balloon') {
 
                 zeros.forEach(num => {
 
                     let zf = instFlowsList[num - 1];
                     let y = zf ? zf._instYear : Math.ceil(num / instsPerYear);
-                    let yearFlows = instFlowsList.filter((x, i) => x._instYear === y && !zeros.includes(i + 1));
+                    let yearFlows = instFlowsList.filter((x, i) => x._instYear === y && !zeros.includes(i + 1) && !x._isManualTableOverride);
                     let bf = yearFlows.length > 0 ? yearFlows[yearFlows.length - 1] : null;
                     if (bf && !recipientFlows.includes(bf)) {
                         recipientFlows.push(bf);
@@ -7613,7 +9893,13 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     let maxZero = Math.max(...zeros);
 
-                    recipientFlows = instFlowsList.filter((f, idx) => (idx + 1) > maxZero && !f.isFixedOverride);
+                    recipientFlows = instFlowsList.filter((f, idx) => (idx + 1) > maxZero && !zeros.includes(idx + 1) && !f.isFixedOverride);
+
+                }
+
+                if (recipientFlows.length === 0) {
+
+                    recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1) && !f.isFixedOverride);
 
                 }
 
@@ -7631,71 +9917,41 @@ function calculateCustomFlows(price, template, options = {}) {
 
                     if (zeros.includes(instNum)) return false;
 
-                    if (f.isFixedOverride) return false;
+                    if (f.isFixedOverride || f._isManualTableOverride) return false;
 
-                    
+                    if (isLightBalloonQuarter(f)) return false;
 
-                    // Protect light quarters in active intra-year balloon years
-
-                    if (hasIntraYearShift) {
-
-                        let y = Math.floor(idx / instsPerYear) + 1;
-
-                        let selectedYears = window.getIntraSelectedYears ? window.getIntraSelectedYears() : [1, 2];
-
-                        let isSelectedYear = (intraScope === 'all') || 
-
-                                             (intraScope === 'pre' && f.months <= delivMonth) || 
-
-                                             (intraScope === 'post' && f.months > delivMonth) ||
-
-                                             (intraScope === 'custom' && selectedYears.includes(y));
-
-                        let isBump = (idx % instsPerYear === instsPerYear - 1);
-
-                        if (isSelectedYear && !isBump) {
-
-                            return false; // Protected light installment (keep original)
-
-                        }
-
-                    }
-
-                    
-
-                    // Protect fixed installments
-
-                    if (hasFixedInst) {
-
-                        if (fixedInstScope === 'all') return false;
-
-                        if (fixedInstScope === 'pre' && f.months <= delivMonth) return false;
-
-                        if (fixedInstScope === 'post' && f.months > delivMonth) return false;
-
-                    }
-
-                    
+                    if (f._isFixedInst) return false;
 
                     return true;
 
                 });
 
-                
-
                 // Fallbacks if all subsequent are protected
 
                 if (recipientFlows.length === 0) {
 
-                    recipientFlows = instFlowsList.filter((f, idx) => (idx + 1) > maxZero && !zeros.includes(idx + 1));
+                    recipientFlows = instFlowsList.filter((f, idx) => (idx + 1) > maxZero && !zeros.includes(idx + 1) && !f.isFixedOverride && !f._isManualTableOverride);
 
                 }
 
                 if (recipientFlows.length === 0) {
 
-                    recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1));
+                    recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1) && !f.isFixedOverride && !f._isManualTableOverride);
 
                 }
+
+            }
+
+            if (recipientFlows.length === 0) {
+
+                recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1) && f.id !== window._lastEditedFlowId);
+
+            }
+
+            if (recipientFlows.length === 0) {
+
+                recipientFlows = instFlowsList.filter((f, idx) => !zeros.includes(idx + 1));
 
             }
 
@@ -7703,11 +9959,31 @@ function calculateCustomFlows(price, template, options = {}) {
 
             if (recipientFlows.length > 0) {
 
-                let addPerFlow = totalShiftedAmt / recipientFlows.length;
+                let shiftAddMap = new Map();
+                if (destMode === 'balloon') {
+                    zeros.forEach(num => {
+                        let zf = instFlowsList[num - 1];
+                        if (!zf) return;
+                        let zAmt = zeroedAmtByFlow.get(zf) || 0;
+                        if (zAmt <= 0) return;
+                        let y = zf._instYear || Math.ceil(num / instsPerYear);
+                        let yearFlows = instFlowsList.filter((x, i) => x._instYear === y && !zeros.includes(i + 1) && !x._isManualTableOverride);
+                        let bf = yearFlows.length > 0 ? yearFlows[yearFlows.length - 1] : recipientFlows[0];
+                        if (bf) {
+                            shiftAddMap.set(bf, (shiftAddMap.get(bf) || 0) + zAmt);
+                            if (!recipientFlows.includes(bf)) recipientFlows.push(bf);
+                        }
+                    });
+                    if (shiftAddMap.size === 0) {
+                        let addEach = totalShiftedAmt / recipientFlows.length;
+                        recipientFlows.forEach(rf => shiftAddMap.set(rf, addEach));
+                    }
+                } else {
+                    let addPerFlow = totalShiftedAmt / recipientFlows.length;
+                    recipientFlows.forEach(rf => shiftAddMap.set(rf, addPerFlow));
+                }
 
-                let targetNums = recipientFlows.map(rf => instFlowsList.indexOf(rf) + 1);
-
-                
+                let targetNums = Array.from(shiftAddMap.keys()).map(rf => instFlowsList.indexOf(rf) + 1);
 
                 zeros.forEach(num => {
 
@@ -7729,25 +10005,39 @@ function calculateCustomFlows(price, template, options = {}) {
 
                 });
 
-                
+                shiftAddMap.forEach((addAmt, f) => {
 
-                recipientFlows.forEach(f => {
+                    if (!addAmt || addAmt <= 0) return;
 
-                    f.amount = (f.amount || 0) + addPerFlow;
+                    f.amount = (f.amount || 0) + addAmt;
 
                     if (f.isMerged) {
 
-                        f._instPortionAmt = (f._instPortionAmt || 0) + addPerFlow;
+                        f._instPortionAmt = (f._instPortionAmt || 0) + addAmt;
 
                     }
 
                     f.exactPct = price > 0 ? (f.amount / price) : (f.defaultPct || 0);
 
+                    if (f._isYearEndBalloon) {
+                        f._balloonPortionAmt = (f._balloonPortionAmt || 0) + addAmt;
+                    } else if (f.isFixedOverride) {
+                        if (f.isMerged) {
+                            if (f._exactFixedVal !== undefined && f._exactFixedPct === undefined) {
+                                f._exactFixedVal = f._instPortionAmt;
+                            }
+                        } else if (f._exactFixedVal !== undefined && f._exactFixedPct === undefined) {
+                            f._exactFixedVal = f.amount;
+                        } else {
+                            f._exactFixedPct = f.exactPct * 100;
+                        }
+                    }
+
                     f._isShiftTarget = true;
 
                     f._shiftedFrom = zeroLabels.join('، ');
 
-                    f._addedShiftAmt = (f._addedShiftAmt || 0) + addPerFlow;
+                    f._addedShiftAmt = (f._addedShiftAmt || 0) + addAmt;
 
                     applyDiscountLogic(f);
 
@@ -7781,7 +10071,7 @@ function reconcileIntegerInstallments(flows, targetTotalPrice) {
 
     let sumNonInst = 0;
     nonInstFlows.forEach(f => {
-        if (f._isTargetMilestone) {
+        if (f._isTargetMilestone || f._isTargetDeliv) {
             f.amount = Math.round(f.amount || 0);
         } else if (f._exactFixedVal !== undefined && f._exactFixedVal > 0) {
             f.amount = Math.round(f._exactFixedVal);
@@ -7872,56 +10162,7 @@ function reconcileIntegerInstallments(flows, targetTotalPrice) {
 
     let targetIsDelivFlow = flows.some(f => f._isTargetDeliv);
     let targetIsMsFlows = flows.filter(f => f._isTargetMilestone);
-    if (targetIsMsFlows.length > 0) {
-        let addEach = Math.trunc(remForDyn / targetIsMsFlows.length);
-        let remExtra = remForDyn - (addEach * targetIsMsFlows.length);
-        targetIsMsFlows.forEach((f, idx) => {
-            let add = addEach + (idx === 0 ? remExtra : 0);
-            if (f.isMerged) {
-                f._delivPortionAmt = Math.max(0, (f._delivPortionAmt || 0) + add);
-                f.amount = (f._instPortionAmt || 0) + f._delivPortionAmt;
-            } else {
-                f.amount = Math.max(0, (f.amount || 0) + add);
-            }
-        });
-        remForDyn = 0;
-    } else if (targetIsDelivFlow) {
-        let delivFlow = flows.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
-        if (delivFlow) {
-            if (delivFlow.isMerged) {
-                delivFlow._delivPortionAmt = (delivFlow._delivPortionAmt || 0) + remForDyn;
-                delivFlow.amount = (delivFlow._instPortionAmt || 0) + delivFlow._delivPortionAmt;
-            } else {
-                delivFlow.amount = (delivFlow.amount || 0) + remForDyn;
-            }
-            remForDyn = 0;
-        }
-    } else if (dynInstEntries.length === 0) {
-        // If all installments are fixed or neutral, distribute any remainder across neutral installments
-        let neutralFlows = nonMnt.filter(f => f._isNeutralInst && !f._isZeroShifted);
-        if (neutralFlows.length > 0) {
-            let addEach = Math.floor(remForDyn / neutralFlows.length);
-            let remExtra = remForDyn - (addEach * neutralFlows.length);
-            neutralFlows.forEach((f, idx) => {
-                let add = addEach + (idx < remExtra ? 1 : 0);
-                f.amount = (f.amount || 0) + add;
-                if (f.isMerged) f._instPortionAmt = (f._instPortionAmt || 0) + add;
-            });
-        } else {
-            // All flows were fixed (e.g. from OR scenario with table overrides)
-            // Distribute across regular installments to strictly match targetTotal
-            let regularInsts = nonMnt.filter(f => (f.isInst || f.isMerged) && !f._isZeroShifted && f.amount > 0);
-            if (regularInsts.length > 0 && remForDyn !== 0) {
-                let addEach = Math.floor(remForDyn / regularInsts.length);
-                let remExtra = remForDyn - (addEach * regularInsts.length);
-                regularInsts.forEach((f, idx) => {
-                    let add = addEach + (idx < remExtra ? 1 : 0);
-                    f.amount = (f.amount || 0) + add;
-                    if (f.isMerged) f._instPortionAmt = (f._instPortionAmt || 0) + add;
-                });
-            }
-        }
-    } else {
+    if (dynInstEntries.length > 0) {
         let isStandardUniform = dynInstEntries.every(d => Math.abs(d.idealAmt - dynInstEntries[0].idealAmt) < 0.5);
         if (isStandardUniform) {
             let baseUniform = Math.floor(remForDyn / dynInstEntries.length);
@@ -7961,6 +10202,58 @@ function reconcileIntegerInstallments(flows, targetTotalPrice) {
                 }
             });
         }
+    } else if (targetIsMsFlows.length > 0) {
+        let addEach = Math.trunc(remForDyn / targetIsMsFlows.length);
+        let remExtra = remForDyn - (addEach * targetIsMsFlows.length);
+        targetIsMsFlows.forEach((f, idx) => {
+            let add = addEach + (idx === 0 ? remExtra : 0);
+            if (f.isMerged) {
+                f._delivPortionAmt = Math.max(0, (f._delivPortionAmt || 0) + add);
+                f.amount = (f._instPortionAmt || 0) + f._delivPortionAmt;
+            } else {
+                f.amount = Math.max(0, (f.amount || 0) + add);
+            }
+        });
+        remForDyn = 0;
+    } else if (targetIsDelivFlow) {
+        let delivFlow = flows.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery') && !f.isMnt));
+        if (delivFlow) {
+            if (delivFlow.isMerged) {
+                delivFlow._delivPortionAmt = (delivFlow._delivPortionAmt || 0) + remForDyn;
+                delivFlow.amount = (delivFlow._instPortionAmt || 0) + delivFlow._delivPortionAmt;
+            } else {
+                delivFlow.amount = (delivFlow.amount || 0) + remForDyn;
+            }
+            remForDyn = 0;
+        }
+    } else {
+        // If all installments are fixed or neutral, distribute any remainder across neutral installments
+        let neutralFlows = nonMnt.filter(f => f._isNeutralInst && !f._isZeroShifted);
+        if (neutralFlows.length > 0) {
+            let addEach = Math.floor(remForDyn / neutralFlows.length);
+            let remExtra = remForDyn - (addEach * neutralFlows.length);
+            neutralFlows.forEach((f, idx) => {
+                let add = addEach + (idx < remExtra ? 1 : 0);
+                f.amount = (f.amount || 0) + add;
+                if (f.isMerged) f._instPortionAmt = (f._instPortionAmt || 0) + add;
+            });
+        } else {
+            // All flows were fixed (e.g. from OR scenario with table overrides)
+            // Distribute across regular installments (preferring non-just-edited rows) to strictly match targetTotal
+            let regularInsts = nonMnt.filter(f => (f.isInst || f.isMerged) && !f._isZeroShifted && f.amount > 0 && f.id !== window._lastEditedFlowId);
+            if (regularInsts.length === 0) {
+                regularInsts = nonMnt.filter(f => (f.isInst || f.isMerged) && !f._isZeroShifted && f.amount > 0);
+            }
+            if (regularInsts.length > 0 && remForDyn !== 0) {
+                let addEach = Math.floor(remForDyn / regularInsts.length);
+                let remExtra = remForDyn - (addEach * regularInsts.length);
+                regularInsts.forEach((f, idx) => {
+                    let add = addEach + (idx < remExtra ? 1 : 0);
+                    f.amount = (f.amount || 0) + add;
+                    if (f.isMerged) f._instPortionAmt = (f._instPortionAmt || 0) + add;
+                });
+            }
+        }
     }
 
     nonMnt.forEach(f => {
@@ -7994,7 +10287,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         f.pv = amt * (f.pvFactor !== undefined ? f.pvFactor : 1.0);
 
-        if (amt <= 0 || f._isZeroShifted) {
+        if (amt <= 0 || (f._isZeroShifted && !f.isMerged)) {
 
             f.exactPct = 0.0;
 
@@ -8008,7 +10301,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         // Is zero flow (e.g. zeroed/shifted installment)
 
-        if (amt <= 0 || f._isZeroShifted) {
+        if (amt <= 0 || (f._isZeroShifted && !f.isMerged)) {
 
             f.exactPct = 0;
 
@@ -8024,9 +10317,27 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         // Overridden by table input explicitly in %
 
-        if (f.isFixedOverride && f._exactFixedPct !== undefined && f._exactFixedPct !== null) {
+        if (f.isFixedOverride && f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isYearEndBalloon && !f.isMerged) {
 
             f._pctVal = Math.round(f._exactFixedPct * 100) / 100;
+
+            f.displayPct = f._pctVal.toFixed(2);
+
+            return;
+
+        }
+
+
+
+        // Target Delivery or Specific Target Milestone absorbing fixed-installment shortfall (always reflect actual amount %)
+
+        if (!f.isInst && !f.isMerged && (f._isTargetDeliv || f._isTargetMilestone)) {
+
+            let rawPct = (amt / validTotal) * 100;
+
+            f.exactPct = amt / validTotal;
+
+            f._pctVal = Math.round(rawPct * 100) / 100;
 
             f.displayPct = f._pctVal.toFixed(2);
 
@@ -8090,7 +10401,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
     });    // Step 2: Smart Grouping for Installments (Pure and Merged)
 
-    let activeInsts = nonMnt.filter(f => (f.isInst || f.isMerged) && (f.amount > 0) && !f._isZeroShifted);
+    let activeInsts = nonMnt.filter(f => (f.isInst || f.isMerged) && (f.amount > 0) && !(f._isZeroShifted && !f.isMerged));
 
     
 
@@ -8116,7 +10427,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
     activeInsts.forEach(f => {
 
-        if (f.isFixedOverride && f._exactFixedPct !== undefined) {
+        if (f.isFixedOverride && f._exactFixedPct !== undefined && !f._isYearEndBalloon && !f.isMerged) {
 
             groups.push({ flows: [f], targetVal: f._instPart });
 
@@ -8171,16 +10482,18 @@ function applyPerfectPercentages(flows, totalAmt) {
         g.flows.forEach(f => {
             let instPartPct = isGroupMatchingDefault ? refInst.defaultPct : (validTotal > 0 ? (f._instPart / validTotal) : (f.defaultPct || 0));
 
-            if (f.isFixedOverride && f._exactFixedPct !== undefined) {
+            if (f.isFixedOverride && f._exactFixedPct !== undefined && !f._isYearEndBalloon && !f.isMerged) {
                 f.exactPct = f._exactFixedPct / 100.0;
                 f._pctVal = Math.round(f._exactFixedPct * 100) / 100;
                 f.displayPct = f._pctVal.toFixed(2);
             } else if (f.isMerged) {
                 let isDelivMelted = (window.meltState && window.meltState['deliv']);
                 let delivAmt = (f._delivPortionAmt !== undefined && f._delivPortionAmt !== null) ? f._delivPortionAmt : (f._savedMergedDelivAmt || 0);
-                let delivPct = isDelivMelted ? 0 : ((f._exactMergedDelivPct !== undefined && f._exactMergedDelivPct !== null)
-                    ? (f._exactMergedDelivPct / 100.0)
-                    : (f._delivDefaultPct !== undefined ? f._delivDefaultPct : (validTotal > 0 ? (delivAmt / validTotal) : 0.05)));
+                let delivPct = isDelivMelted ? 0 : ((f._isTargetDeliv || f._isTargetMilestone)
+                    ? (validTotal > 0 ? (delivAmt / validTotal) : 0)
+                    : ((f._exactMergedDelivPct !== undefined && f._exactMergedDelivPct !== null)
+                        ? (f._exactMergedDelivPct / 100.0)
+                        : (f._delivDefaultPct !== undefined ? f._delivDefaultPct : (validTotal > 0 ? (delivAmt / validTotal) : 0.05))));
                 let mergedExactPct = delivPct + instPartPct;
                 f.exactPct = mergedExactPct;
                 let mergedPctVal = Math.round(mergedExactPct * 10000) / 100;
@@ -8220,6 +10533,8 @@ function applyPerfectPercentages(flows, totalAmt) {
         {
             if (f.scenarioPct !== undefined && f.scenarioPct !== null) {
                 f._trueExactPct = f.scenarioPct;
+            } else if (f._isTargetDeliv || f._isTargetMilestone) {
+                f._trueExactPct = validTotal > 0 ? ((f.amount || 0) / validTotal) : (f.exactPct || 0);
             } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash && !f._isYearEndBalloon) {
                 f._trueExactPct = f._exactFixedPct / 100.0;
             } else if (!f.isInst && !f.isMerged && f.defaultPct !== undefined && f.defaultPct !== null && !f._exactFixedVal && !f._isFixedCash) {
@@ -8234,7 +10549,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
     // Step 3: Universal 100.00% Basis Point Balancing (Strict 100.00% Mathematical Guarantee for Display)
 
-    let activeNonMnt = nonMnt.filter(f => (f.amount > 0) && !f._isZeroShifted);
+    let activeNonMnt = nonMnt.filter(f => (f.amount > 0) && !(f._isZeroShifted && !f.isMerged));
 
     if (activeNonMnt.length > 0) {
 
@@ -8274,7 +10589,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
             // If all regular installments are uniform and delivery is available, delivery absorbs diff to keep all regular installments identical
 
-            if (isAllInstsUniform && delivFlow && Math.abs(diffCents) <= 15) {
+            if (isAllInstsUniform && delivFlow && Math.abs(diffCents) <= 2) {
 
                 delivFlow._cents += diffCents;
 
@@ -8288,7 +10603,7 @@ function applyPerfectPercentages(flows, totalAmt) {
 
                 let adjustable = activeNonMnt.filter(f => (f.isInst || f.isMerged) && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon));
 
-                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => f._isTargetMilestone);
+                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => f._isTargetMilestone || f._isTargetDeliv);
 
                 if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => !f.isDP && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon));
 
@@ -8404,7 +10719,7 @@ function updatePreDeliveryTracker(flows, elementId) {
 
     if (!flows || !Array.isArray(flows)) return 0;
 
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48))); // Zomra delivery is month 37
+    let delivMonth = window.getProjectDelivMonth(currentProject);
 
     let totAmt = flows.filter(f => !f.isMnt).reduce((s, f) => s + (f.amount || 0), 0);
 
@@ -8648,15 +10963,20 @@ function getProjectBenchmarks() {
 
 
 
+    let profBench = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let fixedDpSum = profBench
+        ? ((profBench.dp1Pct || 0) + (profBench.hasDp2 ? (profBench.dp2Pct || 0) : 0) + (profBench.hasAddl ? (profBench.addlPct || 0) : 0) + (profBench.hasDelivInBase ? (profBench.delivPct || 0) : 0)) * 100
+        : ((currentProject === 'Zomra') ? 15.0 : 10.0);
+
     return {
 
         y8: y8_val,
 
         y10: y10_val,
 
-        delivMonth: (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : (currentProject === 'Zomra' ? 37 : (currentProject === 'Perla' ? 51 : 48))),
+        delivMonth: window.getProjectDelivMonth(currentProject),
 
-        fixedDP: (currentProject === 'Zomra') ? 15.0 : 10.0
+        fixedDP: fixedDpSum
 
     };
 
@@ -8952,6 +11272,19 @@ function renderApprovalStatus(price, offerPreDelivPct) {
 
     if (!card || !badgeContainer) return;
 
+    if (typeof window.isUpgradeDowngradeActive === 'function' && window.isUpgradeDowngradeActive()) {
+        let metaU = window._lastUpgradeMeta || {};
+        let opAr = metaU.opType === 'downgrade' ? 'Downgrade (تخفيض وحدة)' : 'Upgrade (ترقية وحدة)';
+        card.style.borderColor = '#10b981';
+        card.style.background = 'rgba(16, 185, 129, 0.1)';
+        badgeContainer.innerHTML = `<span style="background:#059669; color:#fff; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:0.88rem;">🔄 ${opAr} — بدون NPV (السعر ثابت 0.00%)</span>`;
+        if (miniBadge) {
+            miniBadge.innerHTML = 'بدون NPV';
+            miniBadge.style.color = '#34d399';
+        }
+        return;
+    }
+
 
 
     let isDisapproved = Boolean(window.isManuallyDisapproved);
@@ -9089,11 +11422,13 @@ function updateDistUI(distInfo) {
     let multiYearsData = (typeof window.getFixedMultiYearsValues === 'function') ? window.getFixedMultiYearsValues() : {};
     let hasMultiYears = Object.keys(multiYearsData).some(k => multiYearsData[k] && multiYearsData[k].val > 0);
 
-    let hasFixedInst = isFixedInst && (
+    let activeExtraRulesCalc = (isFixedInst && typeof window.getActiveExtraFixedRules === 'function') ? window.getActiveExtraFixedRules() : [];
+    let hasPrimaryFixedRuleCalc = isFixedInst && (
         (fixedInstScope === 'split_pre_post' && ((!isNaN(fixedPreVal) && fixedPreVal > 0) || (!isNaN(fixedPostVal) && fixedPostVal > 0))) ||
         (fixedInstScope === 'by_years_multi' && hasMultiYears) ||
         (fixedInstVal > 0)
     );
+    let hasFixedInst = hasPrimaryFixedRuleCalc || (isFixedInst && activeExtraRulesCalc.length > 0);
 
 
 
@@ -9235,6 +11570,21 @@ function getMilestoneDefs() {
         if (rem > 0) cur = formatDate(addMonths(cur, rem));
         return cur;
     };
+
+    let profMelt = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    if (profMelt && profMelt.isBuiltin === false) {
+        let list = [{ id: 'dp1', label: 'المقدم الأول (DP1)', defaultPct: +(profMelt.dp1Pct * 100).toFixed(4), month: 0 }];
+        if (profMelt.hasDp2 && (profMelt.dp2Pct || 0) > 0) {
+            list.push({ id: 'dp2', label: 'الدفعة الثانية (DP2)', defaultPct: +(profMelt.dp2Pct * 100).toFixed(4), month: profMelt.dp2Months || 3 });
+        }
+        if (profMelt.hasAddl && (profMelt.addlPct || 0) > 0) {
+            list.push({ id: 'addl', label: `دفعة ${profMelt.addlMonths || 6} شهور`, defaultPct: +(profMelt.addlPct * 100).toFixed(4), month: profMelt.addlMonths || 6 });
+        }
+        if ((profMelt.delivPct || 0) > 0 && years >= 3) {
+            list.push({ id: 'deliv', label: 'دفعة الاستلام (Delivery)', defaultPct: +(profMelt.delivPct * 100).toFixed(4), month: profMelt.delivMonth || 48 });
+        }
+        return list;
+    }
 
     if (currentProject === 'Zomra') {
         let list = [];
@@ -9386,7 +11736,7 @@ window.resetMeltPayments = function() {
 function recalcMeltDistribution() {
     let years = parseInt(document.getElementById('duration-years')?.value) || 8;
     let freqMonths = window.getFreqMonths('payment-frequency');
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'Zomra') ? 37 : (currentProject === 'Perla' ? 51 : (currentProject === 'ORB' ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth(currentProject);
     
     let tpl = generateFlowsTemplate(formatDate(new Date()), years, freqMonths, true);
     let dynamicInsts = tpl.filter(f => (f.isInst || f.isMerged));
@@ -9394,7 +11744,11 @@ function recalcMeltDistribution() {
     let nPost = dynamicInsts.filter(f => f.months > delivMonth).length;
     let nTotal = nPre + nPost;
     
-    let standardMilestonesPct = (currentProject === 'Zomra') ? (years >= 3 ? 15.0 : 10.0) : 10.0;
+    let profR = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let hasDelivR = tpl.some(t => t.id === 'deliv' || (t.mergedIds && t.mergedIds.includes('deliv')));
+    let standardMilestonesPct = profR
+        ? ((profR.dp1Pct || 0) + (profR.hasDp2 ? (profR.dp2Pct || 0) : 0) + (profR.hasAddl ? (profR.addlPct || 0) : 0) + (hasDelivR ? (profR.delivPct || 0) : 0)) * 100
+        : ((currentProject === 'Zomra') ? (years >= 3 ? 15.0 : 10.0) : 10.0);
     let standardBaselinePool = 100.0 - standardMilestonesPct;
     let basePrePct = nTotal > 0 ? standardBaselinePool * (nPre / nTotal) : 0;
     let basePostPct = nTotal > 0 ? standardBaselinePool * (nPost / nTotal) : 0;
@@ -9408,6 +11762,12 @@ function recalcMeltDistribution() {
                 if (tp && tp.value === 'amt' && basePriceCache > 0) return (v / basePriceCache) * 100.0;
                 return v;
             }
+        }
+        if (profR) {
+            if (id === 'dp1') return (profR.dp1Pct || 0) * 100;
+            if (id === 'dp2') return profR.hasDp2 ? (profR.dp2Pct || 0) * 100 : 0;
+            if (id === 'addl') return profR.hasAddl ? (profR.addlPct || 0) * 100 : 0;
+            if (id === 'deliv') return (years >= 3 && (profR.delivPct || 0) > 0) ? profR.delivPct * 100 : 0;
         }
         if (id === 'dp1') return (currentProject === 'Sky Ridge') ? 10.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
         if (id === 'dp2') return (currentProject === 'Sky Ridge') ? 0.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
@@ -9466,7 +11826,7 @@ function renderMeltImpactSummary(flows) {
         return;
     }
     
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'Zomra') ? 37 : (currentProject === 'Perla' ? 51 : (currentProject === 'ORB' ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth(currentProject);
     let preInsts = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f.months <= delivMonth);
     let postInsts = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f.months > delivMonth);
     
@@ -9535,11 +11895,11 @@ function renderFixedGuidanceBox(g) {
 
     
 
-    let isZomra = (currentProject === 'Zomra');
+    let profFx = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let hasAddlFx = profFx ? Boolean(profFx.hasAddl) : (currentProject === 'Zomra');
+    let delivMonth = window.getProjectDelivMonth(currentProject);
 
-    let delivMonth = currentProject === 'ORB' ? 51 : (isZomra ? 37 : (currentProject === 'Perla' ? 51 : 48));
-
-    let instPoolPct = isZomra ? 0.85 : 0.90; // Zomra allocates 85% to installments, others 90%
+    let instPoolPct = profFx ? Math.max(0, 1.0 - ((profFx.dp1Pct || 0) + (profFx.hasDp2 ? (profFx.dp2Pct || 0) : 0) + (profFx.hasAddl ? (profFx.addlPct || 0) : 0) + (profFx.hasDelivInBase ? (profFx.delivPct || 0) : 0))) : ((currentProject === 'Zomra') ? 0.85 : 0.90);
 
     let nTotal = g.nTotal || (currentYears * (12 / freqMonths));
 
@@ -9557,7 +11917,7 @@ function renderFixedGuidanceBox(g) {
 
     let dp2Flow = tpl.find(f => f.id === 'dp2');
 
-    let addlFlow = isZomra ? tpl.find(f => f.id === 'addl') : null;
+    let addlFlow = hasAddlFx ? tpl.find(f => f.id === 'addl') : null;
 
     let getDf = (f) => {
 
@@ -9607,7 +11967,18 @@ function renderFixedGuidanceBox(g) {
 
         counterpartEl.style.display = 'block';
 
-        if (g.scope === 'pre') {
+        if (g.rulesSummary && g.rulesSummary.length > 1) {
+            let rowsHtml = g.rulesSummary.map(rs => {
+                let sfSign = rs.shortfall >= 0 ? '+' : '';
+                return `<div style="padding: 4px 8px; margin-top: 4px; background: rgba(56,189,248,0.08); border-right: 3px solid #38bdf8; border-radius: 4px; font-size: 0.82rem;">
+                    <strong style="color: #38bdf8;">${escapeHtml(rs.label)}:</strong>
+                    ${rs.nFixed} قسط × <strong>${formatCurr(rs.fixedAmt)}</strong>
+                    ⟵ فرق: <strong style="color:${rs.shortfall >= 0 ? '#facc15' : '#2ecc71'};">${sfSign}${formatCurr(rs.shortfall)}</strong>
+                    ⟵ وجهة الترحيل: <strong style="color:var(--gold);">${escapeHtml(rs.targetDesc)}</strong>
+                </div>`;
+            }).join('');
+            counterpartEl.innerHTML = `<div style="font-weight:bold; color:#38bdf8; font-size:0.86rem;">📌 ملخص قواعد التثبيت المتعددة النشطة (${g.rulesSummary.length} قواعد):</div>${rowsHtml}`;
+        } else if (g.scope === 'pre') {
 
             let monthlyPost = (g.instAmtPost || 0) / freqMonths;
 
@@ -10955,7 +13326,8 @@ function renderTargetPriceGuidance(targetPrice, currentOfferPrice, targetPv) {
 
     let dpNeededAmt = neededDpAmt;
 
-    let dpCurPct = parseFloat(document.getElementById('dp1-val')?.value) || (currentProject === 'Zomra' ? 2.5 : 5);
+    let profTp = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let dpCurPct = parseFloat(document.getElementById('dp1-val')?.value) || (profTp ? (profTp.dp1Pct * 100) : (currentProject === 'Zomra' ? 2.5 : 5));
 
 
 
@@ -10985,7 +13357,7 @@ function renderTargetPriceGuidance(targetPrice, currentOfferPrice, targetPv) {
 
     let tplCurrent = generateFlowsTemplate(contractDateStr, currentYears, freqMonths, false);
 
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth(currentProject);
 
     let dynInsts = tplCurrent.filter(f => (f.isInst || f.isMerged) && !f.isFixedOverride);
 
@@ -11257,11 +13629,13 @@ function calculate() {
     let multiYearsData = (typeof window.getFixedMultiYearsValues === 'function') ? window.getFixedMultiYearsValues() : {};
     let hasMultiYears = Object.keys(multiYearsData).some(k => multiYearsData[k] && multiYearsData[k].val > 0);
 
-    let hasFixedInst = isFixedInst && (
+    let activeExtraRulesCalc = (isFixedInst && typeof window.getActiveExtraFixedRules === 'function') ? window.getActiveExtraFixedRules() : [];
+    let hasPrimaryFixedRuleCalc = isFixedInst && (
         (fixedInstScope === 'split_pre_post' && ((!isNaN(fixedPreVal) && fixedPreVal > 0) || (!isNaN(fixedPostVal) && fixedPostVal > 0))) ||
         (fixedInstScope === 'by_years_multi' && hasMultiYears) ||
         (fixedInstVal > 0)
     );
+    let hasFixedInst = hasPrimaryFixedRuleCalc || (isFixedInst && activeExtraRulesCalc.length > 0);
 
         let flexibleToggle = document.getElementById('flexible-toggle');
 
@@ -11317,11 +13691,20 @@ function calculate() {
 
         
 
+        let isUpgradeMode = (typeof window.isUpgradeDowngradeActive === 'function') && window.isUpgradeDowngradeActive();
+        if (isUpgradeMode) {
+            let uFreqEl = document.getElementById('upgrade-freq');
+            if (uFreqEl) freqMonths = window.getFreqMonths(uFreqEl);
+        }
+
         let firstInstDateEl = document.getElementById('first-inst-date');
 
         let customFirstDateStr = (firstInstDateEl && firstInstDateEl.value && !isNaN(new Date(firstInstDateEl.value).getTime())) ? firstInstDateEl.value : null;
 
-        let customTemplate = generateFlowsTemplate(contractDateStr, years, freqMonths, false, customFirstDateStr);
+        let customTemplate = isUpgradeMode
+            ? window.buildUpgradeDowngradeTemplate(basePrice, contractDateStr)
+            : generateFlowsTemplate(contractDateStr, years, freqMonths, false, customFirstDateStr);
+        let upgradeMeta = isUpgradeMode ? (customTemplate._upgradeMeta || null) : null;
 
         let currentTotalCustomInsts = customTemplate.filter(f => (f.isInst || f.isMerged) && !f.isMnt).length;
 
@@ -11425,13 +13808,15 @@ function calculate() {
         let isPureBaselinePlan = isPureStandardPlan && (years === baseYears);
 
         let naturalOfferPrice = 0;
-        if (isPureBaselinePlan) {
+        if (isUpgradeMode || isPureBaselinePlan) {
             naturalOfferPrice = basePriceCache;
         } else {
             naturalOfferPrice = solveForPrice(targetPv, customTemplate);
         }
 
-        if (hasTargetPrice) {
+        if (isUpgradeMode) {
+            bestPrice = basePriceCache;
+        } else if (hasTargetPrice) {
             bestPrice = targetPrice;
         } else {
             bestPrice = naturalOfferPrice;
@@ -11575,13 +13960,15 @@ function calculate() {
 
         let offerTotPvEl = document.getElementById('offer-total-pv');
 
-        if (offerTotPvEl) offerTotPvEl.innerText = formatCurr(offerPv);
+        if (offerTotPvEl) offerTotPvEl.innerText = isUpgradeMode ? 'ملغى (بدون NPV)' : formatCurr(offerPv);
+        window._lastUpgradeMeta = upgradeMeta;
+        if (isUpgradeMode && globalCustomFlows) globalCustomFlows._upgradeMeta = upgradeMeta;
 
         
 
         let offerPreDelivPct = 0;
 
-        let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+        let delivMonth = window.getProjectDelivMonth(currentProject);
 
         let offerNonMntTot = globalCustomFlows.filter(f => !f.isMnt).reduce((s, f) => s + (f.amount || 0), 0);
 
@@ -11626,8 +14013,14 @@ function calculate() {
 
 
         renderTable(globalCustomFlows, 'offer-tbody');
+        if (typeof window.renderUpgradeSummaryBox === 'function') {
+            window.renderUpgradeSummaryBox(upgradeMeta, globalCustomFlows);
+        }
         if (typeof window.renderAnnualCollectionTable === 'function') {
-            window.renderAnnualCollectionTable(globalCustomFlows, finalOfferPrice, years, freqMonths, contractDateStr);
+            window.renderAnnualCollectionTable(globalCustomFlows, actualPrice || finalOfferPrice, years, freqMonths, contractDateStr);
+        }
+        if (typeof window.renderZeroShiftPickers === 'function') {
+            window.renderZeroShiftPickers(globalCustomFlows);
         }
         if (typeof window.updateExecutiveDashboardVisuals === 'function') {
             window.updateExecutiveDashboardVisuals(actualPrice, offerPreDelivPct, years, freqMonths);
@@ -11651,7 +14044,7 @@ function calculate() {
         if (typeof window.updateActiveStackBar === 'function') {
             window.updateActiveStackBar({
                 hasCustomInputs, hasTargetPrice, hasFixedInst, hasIntraYearShift,
-                hasMeltActive, hasInstallmentShift, hasManualDiscount
+                hasMeltActive, hasInstallmentShift, hasManualDiscount, isUpgradeMode
             });
         }
 
@@ -11791,6 +14184,11 @@ function calculate() {
         // Dynamic Adaptive OR scenario refresher
         if (typeof window.refreshVisibleORContainers === 'function') {
             window.refreshVisibleORContainers();
+        }
+
+        // Record step in Undo/Redo history stack (unless restoring an existing snapshot)
+        if (!window._restoringDealSnapshot && typeof window.recordDealHistoryStep === 'function') {
+            window.recordDealHistoryStep();
         }
 
     } catch (e) {
@@ -12064,8 +14462,10 @@ function renderTable(flows, tbodyId) {
         trMntHead.style.color = 'white';
 
         let hasFin = mnts.some(f => f.isFinishing);
+        let profMntTbl = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+        let mntPctNum = profMntTbl ? Math.round((profMntTbl.mntTotalPct || 0.08) * 100) : (currentProject === 'Sky Ridge' ? 10 : 8);
 
-        let mntHeaderTitle = hasFin ? 'Maintenance & Finishing Schedule' : (currentProject === 'Sky Ridge' ? 'Maintenance Schedule (10%)' : 'Maintenance Schedule (8%)');
+        let mntHeaderTitle = hasFin ? 'Maintenance & Finishing Schedule' : `Maintenance Schedule (${mntPctNum}%)`;
 
         trMntHead.innerHTML = `<td colspan="5" style="font-weight:bold;">${mntHeaderTitle}</td>`;
 
@@ -12115,7 +14515,8 @@ function renderTable(flows, tbodyId) {
 
         trMntTotal.style.backgroundColor = '#bdd7ee';
 
-        let totalPctText = currentProject === 'Sky Ridge' ? (hasFin ? '15.00%' : '10.00%') : '8.00%';
+        let finPctNum = (hasFin && profMntTbl && profMntTbl.finishingPct) ? Math.round(profMntTbl.finishingPct * 100) : (hasFin ? 5 : 0);
+        let totalPctText = (mntPctNum + finPctNum).toFixed(2) + '%';
 
         trMntTotal.innerHTML = `
 
@@ -12424,25 +14825,30 @@ window.applyTableEdits = function(callerEl) {
 
     
 
-    // If user edits an installment manually, uncheck fixed-inst-toggle so remaining installments dynamically balance
-
-    if (callerEl && callerEl.closest) {
-
-        let tr = callerEl.closest('tr');
-
-        if (tr && tr.dataset && tr.dataset.flowId && tr.dataset.flowId.startsWith('inst_')) {
-
-            let fToggle = document.getElementById('fixed-inst-toggle');
-
-            if (fToggle && fToggle.checked) {
-
-                fToggle.checked = false;
-
-            }
-
+    let unzeroIfManuallyRestored = (flowObj, editedVal, isPctEdit) => {
+        if (!flowObj || !(flowObj.isInst || flowObj.isMerged) || flowObj.isMnt) return;
+        let isPositiveRestore = flowObj.isMerged
+            ? (isPctEdit ? editedVal > ((flowObj._exactMergedDelivPct || 5) + 0.001) : editedVal > ((flowObj._savedMergedDelivAmt || 0) + 1))
+            : (editedVal > 0.0001);
+        if (!isPositiveRestore) return;
+        let allInstList = (window.globalCustomFlows || []).filter(item => (item.isInst || item.isMerged) && !item.isMnt);
+        let instNum = flowObj._instNum || (allInstList.indexOf(flowObj) + 1);
+        if (instNum <= 0) return;
+        let wasZeroed = Boolean(flowObj._isZeroShifted) ||
+            (window.installmentShiftState && Array.isArray(window.installmentShiftState.zeroInsts) && window.installmentShiftState.zeroInsts.includes(instNum));
+        if (!wasZeroed) return;
+        if (window.installmentShiftState && Array.isArray(window.installmentShiftState.zeroInsts)) {
+            window.installmentShiftState.zeroInsts = window.installmentShiftState.zeroInsts.filter(n => n !== instNum);
         }
+        let zEl = document.getElementById('zero-inst-ids');
+        if (zEl && zEl.value.trim()) {
+            let remainingZeros = zEl.value.split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0 && n !== instNum);
+            zEl.value = remainingZeros.join(', ');
+        }
+        window._shiftAppliedFromOR = false;
+    };
 
-    }
+    // Preserve fixed-inst-toggle when user edits table rows; calculateCustomFlows absorbs delta cleanly!
 
     
 
@@ -12476,11 +14882,15 @@ window.applyTableEdits = function(callerEl) {
 
                         window.globalTableOverrides[flowId].date = dateInput.value;
 
+                        window._lastEditedFlowId = flowId;
+
                     }
 
                 } else if (callerEl.classList.contains('tbl-pct')) {
 
                     let typedPct = parseFloat(pctInput.value) || 0;
+
+                    unzeroIfManuallyRestored(f, typedPct, true);
 
                     if (!window.globalTableOverrides[flowId]) window.globalTableOverrides[flowId] = {};
 
@@ -12488,17 +14898,23 @@ window.applyTableEdits = function(callerEl) {
 
                     window.globalTableOverrides[flowId].isPct = true;
 
+                    window._lastEditedFlowId = flowId;
+
                     syncMilestoneToTop(flowId, typedPct, 'pct');
 
                 } else if (callerEl.classList.contains('tbl-amt')) {
 
                     let typedAmt = parseFloat(amtInput.value.replace(/,/g, '')) || 0;
 
+                    unzeroIfManuallyRestored(f, typedAmt, false);
+
                     if (!window.globalTableOverrides[flowId]) window.globalTableOverrides[flowId] = {};
 
                     window.globalTableOverrides[flowId].amount = typedAmt;
 
                     window.globalTableOverrides[flowId].isPct = false;
+
+                    window._lastEditedFlowId = flowId;
 
                     syncMilestoneToTop(flowId, typedAmt, 'amt');
 
@@ -12540,6 +14956,8 @@ window.applyTableEdits = function(callerEl) {
 
                 window.globalTableOverrides[flowId].date = dateInput.value;
 
+                window._lastEditedFlowId = flowId;
+
             }
 
             
@@ -12560,27 +14978,13 @@ window.applyTableEdits = function(callerEl) {
 
                 let amtChanged = Math.abs(typedAmt - currentAmt) > 0.50;
 
-                
-
-                if (pctChanged || amtChanged) {
-
-                    if (flowId.startsWith('inst_')) {
-
-                        let fToggle = document.getElementById('fixed-inst-toggle');
-
-                        if (fToggle && fToggle.checked) {
-
-                            fToggle.checked = false;
-
-                        }
-
-                    }
-
-                }
+                // Preserve fixed-inst-toggle when scanning table edits; calculateCustomFlows absorbs delta cleanly!
 
                 
 
                 if (pctChanged) {
+
+                    unzeroIfManuallyRestored(f, typedPct, true);
 
                     if (!window.globalTableOverrides[flowId]) window.globalTableOverrides[flowId] = {};
 
@@ -12588,15 +14992,21 @@ window.applyTableEdits = function(callerEl) {
 
                     window.globalTableOverrides[flowId].isPct = true;
 
+                    window._lastEditedFlowId = flowId;
+
                     syncMilestoneToTop(flowId, typedPct, 'pct');
 
                 } else if (amtChanged && (!window.globalTableOverrides[flowId] || !window.globalTableOverrides[flowId].isPct)) {
+
+                    unzeroIfManuallyRestored(f, typedAmt, false);
 
                     if (!window.globalTableOverrides[flowId]) window.globalTableOverrides[flowId] = {};
 
                     window.globalTableOverrides[flowId].amount = typedAmt;
 
                     window.globalTableOverrides[flowId].isPct = false;
+
+                    window._lastEditedFlowId = flowId;
 
                     syncMilestoneToTop(flowId, typedAmt, 'amt');
 
@@ -12611,6 +15021,19 @@ window.applyTableEdits = function(callerEl) {
     
 
     calculate();
+
+    if (window.globalCustomFlows && window.globalCustomFlows._overConstrainedRebalanced) {
+        let totalAfter = window.lastCalculatedPrice || window.globalCustomFlows.filter(item => !item.isMnt).reduce((s, item) => s + (item.amount || 0), 0);
+        window.globalCustomFlows.forEach(item => {
+            if (item.id !== window._lastEditedFlowId && (item.isInst || item.isMerged) && !item.isMnt && window.globalTableOverrides && window.globalTableOverrides[item.id]) {
+                if (window.globalTableOverrides[item.id].isPct) {
+                    window.globalTableOverrides[item.id].amount = totalAfter > 0 ? ((item.amount || 0) / totalAfter) * 100 : (item.exactPct !== undefined ? item.exactPct * 100 : 0);
+                } else {
+                    window.globalTableOverrides[item.id].amount = item.amount || 0;
+                }
+            }
+        });
+    }
 
 };
 
@@ -12718,6 +15141,72 @@ window.resetTableEdits = function() {
 
 // --- PDF & Excel Export Template Generator ---
 
+window.formatPdfPaymentLabel = function(item, fallbackIdx) {
+    let raw = (typeof item === 'string') ? item : ((item && item.label) ? String(item.label) : '');
+    let idx = (fallbackIdx !== undefined && fallbackIdx !== null) ? fallbackIdx : 1;
+    let isMnt = Boolean(item && typeof item === 'object' && item.isMnt);
+    let isInst = Boolean(item && typeof item === 'object' && item.isInst);
+
+    if (!raw || !raw.trim()) {
+        return isMnt ? ('Additional Fee ' + idx) : (isInst ? ('Installment ' + idx) : ('Additional Payment ' + idx));
+    }
+
+    const toAsciiDigits = (s) => String(s)
+        .replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+        .replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
+
+    const arabicReplacements = [
+        [/دف[عـ]ة?\s*[إا]ضافي[ةه]|دف[عـ]ة?\s*مخصص[ةه]/g, 'Additional Payment'],
+        [/دف[عـ]ة?\s*نصف\s*سنوي[ةه]|نصف\s*سنوي[ةه]?/g, 'Semi-Annual Payment'],
+        [/دف[عـ]ة?\s*ربع\s*سنوي[ةه]|ربع\s*سنوي[ةه]?/g, 'Quarterly Payment'],
+        [/دف[عـ]ة?\s*سنوي[ةه]|سنوي[ةه]/g, 'Annual Payment'],
+        [/دف[عـ]ة?\s*(?:ال)?استلام|استلام/g, 'Delivery Payment'],
+        [/دف[عـ]ة?\s*(?:ال)?تعاقد|تعاقد/g, 'Contract Payment'],
+        [/دف[عـ]ة?\s*(?:ال)?حجز|حجز/g, 'Booking Payment'],
+        [/مقدم\s*ثان[يى]|دف[عـ]ة?\s*ثاني[ةه]/g, 'Down Payment 2'],
+        [/(?:ال)?مقدم/g, 'Down Payment'],
+        [/[أا]?قس[اط]+|قسط/g, 'Installment'],
+        [/اشتراك\s*(?:ال)?نادي|كلوب\s*هاوس|(?:ال)?نادي/g, 'Clubhouse'],
+        [/(?:ال)?تشطيب/g, 'Finishing'],
+        [/(?:ال)?صيان[ةه]/g, 'Maintenance'],
+        [/(?:ال)?جراج|باركنج/g, 'Garage'],
+        [/رسوم\s*[إا]ضافي[ةه]|رسوم/g, 'Additional Fee'],
+        [/دف[عـ][ةه]/g, 'Additional Payment']
+    ];
+
+    const formatPart = (seg) => {
+        let s = toAsciiDigits(seg).trim();
+        // Fast path: already pure non-Arabic label
+        if (!/[\u0600-\u06FF]/.test(s)) {
+            return s.replace(/\s+/g, ' ').trim();
+        }
+        // Remove parentheticals that contain Arabic text, e.g. "(مقدم 1أ)"
+        s = s.replace(/\([^)]*[\u0600-\u06FF][^)]*\)/g, ' ');
+        if (/[\u0600-\u06FF]/.test(s)) {
+            for (let i = 0; i < arabicReplacements.length; i++) {
+                s = s.replace(arabicReplacements[i][0], ' ' + arabicReplacements[i][1] + ' ');
+            }
+        }
+        // Strip any leftover unmapped Arabic glyphs
+        s = s.replace(/[\u0600-\u06FF]+/g, ' ');
+        s = s.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, '').trim();
+        if (!s) {
+            return isMnt ? ('Additional Fee ' + idx) : (isInst ? ('Installment ' + idx) : ('Additional Payment ' + idx));
+        }
+        return s;
+    };
+
+    let parts = raw.split(/\s*\+\s*/).map(formatPart).filter(Boolean);
+    let out = parts.join(' + ').trim();
+    if (!out || /[\u0600-\u06FF]/.test(out)) {
+        out = out.replace(/[\u0600-\u06FF]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    if (!out) {
+        return isMnt ? ('Additional Fee ' + idx) : (isInst ? ('Installment ' + idx) : ('Additional Payment ' + idx));
+    }
+    return out;
+};
+
 function buildExportPlanHtml(opts) {
 
     let {
@@ -12814,7 +15303,9 @@ function buildExportPlanHtml(opts) {
 
 
 
-    let mntTotal = price * (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
+    let profExpMnt = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let mntTotalPctExp = profExpMnt ? (profExpMnt.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
+    let mntTotal = price * mntTotalPctExp;
 
     let incPct = (price - basePriceCache) / basePriceCache;
 
@@ -12830,7 +15321,8 @@ function buildExportPlanHtml(opts) {
 
     let isApproved = isBase ? true : (!window.isManuallyDisapproved);
 
-    let approvalText = isBase ? 'APPROVED (Standard Baseline)' : (isApproved ? 'APPROVED' : 'NOT APPROVED');
+    let isUpgradeExp = Boolean(!isBase && opts.upgradeMeta);
+    let approvalText = isBase ? 'APPROVED (Standard Baseline)' : (isUpgradeExp ? `${opts.upgradeMeta.opType === 'downgrade' ? 'DOWNGRADE' : 'UPGRADE'} (No NPV)` : (isApproved ? 'APPROVED' : 'NOT APPROVED'));
 
     let approvalColor = isApproved ? '#27ae60' : '#c0392b';
 
@@ -12892,7 +15384,7 @@ function buildExportPlanHtml(opts) {
 
         <tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Unit Base Price :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(basePriceCache)}</td></tr>
 
-        <tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Maintenance (${currentProject === 'Sky Ridge' ? '10%' : '8%'}) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => !f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (price * (currentProject === 'Sky Ridge' ? 0.10 : 0.08)))}</td></tr>
+        ${(mntFlows.length > 0 || !isUpgradeExp) ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Maintenance (${Math.round(mntTotalPctExp * 100)}%) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => !f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (price * mntTotalPctExp))}</td></tr>` : ''}
 
         ${mntFlows.some(f => f.isFinishing) ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Finishing (5%) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (price * 0.05))}</td></tr>` : ''}
 
@@ -12914,7 +15406,7 @@ function buildExportPlanHtml(opts) {
 
             <th colspan="2" class="export-header-blue" style="border: 1.5px solid black; padding: ${cellPadding}; font-size: ${subHeaderFontSize};">Payment Terms & Types</th>
 
-            <th colspan="3" class="export-header-blue" style="border: 1.5px solid black; padding: ${cellPadding}; font-size: ${subHeaderFontSize};">${years} Years Payment Plan</th>
+            <th colspan="3" class="export-header-blue" style="border: 1.5px solid black; padding: ${cellPadding}; font-size: ${subHeaderFontSize};">${isUpgradeExp ? `${opts.upgradeMeta.instCount} Installments (${opts.upgradeMeta.freqLabelEn})` : `${years} Years Payment Plan`}</th>
 
         </tr>
 
@@ -13006,7 +15498,7 @@ function buildExportPlanHtml(opts) {
 
             if (grp.name !== 'Down Payment' || grp.items.length > 1) {
 
-                let exportItemLabel = item.label;
+                let exportItemLabel = escapeHtml(window.formatPdfPaymentLabel(item, iIdx + 1));
                 html += `<td style="${bottomBorder} border-right: 1px dotted #888; text-align: center; padding: ${cellPadding};">${exportItemLabel}</td>`;
 
             }
@@ -13039,6 +15531,8 @@ function buildExportPlanHtml(opts) {
 
 
 
+    if (mntFlows.length > 0) {
+
     html += `<tr><td colspan="5" style="height: 4px; border: none; padding: 0;"></td></tr>`;
 
 
@@ -13069,7 +15563,12 @@ function buildExportPlanHtml(opts) {
 
         if (m.isFinishing) {
 
-            rowLabel = 'Finishing';
+            let rawMntLabel = (m.label || '').trim();
+            if (rawMntLabel && !/^Finishing\b/i.test(rawMntLabel)) {
+                rowLabel = escapeHtml(window.formatPdfPaymentLabel(m, i + 1));
+            } else {
+                rowLabel = 'Finishing';
+            }
 
         } else {
 
@@ -13111,6 +15610,8 @@ function buildExportPlanHtml(opts) {
 
     </tr>`;
 
+    }
+
 
 
     if (garSched && garSched.items && garSched.items.length > 0) {
@@ -13129,7 +15630,7 @@ function buildExportPlanHtml(opts) {
 
             html += `<tr>
 
-                <td colspan="2" style="border-left: 1.5px solid black; border-right: 1px dotted #888; ${bottomBorder} padding: ${cellPadding};">${g.label}</td>
+                <td colspan="2" style="border-left: 1.5px solid black; border-right: 1px dotted #888; ${bottomBorder} padding: ${cellPadding};">${escapeHtml(window.formatPdfPaymentLabel({ label: g.label, isMnt: true }, i + 1))}</td>
 
                 <td style="${bottomBorder} border-right: 1px dotted #888; padding: ${cellPadding};">Fixed</td>
 
@@ -13199,7 +15700,11 @@ function generateExportTemplate(offerPrice, offerPreDelivPct) {
 
     // 1. Offer Plan Page
 
-    let offerTitle = `NATIONS OF SKY \u2014 ${currentProject.toUpperCase()} \u2014 PAYMENT PLAN (${years} YEARS)`;
+    let upgMetaExp = (typeof window.isUpgradeDowngradeActive === 'function' && window.isUpgradeDowngradeActive()) ? (window._lastUpgradeMeta || null) : null;
+
+    let offerTitle = upgMetaExp
+        ? `NATIONS OF SKY \u2014 ${currentProject.toUpperCase()} \u2014 ${upgMetaExp.opType === 'downgrade' ? 'DOWNGRADE' : 'UPGRADE'} PAYMENT PLAN (${upgMetaExp.instCount} INSTALLMENTS)`
+        : `NATIONS OF SKY \u2014 ${currentProject.toUpperCase()} \u2014 PAYMENT PLAN (${years} YEARS)`;
 
     let offerPlan = buildExportPlanHtml({
 
@@ -13219,7 +15724,9 @@ function generateExportTemplate(offerPrice, offerPreDelivPct) {
 
         clientName: clientName,
 
-        unitNo: unitNo
+        unitNo: unitNo,
+
+        upgradeMeta: upgMetaExp
 
     });
 
@@ -13593,7 +16100,8 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
     let basePrice = basePriceCache || 0;
 
-    let mntTotal = basePrice * (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
+    let profTplWb = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let mntTotal = basePrice * (profTplWb ? (profTplWb.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08));
 
     let incAmt = offerPrice - basePrice;
 
@@ -13867,7 +16375,7 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
             if (isFirst) r.getCell(4).value = grp.name;
 
-            let excelItemLabel = item.label;
+            let excelItemLabel = window.formatPdfPaymentLabel(item, iIdx + 1);
             r.getCell(6).value = excelItemLabel;
 
             r.getCell(7).value = exactRatio;
@@ -14088,7 +16596,8 @@ function exportExcelFallback(offerPrice) {
 
     let basePrice = basePriceCache || 0;
 
-    let mntTotal = basePrice * (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
+    let profTplWb = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let mntTotal = basePrice * (profTplWb ? (profTplWb.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08));
 
     let incAmt = offerPrice - basePrice;
 
@@ -14184,7 +16693,7 @@ function exportExcelFallback(offerPrice) {
 
             grpName,
 
-            f.label,
+            window.formatPdfPaymentLabel(f, 1),
 
             exactRatio,
 
@@ -14216,7 +16725,9 @@ function exportExcelFallback(offerPrice) {
 
         let headerTitle = hasFin ? 'Maintenance & Finishing Schedule' : 'Maintenance Schedule';
 
-        let subTitle = currentProject === 'Sky Ridge' ? '10% Mnt + 5% Finishing' : '8% of Base Price';
+        let profSub = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+        let subPct = profSub ? Math.round((profSub.mntTotalPct || 0.08) * 100) : (currentProject === 'Sky Ridge' ? 10 : 8);
+        let subTitle = hasFin ? `${subPct}% Mnt + 5% Finishing` : `${subPct}% of Base Price`;
 
         ws_data.push(['', '', '', '', '']);
 
@@ -14356,7 +16867,7 @@ function exportExcelFallback(offerPrice) {
 
                 grpName,
 
-                f.label,
+                window.formatPdfPaymentLabel(f, 1),
 
                 itemPct,
 
@@ -14470,6 +16981,8 @@ function saveRates() {
 
 function initSystem() {
 
+    if (typeof window.renderProjectTabs === 'function') window.renderProjectTabs();
+
     let dateEl = document.getElementById('contract-date');
 
     if (dateEl && !dateEl.value) {
@@ -14492,6 +17005,8 @@ function initSystem() {
 
     renderCustomInputs();
 
+    if (typeof window.renderCustomProjectBanner === 'function') window.renderCustomProjectBanner();
+
     if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
     if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
     if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
@@ -14500,8 +17015,6 @@ function initSystem() {
     calculate();
 
 }
-
-
 
 if (typeof document !== 'undefined') {
 
@@ -14690,9 +17203,10 @@ window.showToast = function(msg, isSuccess = true) {
 
 
 window.mapFlowsToExcelGrid = function(flows) {
-    let isZomra = (currentProject === 'Zomra');
-    let isSky = (currentProject === 'Sky Ridge');
-    let totalTemplateRows = isZomra ? 43 : (isSky ? 41 : 42);
+    let profGrid = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let hasAddlGrid = profGrid ? Boolean(profGrid.hasAddl) : (currentProject === 'Zomra');
+    let hasDp2Grid = profGrid ? Boolean(profGrid.hasDp2) : (currentProject !== 'Sky Ridge');
+    let totalTemplateRows = (profGrid && profGrid.excelGrid && profGrid.excelGrid.totalRows) ? profGrid.excelGrid.totalRows : (hasAddlGrid ? 43 : (!hasDp2Grid ? 41 : 42));
     let grid = new Array(totalTemplateRows).fill(null);
     if (!flows || flows.length === 0) return grid;
 
@@ -14701,7 +17215,7 @@ window.mapFlowsToExcelGrid = function(flows) {
 
     let dp1Flow = nonMnt.find(f => f.id === 'dp1') || nonMnt.find(f => f.id === 'dp1_a') || nonMnt[0];
     let dp1SplitB = nonMnt.find(f => f.id === 'dp1_b');
-    let dp2Flow = nonMnt.find(f => f.id === 'dp2') || nonMnt.find(f => f.id === 'dp2_a') || (currentProject !== 'Sky Ridge' ? nonMnt.find(f => f !== dp1Flow && f !== dp1SplitB && f.isDP && !f.isExtra && f.id !== 'addl' && f.id !== 'deliv') : null);
+    let dp2Flow = nonMnt.find(f => f.id === 'dp2') || nonMnt.find(f => f.id === 'dp2_a') || (hasDp2Grid ? nonMnt.find(f => f !== dp1Flow && f !== dp1SplitB && f.isDP && !f.isExtra && f.id !== 'addl' && f.id !== 'deliv') : null);
     let dp2SplitB = nonMnt.find(f => f.id === 'dp2_b');
     let addlFlow = nonMnt.find(f => f.id === 'addl');
     let instFlows = nonMnt.filter(f => (f.isInst || f.isMerged) && f !== dp1Flow && f !== dp2Flow && f !== addlFlow);
@@ -14711,8 +17225,8 @@ window.mapFlowsToExcelGrid = function(flows) {
         && !f._isZeroShifted && (f.amount || 0) > 0
     );
 
-    if (currentProject === 'Sky Ridge') {
-        if (dp1Flow) grid[0] = dp1Flow; // Row 17 is DP1 in SKY RIDGE sheet (rows 17..57 = 41 rows)
+    if (!hasDp2Grid && !dp2Flow) {
+        if (dp1Flow) grid[0] = dp1Flow;
         if (standaloneExtras.length === 0) {
             let startOffset = (freqMonths === 12) ? 4 : ((freqMonths === 6) ? 2 : 1);
             let step = (freqMonths === 12) ? 4 : ((freqMonths === 6) ? 2 : 1);
@@ -14733,7 +17247,7 @@ window.mapFlowsToExcelGrid = function(flows) {
 
         if (standaloneExtras.length === 0) {
             if (freqMonths === 12) {
-                if (isZomra) {
+                if (hasAddlGrid) {
                     if (addlFlow) grid[3] = addlFlow;
                     instFlows.forEach((inst, idx) => {
                         let targetIdx = 6 + (idx * 4);
@@ -14746,7 +17260,7 @@ window.mapFlowsToExcelGrid = function(flows) {
                     });
                 }
             } else if (freqMonths === 6) {
-                if (isZomra) {
+                if (hasAddlGrid) {
                     if (addlFlow) grid[3] = addlFlow;
                     instFlows.forEach((inst, idx) => {
                         let targetIdx = 4 + (idx * 2);
@@ -14759,7 +17273,7 @@ window.mapFlowsToExcelGrid = function(flows) {
                     });
                 }
             } else {
-                if (isZomra) {
+                if (hasAddlGrid) {
                     if (instFlows.length > 0) grid[2] = instFlows[0];
                     if (addlFlow) grid[3] = addlFlow;
                     for (let i = 1; i < instFlows.length; i++) {
@@ -14774,9 +17288,8 @@ window.mapFlowsToExcelGrid = function(flows) {
                 }
             }
         } else {
-            // Chronological order starting from row index 2 (after DP1 & DP2) so Extra/Split payments stay in time order instead of jumping to the bottom
             let rest = [...instFlows, ...standaloneExtras];
-            if (isZomra && addlFlow) rest.push(addlFlow);
+            if (hasAddlGrid && addlFlow) rest.push(addlFlow);
             rest.sort((a, b) => (a.months - b.months) || (new Date(a.date) - new Date(b.date)));
             rest.forEach((f, idx) => {
                 let targetIdx = 2 + idx;
@@ -14790,9 +17303,10 @@ window.mapFlowsToExcelGrid = function(flows) {
 
 window.formatFlowsToExcelRows = function(flows, offerPrice) {
     if (!flows || flows.length === 0) return '';
-    let isZomra = (currentProject === 'Zomra');
-    let isSky = (currentProject === 'Sky Ridge');
-    let totalTemplateRows = isZomra ? 43 : (isSky ? 41 : 42);
+    let profGrid = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let isZomra = profGrid ? Boolean(profGrid.hasAddl) : (currentProject === 'Zomra');
+    let isSky = profGrid ? (!profGrid.hasDp2) : (currentProject === 'Sky Ridge');
+    let totalTemplateRows = (profGrid && profGrid.excelGrid && profGrid.excelGrid.totalRows) ? profGrid.excelGrid.totalRows : (isZomra ? 43 : (isSky ? 41 : 42));
     let price = offerPrice || window.lastCalculatedPrice || basePriceCache || 0;
 
     let formatFlowPct = (f) => {
@@ -14935,10 +17449,12 @@ window.copyExcelPercentages = function(btn) {
             applyTableEdits(activeInput);
         }
     }
-    let isZomra = (currentProject === 'Zomra');
-    let isSky = (currentProject === 'Sky Ridge');
-    let totalRows = isZomra ? 43 : (isSky ? 41 : 42);
-    let rowRange = isZomra ? 'S16:S58 (43 صف)' : (isSky ? 'S17:S57 (41 صف)' : 'S16:S57 (42 صف)');
+    let profCopyP = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let egP = (profCopyP && profCopyP.excelGrid) ? profCopyP.excelGrid : { startRow: 16, totalRows: 42, modeCell: 'O9', priceCell: 'M13' };
+    let totalRows = egP.totalRows || 42;
+    let sr = egP.startRow || 16;
+    let er = sr + totalRows - 1;
+    let rowRange = `S${sr}:S${er} (${totalRows} صف)`;
     let textToCopy = window.getExcelPercentagesText(false);
     if (!textToCopy) {
         window.showToast('⚠️ لا توجد بيانات جدول لنسخها حالياً.', false);
@@ -14957,13 +17473,13 @@ window.copyExcelPercentages = function(btn) {
         }, 2200);
     }
     let isFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
-    let startRowCell = isSky ? 'L17' : 'L16';
-    let sStartCell = isSky ? 'S17' : 'S16';
+    let startRowCell = 'L' + sr;
+    let sStartCell = 'S' + sr;
     let targetPriceVal = document.getElementById('target-price-val')?.value;
     let targetPctVal = document.getElementById('target-pct-val')?.value;
     let hasTarget = (targetPriceVal && parseFloat(targetPriceVal) > 0) || (targetPctVal && parseFloat(targetPctVal) !== 0);
-    let priceCellName = (currentProject === 'Sky Ridge') ? 'M14' : 'M13';
-    let o9CellName = (currentProject === 'Sky Ridge') ? 'O10' : 'O9';
+    let priceCellName = egP.priceCell || 'M13';
+    let o9CellName = egP.modeCell || 'O9';
     let modeMsg = isFlex
         ? `💡 الخطة على نمط FLEXIBLE: تأكد من ضبط الخلية ${o9CellName} = 2، ثم الصق في ${sStartCell} (أو ${startRowCell}).`
         : `💡 الخطة على نمط ADJUST: تأكد من ضبط الخلية ${o9CellName} = 1، والصق في عمود ${startRowCell} مباشرة (Paste Values) لأن عمود S يُقرأ فقط عندما ${o9CellName} = 2.`;
@@ -15009,12 +17525,15 @@ window.copyExcelDates = function(btn) {
         return;
     }
     let lines = textToCopy.split('\r\n').filter(Boolean);
-    let isZomra = (currentProject === 'Zomra');
-    let isSky = (currentProject === 'Sky Ridge');
-    let dateRange = isZomra ? 'R16:R58 أو D16:D58 (43 صف)' : (isSky ? 'R17:R57 أو D17:D57 (41 صف)' : 'R16:R57 أو D16:D57 (42 صف)');
-    let startDateCell = isSky ? 'R17' : 'R16';
-    let startSheetDateCell = isSky ? 'D17' : 'D16';
-    let startPctCell = isSky ? 'S17 (أو L17)' : 'S16 (أو L16)';
+    let profCopyD = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let egD = (profCopyD && profCopyD.excelGrid) ? profCopyD.excelGrid : { startRow: 16, totalRows: 42, modeCell: 'O9', priceCell: 'M13' };
+    let srD = egD.startRow || 16;
+    let totalRowsD = egD.totalRows || 42;
+    let erD = srD + totalRowsD - 1;
+    let dateRange = `R${srD}:R${erD} أو D${srD}:D${erD} (${totalRowsD} صف)`;
+    let startDateCell = 'R' + srD;
+    let startSheetDateCell = 'D' + srD;
+    let startPctCell = `S${srD} (أو L${srD})`;
     let originalBtnText = btn ? btn.innerHTML : '';
     if (btn) {
         btn.innerHTML = '✓ تم نسخ التواريخ!';
@@ -15026,7 +17545,7 @@ window.copyExcelDates = function(btn) {
     }
     let doCopy = () => {
         let msg = `📅 تم نسخ تواريخ السداد للإكسيل (${dateRange}) بنجاح (${lines.length} صف)!\n\n` +
-                  `1. تأكد أن الخلية ${(currentProject === 'Sky Ridge') ? 'O10' : 'O9'} = 2 (نمط Flexible) في الإكسيل.\n` +
+                  `1. تأكد أن الخلية ${egD.modeCell || 'O9'} = 2 (نمط Flexible) في الإكسيل.\n` +
                   `2. قف على الخلية ${startDateCell} (في شيتات Smart) أو ${startSheetDateCell} (في الشيت الرئيسي) واضغط Ctrl+V للصق التواريخ.\n` +
                   `3. ثم انسخ النسب والصقها في ${startPctCell} واضغط Calculate.`;
         if (window.showToast) window.showToast(msg, true, 7000);
@@ -15315,10 +17834,12 @@ window.createORSolverContext = function(forceFlexible = false) {
         return isPct ? (v / 100.0) : (v / basePrice);
     };
 
-    let dp1Pct = getEffectiveMilestonePct('dp1', (currentProject === 'Sky Ridge') ? 0.10 : (isZomra ? 0.025 : 0.05));
-    let dp2Pct = getEffectiveMilestonePct('dp2', (currentProject === 'Sky Ridge') ? 0.00 : (isZomra ? 0.025 : 0.05));
-    let addlPct = isZomra ? getEffectiveMilestonePct('addl', 0.05) : 0;
-    let delivPct = hasDeliv ? getEffectiveMilestonePct('deliv', (isZomra ? 0.05 : 0.05)) : 0;
+    let profOr = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    isZomra = (currentProject === 'Zomra') || Boolean(profOr && profOr.hasAddl);
+    let dp1Pct = getEffectiveMilestonePct('dp1', profOr ? profOr.dp1Pct : ((currentProject === 'Sky Ridge') ? 0.10 : (isZomra ? 0.025 : 0.05)));
+    let dp2Pct = (profOr && !profOr.hasDp2) ? 0 : getEffectiveMilestonePct('dp2', profOr ? profOr.dp2Pct : ((currentProject === 'Sky Ridge') ? 0.00 : (isZomra ? 0.025 : 0.05)));
+    let addlPct = (profOr ? profOr.hasAddl : isZomra) ? getEffectiveMilestonePct('addl', profOr ? (profOr.addlPct || 0.05) : 0.05) : 0;
+    let delivPct = hasDeliv ? getEffectiveMilestonePct('deliv', (profOr && profOr.delivPct > 0) ? profOr.delivPct : 0.05) : 0;
 
     // Respect active Melts (تسييح الدفعات)
     let mState = window.meltState || {};
@@ -15331,6 +17852,18 @@ window.createORSolverContext = function(forceFlexible = false) {
         ? window.installmentShiftState.zeroInsts : [];
     let userTargetP = parseFloat(document.getElementById('target-price-val')?.value);
     let hasUserTargetP = (!isNaN(userTargetP) && userTargetP > 0);
+
+    let extraMsPct = 0.0;
+    tpl.forEach(f => {
+        if (f.isMnt) return;
+        if (f.isExtra && !f.isMerged) {
+            extraMsPct += (f._isFixedCash && f._exactFixedVal !== undefined && basePrice > 0) ? (f._exactFixedVal / basePrice) : (f.defaultPct || 0);
+        } else if (f.isMerged && f.hasExtra) {
+            extraMsPct += ((basePrice > 0 && f._extraCash ? (f._extraCash / basePrice) : 0) + (f._extraPct || 0));
+        }
+    });
+
+    let getMergedFixedPct = x => (x.hasDeliv ? delivPct : 0) + (x.hasExtra ? ((basePrice > 0 && x._extraCash ? (x._extraCash / basePrice) : 0) + (x._extraPct || 0)) : 0);
 
     let solve = function(getFlowPct, customFlowDates = null) {
         let scFlows = [];
@@ -15356,11 +17889,20 @@ window.createORSolverContext = function(forceFlexible = false) {
                 // Recalculate discount factor for the shifted date
                 applyDiscountLogic(fCopy, contractDateStr, false, forceFlexible);
             }
-            let pVal = getFlowPct(fCopy);
+            let pVal;
+            if (fCopy.isExtra && !fCopy.isMerged) {
+                pVal = (fCopy._isFixedCash && fCopy._exactFixedVal !== undefined && basePrice > 0) ? (fCopy._exactFixedVal / basePrice) : (fCopy.defaultPct || 0);
+            } else {
+                pVal = getFlowPct(fCopy);
+                if (fCopy.isMerged) {
+                    if (!fCopy.hasDeliv && delivPct > 0) pVal = Math.max(0, pVal - delivPct);
+                    if (fCopy.hasExtra) pVal += (basePrice > 0 && fCopy._extraCash ? (fCopy._extraCash / basePrice) : 0) + (fCopy._extraPct || 0);
+                }
+            }
             if ((fCopy.isInst || fCopy.isMerged) && zeroInsts.length > 0) {
                 let instPos = instPeriods.findIndex(x => x.id === fCopy.id) + 1;
                 if (zeroInsts.includes(instPos)) {
-                    pVal = fCopy.isMerged ? delivPct : 0.0;
+                    pVal = fCopy.isMerged ? getMergedFixedPct(fCopy) : 0.0;
                 } else {
                     pVal += extraPerActive;
                 }
@@ -15392,7 +17934,7 @@ window.createORSolverContext = function(forceFlexible = false) {
     return {
         proj, isZomra, basePrice, contractDateStr, years, freqMonths,
         targetPv, tpl, instPeriods, totalInstCount, hasDeliv, delivDateObj,
-        dp1Pct, dp2Pct, addlPct, delivPct, solve
+        dp1Pct, dp2Pct, addlPct, delivPct, extraMsPct, solve
     };
     } finally {
         if (_flexEl && _prevFlexVal !== null) _flexEl.value = _prevFlexVal;
@@ -15556,29 +18098,69 @@ window.applyOROptionScenario = function(containerId, idx) {
     let intraWrap = document.getElementById('intra-year-controls-wrapper');
     if (intraWrap) intraWrap.style.display = 'none';
 
+    let hadCustomMs = Boolean(
+        window.customMilestonesState &&
+        (window.customMilestonesState.splitDP1 ||
+         window.customMilestonesState.splitDP2 ||
+         (Array.isArray(window.customMilestonesState.extraPayments) && window.customMilestonesState.extraPayments.length > 0))
+    );
+    window.customMilestonesState = { splitDP1: null, splitDP2: null, extraPayments: [] };
+    if (hadCustomMs && typeof renderCustomInputs === 'function') {
+        renderCustomInputs();
+    }
+
     let zIn = document.getElementById('zero-inst-ids');
-    if (zIn) zIn.value = '';
     let tIn = document.getElementById('target-inst-ids');
-    if (tIn) tIn.value = '';
+    let shiftModeEl = document.getElementById('inst-shift-dest-mode');
+    if (Array.isArray(sc.zeroInsts) && sc.zeroInsts.length > 0) {
+        if (zIn) zIn.value = sc.zeroInsts.join(', ');
+        if (tIn) tIn.value = '';
+        if (shiftModeEl) {
+            shiftModeEl.value = 'all';
+            if (typeof window.onShiftDestModeChange === 'function') window.onShiftDestModeChange();
+        }
+        window.installmentShiftState = { zeroInsts: sc.zeroInsts.slice(), targetInsts: [], destMode: 'all' };
+        window._shiftAppliedFromOR = true;
+    } else {
+        if (zIn) zIn.value = '';
+        if (tIn) tIn.value = '';
+        if (shiftModeEl) {
+            shiftModeEl.value = 'all';
+            if (typeof window.onShiftDestModeChange === 'function') window.onShiftDestModeChange();
+        }
+        window.installmentShiftState = { zeroInsts: [], targetInsts: [], destMode: 'all' };
+        window._shiftAppliedFromOR = false;
+    }
+
     let mDisc = document.getElementById('manual-discount-val');
     if (mDisc) mDisc.value = '';
     window.meltState = {};
+    window._lastEditedFlowId = null;
+    window._overConstrainedRebalanced = false;
 
     // 3. Sync Top Inputs (DP1, DP2, Addl, Deliv, Target Price) from scenario flows
     let setMs = (id, pctVal) => {
         let el = document.getElementById(id + '-val');
         let tp = document.getElementById(id + '-type');
-        if (el) el.value = (pctVal !== undefined && pctVal !== null) ? (pctVal * 100).toFixed(2) : '';
+        if (el) {
+            if (pctVal !== undefined && pctVal !== null) {
+                let p100 = pctVal * 100;
+                el.value = (Math.abs(p100 - Math.round(p100 * 100) / 100) > 1e-4) ? p100.toFixed(4) : p100.toFixed(2);
+            } else {
+                el.value = '';
+            }
+        }
         if (tp) tp.value = 'pct';
     };
     let fDp1 = sc.flows.find(f => f.id === 'dp1');
     let fDp2 = sc.flows.find(f => f.id === 'dp2');
     let fAddl = sc.flows.find(f => f.id === 'addl');
-    if (sc.dp1Pct !== undefined) setMs('dp1', sc.dp1Pct);
-    else if (fDp1) setMs('dp1', fDp1.scenarioPct);
-    if (sc.dp2Pct !== undefined) setMs('dp2', sc.dp2Pct);
-    else if (fDp2) setMs('dp2', fDp2.scenarioPct);
-    if (fAddl) setMs('addl', fAddl.scenarioPct);
+    let fDelivStandalone = sc.flows.find(f => f.id === 'deliv' && !f.isMerged);
+    setMs('dp1', sc.dp1Pct !== undefined ? sc.dp1Pct : (fDp1 ? fDp1.scenarioPct : undefined));
+    setMs('dp2', sc.dp2Pct !== undefined ? sc.dp2Pct : (fDp2 ? fDp2.scenarioPct : undefined));
+    setMs('addl', fAddl ? fAddl.scenarioPct : undefined);
+    if (fDelivStandalone) setMs('deliv', fDelivStandalone.scenarioPct);
+    else if (sc.delivPct !== undefined) setMs('deliv', sc.delivPct);
 
     let tpEl = document.getElementById('target-price-val');
     let tpPctEl = document.getElementById('target-pct-val');
@@ -15590,19 +18172,52 @@ window.applyOROptionScenario = function(containerId, idx) {
         if (tpPctEl) tpPctEl.value = '';
     }
 
-    // 4. Clear conflicting override states & populate exact table overrides from scenario flows
+    // 4. Populate ONLY deviating installment overrides & changed dates so non-deviating
+    // installments remain dynamic and respond cleanly to subsequent inline table edits.
     window.globalTableOverrides = {};
-    window.installmentShiftState = { zeroInsts: [], targetInsts: [], destMode: 'all' };
+
+    let cDateStr = document.getElementById('contract-date')?.value || formatDate(new Date());
+    let yrs = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let frq = window.getFreqMonths ? window.getFreqMonths('payment-frequency') : 3;
+    let defTpl = generateFlowsTemplate(cDateStr, yrs, frq, false, null, false, sc.mode === 'FLEXIBLE');
+    let defDateById = {};
+    defTpl.forEach(tf => { defDateById[tf.id] = tf.date; });
+
+    let zeroSet = new Set(Array.isArray(sc.zeroInsts) ? sc.zeroInsts : []);
+    let delivValPct = fDelivStandalone ? fDelivStandalone.scenarioPct : (sc.delivPct !== undefined ? sc.delivPct : ((parseFloat(document.getElementById('deliv-val')?.value) || 0) / 100.0));
+    let scInsts = sc.flows.filter(f => f.isInst || f.isMerged);
+
+    let pctFreq = {};
+    let modalInstPct = null;
+    let modalCount = 0;
+    scInsts.forEach((f, idx) => {
+        if (zeroSet.has(idx + 1)) return;
+        let instPct = f.isMerged ? Math.max(0, f.scenarioPct - delivValPct) : f.scenarioPct;
+        if (instPct <= 1e-6) return;
+        let key = Math.round(instPct * 1e5);
+        pctFreq[key] = (pctFreq[key] || 0) + 1;
+        if (pctFreq[key] > modalCount) {
+            modalCount = pctFreq[key];
+            modalInstPct = instPct;
+        }
+    });
 
     sc.flows.forEach(f => {
-        let ovObj = {
-            amount: f.scenarioPct * 100,
-            isPct: true
-        };
-        if (sc.mode === 'FLEXIBLE' || sc.dateChanged) {
+        let ovObj = {};
+        if (f.isInst || f.isMerged) {
+            let instPos = scInsts.indexOf(f) + 1;
+            let instPct = f.isMerged ? Math.max(0, f.scenarioPct - delivValPct) : f.scenarioPct;
+            if (!zeroSet.has(instPos) && modalInstPct !== null && Math.abs(instPct - modalInstPct) > 1e-5) {
+                ovObj.amount = f.scenarioPct * 100;
+                ovObj.isPct = true;
+            }
+        }
+        if ((sc.mode === 'FLEXIBLE' || sc.dateChanged) && defDateById[f.id] && f.date !== defDateById[f.id]) {
             ovObj.date = f.date;
         }
-        window.globalTableOverrides[f.id] = ovObj;
+        if (Object.keys(ovObj).length > 0) {
+            window.globalTableOverrides[f.id] = ovObj;
+        }
     });
 
     // 5. Run full calculation engine
@@ -15615,7 +18230,7 @@ window.applyOROptionScenario = function(containerId, idx) {
     }
 
     let modeMsg = (sc.mode === 'FLEXIBLE')
-        ? `📅 نمط FLEXIBLE (تم تعديل التواريخ: ${sc.dateChangeNotes || 'مواعيد مخصصة'})`
+        ? `📅 نمط FLEXIBLE (${sc.dateChangeNotes || 'تواريخ مرنة'})`
         : `⚙️ نمط ADJUST (تواريخ قياسية O9=1)`;
 
     if (window.showToast) {
@@ -15631,15 +18246,20 @@ window.copyOROptionScenarioForExcel = function(containerId, idx) {
     let lines = textToCopy.split('\r\n').filter(Boolean);
 
     let doCopy = function() {
-        let isZomra = (currentProject === 'Zomra');
-        let rowRange = isZomra ? 'S16:S58 (43 سطر)' : 'S16:S57 (42 سطر)';
+        let profOrC = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+        let egOrC = (profOrC && profOrC.excelGrid) ? profOrC.excelGrid : { startRow: 16, totalRows: 42, modeCell: 'O9' };
+        let srOrC = egOrC.startRow || 16;
+        let trOrC = egOrC.totalRows || 42;
+        let erOrC = srOrC + trOrC - 1;
+        let rowRange = `S${srOrC}:S${erOrC} (${trOrC} سطر)`;
+        let mcOrC = egOrC.modeCell || 'O9';
         let modeRule = (sc.mode === 'FLEXIBLE')
-            ? '3. تأكد أن خيار Flexible مفعل على YES (الخلية O9 = 2) نظراً لتعديل التواريخ:\n   (' + (sc.dateChangeNotes || 'مواعيد مخصصة') + ').\n'
-            : '3. تأكد أن خيار Flexible مفعل على NO (الخلية O9 = 1) لأن التواريخ قياسية لم تتغير.\n';
+            ? `3. تأكد أن خيار Flexible مفعل على YES (الخلية ${mcOrC} = 2) نظراً لتعديل التواريخ:\n   (` + (sc.dateChangeNotes || 'مواعيد مخصصة') + ').\n'
+            : `3. تأكد أن خيار Flexible مفعل على NO (الخلية ${mcOrC} = 1) لأن التواريخ قياسية لم تتغير.\n`;
 
         let msg = '✅ تم نسخ نسب سيناريو (' + sc.title + ') بالكامل (' + lines.length + ' سطر متوافق مع الإكسيل)!\n\n' +
                   '📌 خطوات التطبيق في شيت المشروع:\n' +
-                  '1. حدد الخلية S16 في شيت ' + currentProject + '.\n' +
+                  `1. حدد الخلية S${srOrC} في شيت ` + currentProject + '.\n' +
                   '2. الصق القيم بـ Ctrl+V (ستملأ النطاق ' + rowRange + ' بدقة متناهية مع مطابقة الـ NPV 0.00 ج.م).\n' +
                   modeRule +
                   '4. اضغط Calculate للتأكد من انضباط السعر والـ NPV.';
@@ -15661,13 +18281,16 @@ window.copyOROptionScenarioForExcel = function(containerId, idx) {
 // RULES: NO MELTING / CANCELING BULK PAYMENTS | ADVANCING ALLOWED
 // ------------------------------------------------------------------------------
 window.runORForBalloonShift = function(isRefresh = false) {
+    let userIsFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
     let ctxAdjust = window.createORSolverContext(false);
     let ctxFlex = window.createORSolverContext(true);
+    let ctxStd = userIsFlex ? ctxFlex : ctxAdjust;
+    let stdMode = userIsFlex ? 'FLEXIBLE' : 'ADJUST';
 
-    let msSum = ctxAdjust.dp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct;
+    let msSum = ctxStd.dp1Pct + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0);
     let instPool = Math.max(0, 1.0 - msSum);
-    let qPerYear = Math.round(12 / ctxAdjust.freqMonths);
-    let totalYears = ctxAdjust.years;
+    let qPerYear = Math.round(12 / ctxStd.freqMonths);
+    let totalYears = ctxStd.years;
 
     // Check user intra installment / balloon input
     let userIntraVal = parseFloat(document.getElementById('intra-year-val')?.value);
@@ -15681,7 +18304,7 @@ window.runORForBalloonShift = function(isRefresh = false) {
 
     let buildBalloonSc = function(ctx, mode, dateNotes, title, badge, badgeColor, subtitle, getYearSplits, customDates, dp1Adj, clientBen, salesBen, compBen) {
         let effectiveDp1 = ctx.dp1Pct + (dp1Adj || 0);
-        let effInstPool = Math.max(0, 1.0 - (effectiveDp1 + ctx.dp2Pct + ctx.addlPct + ctx.delivPct));
+        let effInstPool = Math.max(0, 1.0 - (effectiveDp1 + ctx.dp2Pct + ctx.addlPct + ctx.delivPct + (ctx.extraMsPct || 0)));
 
         let sc = ctx.solve(f => {
             if (f.id === 'dp1') return effectiveDp1;
@@ -15714,7 +18337,7 @@ window.runORForBalloonShift = function(isRefresh = false) {
         let regShare = 1 - userBalloonShare;
         return {
             title, badge, badgeColor, subtitle,
-            mode, dp1Pct: effectiveDp1, dateChanged: sc.dateChanged, dateChangeNotes: sc.dateChangeNotes,
+            mode, dp1Pct: effectiveDp1, delivPct: ctx.delivPct, dateChanged: sc.dateChanged, dateChangeNotes: sc.dateChangeNotes,
             price: sc.price, diffPct: sc.diffPct, preDelivPct: sc.preDelivPct, flows: sc.flows,
             metrics: [
                 { label: 'التحصيل قبل الاستلام', val: sc.preDelivPct.toFixed(1) + '%', unit: '(مستوفى)' },
@@ -15726,22 +18349,22 @@ window.runORForBalloonShift = function(isRefresh = false) {
         };
     };
 
-    // Scenario 1: ADJUST Mode - Standard 70/30 (or user custom) with Standard Dates
+    // Scenario 1: Standard (respects user's Flexible toggle) - Standard 70/30 (or user custom)
     let sc1 = buildBalloonSc(
-        ctxAdjust, 'ADJUST', null,
-        `🎯 نمط ${Math.round((1 - userBalloonShare)*100)}% / ${Math.round(userBalloonShare*100)}% القياسي (نمط ADJUST)`,
+        ctxStd, stdMode, null,
+        `🎯 نمط ${Math.round((1 - userBalloonShare)*100)}% / ${Math.round(userBalloonShare*100)}% القياسي (نمط ${stdMode})`,
         'النمط المعتمد', '#2563eb',
         `توزيع ${Math.round((1 - userBalloonShare)*100)}% على الأقساط العادية مع ${Math.round(userBalloonShare*100)}% كبالون سنوي بنهاية كل سنة على المواعيد القياسية دون مساس بالدفعات.`,
         y => ({ regularPct: (1 - userBalloonShare), balloonPct: userBalloonShare }),
         null, 0,
         'أقساط دورية خفيفة جداً تترك سيولة ممتازة في جيب العميل طوال السنة.',
         'النمط الأكثر طلباً وقبولاً لدى عملاء الاستثمار والتجارة.',
-        'تدفقات سنوية مركزة تحمي السيولة وتطابق الإكسيل بدقة 0.00 ج.م على نمط ADJUST.'
+        `تدفقات سنوية مركزة تحمي السيولة وتطابق الإكسيل بدقة 0.00 ج.م على نمط ${stdMode}.`
     );
 
-    // Scenario 2: ADJUST Mode - Stepped Progressive Balloon with +2.5% DP Boost
+    // Scenario 2: Standard (respects user's Flexible toggle) - Stepped Progressive Balloon with +2.5% DP Boost
     let sc2 = buildBalloonSc(
-        ctxAdjust, 'ADJUST', null,
+        ctxStd, stdMode, null,
         '📈 نمط البالون المتصاعد مع دعم مقدم +2.5% (Stepped Progressive)',
         'تصاعدي ذكي', '#10b981',
         'بالون يبدأ خفيفاً بنسبة 20% في السنة الأولى ويتصاعد تدريجياً لـ 35% مع إضافة +2.5% للمقدم لتخفيف عبء الأقساط الدورية لأقصى درجة.',
@@ -15793,15 +18416,18 @@ window.runORForBalloonShift = function(isRefresh = false) {
 // RULES: NO MELTING / CANCELING BULK PAYMENTS | ADVANCING ALLOWED
 // ------------------------------------------------------------------------------
 window.runORForZeroShift = function(isRefresh = false) {
+    let userIsFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
     let ctxAdjust = window.createORSolverContext(false);
     let ctxFlex = window.createORSolverContext(true);
+    let ctxStd = userIsFlex ? ctxFlex : ctxAdjust;
+    let stdMode = userIsFlex ? 'FLEXIBLE' : 'ADJUST';
 
-    let msSum = ctxAdjust.dp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct;
+    let msSum = ctxStd.dp1Pct + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0);
     let instPool = Math.max(0, 1.0 - msSum);
 
     // Read user zeroed installments input from the UI
     let zeroStr = document.getElementById('zero-inst-ids')?.value || '';
-    let parsedZeros = zeroStr.split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0 && n <= ctxAdjust.totalInstCount);
+    let parsedZeros = zeroStr.split(/[\s,]+/).map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0 && n <= ctxStd.totalInstCount);
     
     let zeroIndices = [];
     if (parsedZeros.length > 0) {
@@ -15810,60 +18436,68 @@ window.runORForZeroShift = function(isRefresh = false) {
         zeroIndices = window.installmentShiftState.zeroInsts.map(n => n - 1);
     } else {
         // Intelligent default: first 2 quarterly installments
-        let defCount = (ctxAdjust.freqMonths >= 6) ? 1 : 2;
+        let defCount = (ctxStd.freqMonths >= 6) ? 1 : 2;
         for (let i = 0; i < defCount; i++) zeroIndices.push(i);
     }
 
     let zeroSet = new Set(zeroIndices);
-    let activeInstCount = ctxAdjust.totalInstCount - zeroSet.size;
+    let zeroInstsList = Array.from(zeroSet).map(idx => idx + 1);
+    let activeInstCount = ctxStd.totalInstCount - zeroSet.size;
     let s1_active_inst = instPool / Math.max(1, activeInstCount);
-    let zeroLabelsText = Array.from(zeroSet).map(idx => `قسط ${idx + 1}`).join('، ');
+    let zeroLabelsText = zeroInstsList.map(n => `قسط ${n}`).join('، ');
 
-    // Scenario 1: ADJUST Mode - Linear Balanced Shift across Active Installments
-    let sc1 = ctxAdjust.solve(f => {
-        if (f.id === 'dp1') return ctxAdjust.dp1Pct;
-        if (f.id === 'dp2') return ctxAdjust.dp2Pct;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        let instIdx = ctxAdjust.instPeriods.findIndex(x => x.id === f.id);
+    // Scenario 1: Linear Balanced Shift across Active Installments (respects user Flexible mode)
+    let sc1 = ctxStd.solve(f => {
+        if (f.id === 'dp1') return ctxStd.dp1Pct;
+        if (f.id === 'dp2') return ctxStd.dp2Pct;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        let instIdx = ctxStd.instPeriods.findIndex(x => x.id === f.id);
         let part = zeroSet.has(instIdx) ? 0 : s1_active_inst;
-        if (f.isMerged) return ctxAdjust.delivPct + part;
+        if (f.isMerged) return ctxStd.delivPct + part;
         return part;
     });
-    sc1.mode = 'ADJUST';
-    sc1.dateChanged = false;
-    sc1.dateChangeNotes = null;
+    sc1.mode = stdMode;
+    sc1.dateChanged = userIsFlex;
+    sc1.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
-    // Scenario 2: ADJUST Mode - Zero Shift with +2.5% Down Payment Absorption
-    let s2_dp1 = ctxAdjust.dp1Pct + 0.025;
-    let s2_inst_pool = Math.max(0, 1.0 - (s2_dp1 + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct));
+    // Scenario 2: Zero Shift with +2.5% Down Payment Absorption (respects user Flexible mode)
+    let s2_dp1 = ctxStd.dp1Pct + 0.025;
+    let s2_inst_pool = Math.max(0, 1.0 - (s2_dp1 + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0)));
     let s2_active_inst = s2_inst_pool / Math.max(1, activeInstCount);
-    let sc2 = ctxAdjust.solve(f => {
+    let sc2 = ctxStd.solve(f => {
         if (f.id === 'dp1') return s2_dp1;
-        if (f.id === 'dp2') return ctxAdjust.dp2Pct;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        let instIdx = ctxAdjust.instPeriods.findIndex(x => x.id === f.id);
+        if (f.id === 'dp2') return ctxStd.dp2Pct;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        let instIdx = ctxStd.instPeriods.findIndex(x => x.id === f.id);
         let part = zeroSet.has(instIdx) ? 0 : s2_active_inst;
-        if (f.isMerged) return ctxAdjust.delivPct + part;
+        if (f.isMerged) return ctxStd.delivPct + part;
         return part;
     });
-    sc2.mode = 'ADJUST';
+    sc2.mode = stdMode;
     sc2.dp1Pct = s2_dp1;
-    sc2.dateChanged = false;
-    sc2.dateChangeNotes = null;
+    sc2.dateChanged = userIsFlex;
+    sc2.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
     // Scenario 3: FLEXIBLE Mode - True Grace Period with Advanced Bulk Payment
     let shiftGraceMonths = 6;
     let customDates_s3 = {};
     let dateNotesS3 = `تأجيل مواعيد استحقاق الأقساط المصفّرة (${zeroLabelsText}) كفترة سماح 6 شهور`;
     
-    // Advance bulk payment if available
+    // Advance bulk payment (or delivery payment if project has no addl bulk)
     let addlFlow = ctxFlex.tpl.find(f => f.id === 'addl');
     if (addlFlow) {
         let advDate = formatDate(addMonths(ctxFlex.contractDateStr, 4));
         customDates_s3['addl'] = advDate;
         dateNotesS3 += ` مع تقديم ميعاد دفعة الـ 6 شهور شهرين بدري (في ${advDate}) لضمان التدفق النقدي`;
+    } else {
+        let delivAdvFlow = ctxFlex.tpl.find(f => f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')));
+        if (delivAdvFlow) {
+            let advDate = formatDate(addMonths(delivAdvFlow.date, -3));
+            customDates_s3[delivAdvFlow.id] = advDate;
+            dateNotesS3 += ` مع تقديم ميعاد دفعة الاستلام 3 شهور بدري (في ${advDate}) لضمان التدفق النقدي`;
+        }
     }
 
     ctxFlex.instPeriods.forEach((inst, idx) => {
@@ -15891,8 +18525,8 @@ window.runORForZeroShift = function(isRefresh = false) {
         {
             title: `🔄 ترحيل متوازن للأقساط المصفّرة (${zeroLabelsText})`,
             badge: 'النمط القياسي', badgeColor: '#2563eb',
-            subtitle: `تصفير الأقساط المحددة بالكامل وتوزيع مبالغها بالتساوي على باقي الأقساط النشطة على التواريخ القياسية (نمط ADJUST) دون مساس بالدفعات.`,
-            mode: 'ADJUST', dateChanged: false, dateChangeNotes: null,
+            subtitle: `تصفير الأقساط المحددة بالكامل وتوزيع مبالغها بالتساوي على باقي الأقساط النشطة (نمط ${stdMode}) دون مساس بالدفعات.`,
+            mode: stdMode, delivPct: ctxStd.delivPct, zeroInsts: zeroInstsList, dateChanged: userIsFlex, dateChangeNotes: sc1.dateChangeNotes,
             price: sc1.price, diffPct: sc1.diffPct, preDelivPct: sc1.preDelivPct, flows: sc1.flows,
             metrics: [
                 { label: 'الأقساط المصفّرة', val: zeroSet.size + ' أقساط', unit: '(0.00 ج.م)' },
@@ -15909,8 +18543,8 @@ window.runORForZeroShift = function(isRefresh = false) {
         {
             title: `💰 تصفير الأقساط مع استيعاب مقدم +2.5%`,
             badge: 'أقساط أخف', badgeColor: '#10b981',
-            subtitle: `تصفير الأقساط المطلوبة مع زيادة بسيطة في المقدم (+2.5%) لحماية باقي الأقساط من التضخم وضمان انتظام السداد.`,
-            mode: 'ADJUST', dp1Pct: s2_dp1, dateChanged: false, dateChangeNotes: null,
+            subtitle: `تصفير الأقساط المطلوبة مع زيادة بسيطة في المقدم (+2.5%) لحماية باقي الأقساط من التضخم وضمان انتظام السداد (نمط ${stdMode}).`,
+            mode: stdMode, dp1Pct: s2_dp1, delivPct: ctxStd.delivPct, zeroInsts: zeroInstsList, dateChanged: userIsFlex, dateChangeNotes: sc2.dateChangeNotes,
             price: sc2.price, diffPct: sc2.diffPct, preDelivPct: sc2.preDelivPct, flows: sc2.flows,
             metrics: [
                 { label: 'المقدم المقترح', val: (s2_dp1 * 100).toFixed(1) + '%', unit: `(+2.5%)` },
@@ -15927,8 +18561,8 @@ window.runORForZeroShift = function(isRefresh = false) {
         {
             title: `📅 فترة سماح حقيقية مع تقديم دفعة مرحلية (FLEXIBLE)`,
             badge: 'ميعاد مخصص', badgeColor: '#8b5cf6',
-            subtitle: `فترة سماح 6 شهور للأقساط مع تقديم موعد دفعة الـ 6 شهور شهرين بدري لصالح التدفق المالي للشركة وفق نمط FLEXIBLE.`,
-            mode: 'FLEXIBLE', dateChanged: true, dateChangeNotes: dateNotesS3,
+            subtitle: `${dateNotesS3} وفق نمط FLEXIBLE.`,
+            mode: 'FLEXIBLE', delivPct: ctxFlex.delivPct, zeroInsts: zeroInstsList, dateChanged: true, dateChangeNotes: dateNotesS3,
             price: sc3.price, diffPct: sc3.diffPct, preDelivPct: sc3.preDelivPct, flows: sc3.flows,
             metrics: [
                 { label: 'فترة السماح', val: '6 شهور', unit: 'إضافية' },
@@ -15944,7 +18578,7 @@ window.runORForZeroShift = function(isRefresh = false) {
         }
     ];
 
-    window.renderORScenariosInContainer(scenarios, 'or-zero-shift-results', 'تصفير وترحيل الأقساط', ctxAdjust.basePrice, isRefresh);
+    window.renderORScenariosInContainer(scenarios, 'or-zero-shift-results', 'تصفير وترحيل الأقساط', ctxStd.basePrice, isRefresh);
 };
 
 // ------------------------------------------------------------------------------
@@ -15952,10 +18586,13 @@ window.runORForZeroShift = function(isRefresh = false) {
 // RULES: UNIFORM INSTALLMENTS (NO DISTORTED LAST INST) | NO MELTING BULK | ADVANCING ALLOWED
 // ------------------------------------------------------------------------------
 window.runORForTargetPrice = function(isRefresh = false) {
+    let userIsFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
     let ctxAdjust = window.createORSolverContext(false);
     let ctxFlex = window.createORSolverContext(true);
+    let ctxStd = userIsFlex ? ctxFlex : ctxAdjust;
+    let stdMode = userIsFlex ? 'FLEXIBLE' : 'ADJUST';
 
-    let msSum = ctxAdjust.dp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct;
+    let msSum = ctxStd.dp1Pct + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0);
     let instPool = Math.max(0, 1.0 - msSum);
 
     // Read user target price or pct
@@ -15966,57 +18603,62 @@ window.runORForTargetPrice = function(isRefresh = false) {
     if (!isNaN(userTargetP) && userTargetP > 0) {
         activeTargetPrice = userTargetP;
     } else if (!isNaN(userTargetPct) && userTargetPct !== 0) {
-        activeTargetPrice = ctxAdjust.basePrice * (1.0 + userTargetPct / 100.0);
+        activeTargetPrice = ctxStd.basePrice * (1.0 + userTargetPct / 100.0);
     } else {
-        activeTargetPrice = ctxAdjust.basePrice * 0.95; // Default 5% discount
+        activeTargetPrice = ctxStd.basePrice * 0.95; // Default 5% discount
     }
 
     // Closed-form exact calculation of DP adjustment needed to hit activeTargetPrice with uniform installments
-    let reqWeight = ctxAdjust.targetPv / activeTargetPrice;
-    let dynInstsTpl = ctxAdjust.tpl.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
+    let reqWeight = ctxStd.targetPv / activeTargetPrice;
+    let dynInstsTpl = ctxStd.tpl.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
     let sumInstDf = dynInstsTpl.reduce((s, f) => s + (f.pvFactor || 1.0), 0);
     let W_inst = dynInstsTpl.length > 0 ? (sumInstDf / dynInstsTpl.length) : 0;
     
     // Milestones weight (without DP1)
     let W_ms_other = 0;
     let S_ms_other = 0;
-    ctxAdjust.tpl.forEach(f => {
+    ctxStd.tpl.forEach(f => {
         if (f.id === 'dp2' || f.id === 'addl') {
             S_ms_other += f.defaultPct || 0;
             W_ms_other += (f.defaultPct || 0) * (f.pvFactor || 1.0);
+        } else if (f.isExtra && !f.isMerged) {
+            let exP = (f._isFixedCash && f._exactFixedVal !== undefined && ctxStd.basePrice > 0) ? (f._exactFixedVal / ctxStd.basePrice) : (f.defaultPct || 0);
+            S_ms_other += exP;
+            W_ms_other += exP * (f.pvFactor || 1.0);
         } else if (f.isMerged || (f.id === 'deliv' && !f.isMerged)) {
-            let delivP = ctxAdjust.delivPct;
-            S_ms_other += delivP;
-            W_ms_other += delivP * (f.pvFactor || 1.0);
+            let mFixedP = (f.hasDeliv || f.id === 'deliv') ? ctxStd.delivPct : 0;
+            if (f.hasExtra) mFixedP += ((ctxStd.basePrice > 0 && f._extraCash ? (f._extraCash / ctxStd.basePrice) : 0) + (f._extraPct || 0));
+            S_ms_other += mFixedP;
+            W_ms_other += mFixedP * (f.pvFactor || 1.0);
         }
     });
 
-    let neededDp1Pct = ctxAdjust.dp1Pct;
+    let neededDp1Pct = ctxStd.dp1Pct;
     if (Math.abs(1.0 - W_inst) > 1e-7) {
         neededDp1Pct = (reqWeight - W_ms_other - (1.0 - S_ms_other) * W_inst) / (1.0 - W_inst);
     }
     neededDp1Pct = Math.max(0.01, Math.min(0.80, neededDp1Pct));
 
-    // Scenario 1: ADJUST Mode - Uniform Solver with Exact DP Adjustment
-    let s1_inst_pool = Math.max(0, 1.0 - (neededDp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct));
-    let s1_inst = s1_inst_pool / ctxAdjust.totalInstCount;
+    // Scenario 1: Standard (respects user's Flexible mode) - Uniform Solver with Exact DP Adjustment
+    let s1_inst_pool = Math.max(0, 1.0 - (neededDp1Pct + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0)));
+    let s1_inst = s1_inst_pool / ctxStd.totalInstCount;
 
-    let sc1 = ctxAdjust.solve(f => {
+    let sc1 = ctxStd.solve(f => {
         if (f.id === 'dp1') return neededDp1Pct;
-        if (f.id === 'dp2') return ctxAdjust.dp2Pct;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        if (f.isMerged) return ctxAdjust.delivPct + s1_inst;
+        if (f.id === 'dp2') return ctxStd.dp2Pct;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        if (f.isMerged) return ctxStd.delivPct + s1_inst;
         return s1_inst;
     });
-    sc1.mode = 'ADJUST';
+    sc1.mode = stdMode;
     sc1.dp1Pct = neededDp1Pct;
     sc1.targetPrice = activeTargetPrice;
-    sc1.dateChanged = false;
-    sc1.dateChangeNotes = null;
+    sc1.dateChanged = userIsFlex;
+    sc1.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
-    // Scenario 2: ADJUST Mode - Keep Base DP + Graduated Pre/Post Delivery Installments
-    let delivMonth = (ctxAdjust.isZomra ? 37 : 48);
+    // Scenario 2: Standard (respects user's Flexible mode) - Keep Base DP + Graduated Pre/Post Delivery Installments
+    let delivMonth = window.getProjectDelivMonth ? window.getProjectDelivMonth(currentProject) : (ctxStd.isZomra ? 37 : 48);
     let preInsts = dynInstsTpl.filter(f => f.months <= delivMonth);
     let postInsts = dynInstsTpl.filter(f => f.months > delivMonth);
     let nPre = preInsts.length;
@@ -16028,29 +18670,29 @@ window.runORForTargetPrice = function(isRefresh = false) {
         let sumPreDf = preInsts.reduce((s, f) => s + (f.pvFactor || 1.0), 0);
         let sumPostDf = postInsts.reduce((s, f) => s + (f.pvFactor || 1.0), 0);
         let coeff = sumPreDf - (nPre / nPost) * sumPostDf;
-        let baseMsWeight = (ctxAdjust.dp1Pct * 1.0) + W_ms_other;
-        let neededInstPv = reqWeight - baseMsWeight - ((1.0 - ctxAdjust.dp1Pct - S_ms_other) / nPost) * sumPostDf;
+        let baseMsWeight = (ctxStd.dp1Pct * 1.0) + W_ms_other;
+        let neededInstPv = reqWeight - baseMsWeight - ((1.0 - ctxStd.dp1Pct - S_ms_other) / nPost) * sumPostDf;
         if (Math.abs(coeff) > 1e-7) {
             s2_pre_inst = neededInstPv / coeff;
-            s2_post_inst = (1.0 - ctxAdjust.dp1Pct - S_ms_other - nPre * s2_pre_inst) / nPost;
+            s2_post_inst = (1.0 - ctxStd.dp1Pct - S_ms_other - nPre * s2_pre_inst) / nPost;
         }
     }
 
-    let sc2 = ctxAdjust.solve(f => {
-        if (f.id === 'dp1') return ctxAdjust.dp1Pct;
-        if (f.id === 'dp2') return ctxAdjust.dp2Pct;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
+    let sc2 = ctxStd.solve(f => {
+        if (f.id === 'dp1') return ctxStd.dp1Pct;
+        if (f.id === 'dp2') return ctxStd.dp2Pct;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
         let isPre = f.months <= delivMonth;
         let part = isPre ? s2_pre_inst : s2_post_inst;
-        if (f.isMerged) return ctxAdjust.delivPct + part;
+        if (f.isMerged) return ctxStd.delivPct + part;
         return part;
     });
-    sc2.mode = 'ADJUST';
-    sc2.dp1Pct = ctxAdjust.dp1Pct;
+    sc2.mode = stdMode;
+    sc2.dp1Pct = ctxStd.dp1Pct;
     sc2.targetPrice = activeTargetPrice;
-    sc2.dateChanged = false;
-    sc2.dateChangeNotes = null;
+    sc2.dateChanged = userIsFlex;
+    sc2.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
     // Scenario 3: FLEXIBLE Mode - Target Price via Advanced Bulk Payment (تقديم دفعة الـ 6 شهور بدري)
     let customDates_s3 = {};
@@ -16088,13 +18730,13 @@ window.runORForTargetPrice = function(isRefresh = false) {
             title: '🎯 أقساط متساوية منتظمة 100% (Uniform Solver)',
             badge: 'بدون تشويه للأقساط', badgeColor: '#2563eb',
             subtitle: `تحقيق السعر المستهدف (${formatCurr(activeTargetPrice)}) مع ضبط المقدم لنسبة ${(neededDp1Pct * 100).toFixed(2)}% لتكون جميع الأقساط متساوية تماماً بالمليم وبدون تشويه آخر قسط.`,
-            mode: 'ADJUST', dp1Pct: neededDp1Pct, targetPrice: activeTargetPrice, dateChanged: false, dateChangeNotes: null,
-            price: activeTargetPrice, diffPct: ((activeTargetPrice - ctxAdjust.basePrice) / ctxAdjust.basePrice * 100), preDelivPct: sc1.preDelivPct, flows: sc1.flows,
+            mode: stdMode, dp1Pct: neededDp1Pct, delivPct: ctxStd.delivPct, targetPrice: activeTargetPrice, dateChanged: userIsFlex, dateChangeNotes: sc1.dateChangeNotes,
+            price: activeTargetPrice, diffPct: ((activeTargetPrice - ctxStd.basePrice) / ctxStd.basePrice * 100), preDelivPct: sc1.preDelivPct, flows: sc1.flows,
             metrics: [
                 { label: 'المقدم المطلوب', val: (neededDp1Pct * 100).toFixed(2) + '%', unit: `(${formatCurr(activeTargetPrice * neededDp1Pct)})` },
                 { label: 'القسط الدوري المتساوي', val: formatCurr(activeTargetPrice * s1_inst), unit: '/ دوري' },
                 { label: 'التحصيل قبل الاستلام', val: sc1.preDelivPct.toFixed(1) + '%', unit: '(مستوفى)' },
-                { label: 'فارق السعر المطلوب', val: (((activeTargetPrice - ctxAdjust.basePrice) / ctxAdjust.basePrice * 100) >= 0 ? '+' : '') + ((activeTargetPrice - ctxAdjust.basePrice) / ctxAdjust.basePrice * 100).toFixed(2) + '%', unit: '' }
+                { label: 'فارق السعر المطلوب', val: (((activeTargetPrice - ctxStd.basePrice) / ctxStd.basePrice * 100) >= 0 ? '+' : '') + ((activeTargetPrice - ctxStd.basePrice) / ctxStd.basePrice * 100).toFixed(2) + '%', unit: '' }
             ],
             benefits: {
                 client: 'سعر الوحدة المطلوب بدقة متناهية مع أقساط منتظمة متساوية دون أي قفزات مفاجئة.',
@@ -16105,11 +18747,11 @@ window.runORForTargetPrice = function(isRefresh = false) {
         {
             title: '⚖️ تدرج الأقساط قبل وبعد الاستلام (Graduated Plan)',
             badge: 'مقدم قياسي أصلي', badgeColor: '#10b981',
-            subtitle: `تحقيق السعر المستهدف مع الحفاظ التام على المقدم الأصلي (${(ctxAdjust.dp1Pct * 100).toFixed(1)}%) عبر موازنة أقساط ما قبل الاستلام وما بعدها.`,
-            mode: 'ADJUST', dp1Pct: ctxAdjust.dp1Pct, targetPrice: activeTargetPrice, dateChanged: false, dateChangeNotes: null,
-            price: activeTargetPrice, diffPct: ((activeTargetPrice - ctxAdjust.basePrice) / ctxAdjust.basePrice * 100), preDelivPct: sc2.preDelivPct, flows: sc2.flows,
+            subtitle: `تحقيق السعر المستهدف مع الحفاظ التام على المقدم الأصلي (${(ctxStd.dp1Pct * 100).toFixed(1)}%) عبر موازنة أقساط ما قبل الاستلام وما بعدها.`,
+            mode: stdMode, dp1Pct: ctxStd.dp1Pct, delivPct: ctxStd.delivPct, targetPrice: activeTargetPrice, dateChanged: userIsFlex, dateChangeNotes: sc2.dateChangeNotes,
+            price: activeTargetPrice, diffPct: ((activeTargetPrice - ctxStd.basePrice) / ctxStd.basePrice * 100), preDelivPct: sc2.preDelivPct, flows: sc2.flows,
             metrics: [
-                { label: 'المقدم الأصلي', val: (ctxAdjust.dp1Pct * 100).toFixed(1) + '%', unit: '(بدون تغيير)' },
+                { label: 'المقدم الأصلي', val: (ctxStd.dp1Pct * 100).toFixed(1) + '%', unit: '(بدون تغيير)' },
                 { label: 'قسط قبل الاستلام', val: formatCurr(activeTargetPrice * s2_pre_inst), unit: '/ دوري' },
                 { label: 'قسط بعد الاستلام', val: formatCurr(activeTargetPrice * s2_post_inst), unit: '/ دوري' },
                 { label: 'التحصيل قبل الاستلام', val: sc2.preDelivPct.toFixed(1) + '%', unit: '(مستوفى)' }
@@ -16148,55 +18790,58 @@ window.runORForTargetPrice = function(isRefresh = false) {
 // RULES: NO MELTING BULK | ADVANCING ALLOWED
 // ------------------------------------------------------------------------------
 window.runORForFixedInst = function(isRefresh = false) {
+    let userIsFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
     let ctxAdjust = window.createORSolverContext(false);
     let ctxFlex = window.createORSolverContext(true);
+    let ctxStd = userIsFlex ? ctxFlex : ctxAdjust;
+    let stdMode = userIsFlex ? 'FLEXIBLE' : 'ADJUST';
 
-    let msSum = ctxAdjust.dp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct;
+    let msSum = ctxStd.dp1Pct + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0);
     let instPool = Math.max(0, 1.0 - msSum);
-    let numEarly = Math.round(24 / ctxAdjust.freqMonths); // First 2 years
-    let numLate = ctxAdjust.totalInstCount - numEarly;
+    let numEarly = Math.round(24 / ctxStd.freqMonths); // First 2 years
+    let numLate = ctxStd.totalInstCount - numEarly;
 
     // Check user fixed inst input
     let userVal = parseFloat(document.getElementById('fixed-inst-val')?.value);
-    let fixedAmt = (!isNaN(userVal) && userVal > 0) ? userVal : Math.round((ctxAdjust.basePrice * instPool / ctxAdjust.totalInstCount) * 0.70);
-    let fixedPct = fixedAmt / ctxAdjust.basePrice;
+    let fixedAmt = (!isNaN(userVal) && userVal > 0) ? userVal : Math.round((ctxStd.basePrice * instPool / ctxStd.totalInstCount) * 0.70);
+    let fixedPct = fixedAmt / ctxStd.basePrice;
 
-    // Scenario 1: ADJUST Mode - Uniform Shift to Remaining Installments
+    // Scenario 1: Standard (respects user's Flexible mode) - Uniform Shift to Remaining Installments
     let remPoolS1 = Math.max(0, instPool - (numEarly * fixedPct));
     let latePctS1 = numLate > 0 ? (remPoolS1 / numLate) : 0;
-    let sc1 = ctxAdjust.solve(f => {
-        if (f.id === 'dp1') return ctxAdjust.dp1Pct;
-        if (f.id === 'dp2') return ctxAdjust.dp2Pct;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        let idx = ctxAdjust.instPeriods.findIndex(x => x.id === f.id);
+    let sc1 = ctxStd.solve(f => {
+        if (f.id === 'dp1') return ctxStd.dp1Pct;
+        if (f.id === 'dp2') return ctxStd.dp2Pct;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        let idx = ctxStd.instPeriods.findIndex(x => x.id === f.id);
         let part = (idx < numEarly) ? fixedPct : latePctS1;
-        if (f.isMerged) return ctxAdjust.delivPct + part;
+        if (f.isMerged) return ctxStd.delivPct + part;
         return part;
     });
-    sc1.mode = 'ADJUST';
-    sc1.dateChanged = false;
-    sc1.dateChangeNotes = null;
+    sc1.mode = stdMode;
+    sc1.dateChanged = userIsFlex;
+    sc1.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
-    // Scenario 2: ADJUST Mode - Fixed Installment with +2.5% DP Absorption
-    let s2_dp1 = ctxAdjust.dp1Pct + 0.025;
-    let effInstPoolS2 = Math.max(0, 1.0 - (s2_dp1 + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct));
+    // Scenario 2: Standard (respects user's Flexible mode) - Fixed Installment with +2.5% DP Absorption
+    let s2_dp1 = ctxStd.dp1Pct + 0.025;
+    let effInstPoolS2 = Math.max(0, 1.0 - (s2_dp1 + ctxStd.dp2Pct + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0)));
     let remPoolS2 = Math.max(0, effInstPoolS2 - (numEarly * fixedPct));
     let latePctS2 = numLate > 0 ? (remPoolS2 / numLate) : 0;
-    let sc2 = ctxAdjust.solve(f => {
+    let sc2 = ctxStd.solve(f => {
         if (f.id === 'dp1') return s2_dp1;
-        if (f.id === 'dp2') return ctxAdjust.dp2Pct;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        let idx = ctxAdjust.instPeriods.findIndex(x => x.id === f.id);
+        if (f.id === 'dp2') return ctxStd.dp2Pct;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        let idx = ctxStd.instPeriods.findIndex(x => x.id === f.id);
         let part = (idx < numEarly) ? fixedPct : latePctS2;
-        if (f.isMerged) return ctxAdjust.delivPct + part;
+        if (f.isMerged) return ctxStd.delivPct + part;
         return part;
     });
-    sc2.mode = 'ADJUST';
+    sc2.mode = stdMode;
     sc2.dp1Pct = s2_dp1;
-    sc2.dateChanged = false;
-    sc2.dateChangeNotes = null;
+    sc2.dateChanged = userIsFlex;
+    sc2.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
     // Scenario 3: FLEXIBLE Mode - Fixed Installments with Advanced Bulk Payment
     let customDates_s3 = {};
@@ -16226,8 +18871,8 @@ window.runORForFixedInst = function(isRefresh = false) {
         {
             title: `🎯 تثبيت أول سنتين على (${formatCurr(fixedAmt)}) وتوزيع الفارق`,
             badge: 'النمط المعتمد', badgeColor: '#2563eb',
-            subtitle: `تثبيت أقساط أول سنتين على ${formatCurr(fixedAmt)} ونقل الفارق بالتساوي على باقي الأقساط على التواريخ القياسية (نمط ADJUST) دون مساس بالدفعات.`,
-            mode: 'ADJUST', dateChanged: false, dateChangeNotes: null,
+            subtitle: `تثبيت أقساط أول سنتين على ${formatCurr(fixedAmt)} ونقل الفارق بالتساوي على باقي الأقساط (نمط ${stdMode}) دون مساس بالدفعات.`,
+            mode: stdMode, delivPct: ctxStd.delivPct, dateChanged: userIsFlex, dateChangeNotes: sc1.dateChangeNotes,
             price: sc1.price, diffPct: sc1.diffPct, preDelivPct: sc1.preDelivPct, flows: sc1.flows,
             metrics: [
                 { label: 'القسط المثبت (سنتين)', val: formatCurr(fixedAmt), unit: '/ دوري' },
@@ -16238,14 +18883,14 @@ window.runORForFixedInst = function(isRefresh = false) {
             benefits: {
                 client: 'وضوح واستقرار مالي تام لأول عامين من التعاقد بأقساط مريحة ومحددة سلفاً.',
                 sales: 'إغلاق سريع للعميل الذي يسأل عن قسط شهري أو دوري محدد وثابت.',
-                company: 'تحصيل منتظم ومضمون مع الحفاظ على القيمة الحالية بدقة 0.00 ج.م على نمط ADJUST.'
+                company: `تحصيل منتظم ومضمون مع الحفاظ على القيمة الحالية بدقة 0.00 ج.م على نمط ${stdMode}.`
             }
         },
         {
             title: `💰 تثبيت الأقساط مع استيعاب مقدم +2.5%`,
             badge: 'أقساط لاحقة ميسرة', badgeColor: '#10b981',
-            subtitle: `تثبيت أقساط أول سنتين مع زيادة بسيطة في المقدم (+2.5%) لحماية الأقساط اللاحقة من الارتفاع الكبير.`,
-            mode: 'ADJUST', dp1Pct: s2_dp1, dateChanged: false, dateChangeNotes: null,
+            subtitle: `تثبيت أقساط أول سنتين مع زيادة بسيطة في المقدم (+2.5%) لحماية الأقساط اللاحقة من الارتفاع الكبير (نمط ${stdMode}).`,
+            mode: stdMode, dp1Pct: s2_dp1, delivPct: ctxStd.delivPct, dateChanged: userIsFlex, dateChangeNotes: sc2.dateChangeNotes,
             price: sc2.price, diffPct: sc2.diffPct, preDelivPct: sc2.preDelivPct, flows: sc2.flows,
             metrics: [
                 { label: 'المقدم المقترح', val: (s2_dp1 * 100).toFixed(1) + '%', unit: `(+2.5%)` },
@@ -16287,45 +18932,49 @@ window.runORForFixedInst = function(isRefresh = false) {
 // RULES: NO MELTING / CANCELING BULK PAYMENTS | ADVANCING ALLOWED
 // ------------------------------------------------------------------------------
 window.runORForMilestones = function(isRefresh = false) {
+    let userIsFlex = (document.getElementById('flexible-toggle')?.value === 'yes');
     let ctxAdjust = window.createORSolverContext(false);
     let ctxFlex = window.createORSolverContext(true);
+    let ctxStd = userIsFlex ? ctxFlex : ctxAdjust;
+    let stdMode = userIsFlex ? 'FLEXIBLE' : 'ADJUST';
 
-    // Scenario 1: ADJUST Mode - Minimum Down Payment with Uniform Installments
-    let minDp1 = ctxAdjust.isZomra ? 0.025 : 0.05;
-    let minDp2 = ctxAdjust.isZomra ? 0.025 : 0.05;
-    let poolS1 = Math.max(0, 1.0 - (minDp1 + minDp2 + ctxAdjust.addlPct + ctxAdjust.delivPct));
-    let instS1 = poolS1 / ctxAdjust.totalInstCount;
+    // Scenario 1: Standard (respects user's Flexible mode) - Minimum Down Payment with Uniform Installments
+    let profMsOr = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
+    let minDp1 = (profMsOr && !profMsOr.hasDp2) ? (profMsOr.dp1Pct || 0.10) : (ctxStd.isZomra ? 0.025 : 0.05);
+    let minDp2 = (profMsOr && !profMsOr.hasDp2) ? 0 : (ctxStd.isZomra ? 0.025 : 0.05);
+    let poolS1 = Math.max(0, 1.0 - (minDp1 + minDp2 + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0)));
+    let instS1 = poolS1 / ctxStd.totalInstCount;
 
-    let sc1 = ctxAdjust.solve(f => {
+    let sc1 = ctxStd.solve(f => {
         if (f.id === 'dp1') return minDp1;
         if (f.id === 'dp2') return minDp2;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        if (f.isMerged) return ctxAdjust.delivPct + instS1;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        if (f.isMerged) return ctxStd.delivPct + instS1;
         return instS1;
     });
-    sc1.mode = 'ADJUST';
+    sc1.mode = stdMode;
     sc1.dp1Pct = minDp1;
-    sc1.dateChanged = false;
-    sc1.dateChangeNotes = null;
+    sc1.dateChanged = userIsFlex;
+    sc1.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
-    // Scenario 2: ADJUST Mode - Enhanced DP (+2.5%) for Lowest Quarterly Installments
+    // Scenario 2: Standard (respects user's Flexible mode) - Enhanced DP (+2.5%) for Lowest Quarterly Installments
     let enhDp1 = minDp1 + 0.025;
-    let poolS2 = Math.max(0, 1.0 - (enhDp1 + minDp2 + ctxAdjust.addlPct + ctxAdjust.delivPct));
-    let instS2 = poolS2 / ctxAdjust.totalInstCount;
+    let poolS2 = Math.max(0, 1.0 - (enhDp1 + minDp2 + ctxStd.addlPct + ctxStd.delivPct + (ctxStd.extraMsPct || 0)));
+    let instS2 = poolS2 / ctxStd.totalInstCount;
 
-    let sc2 = ctxAdjust.solve(f => {
+    let sc2 = ctxStd.solve(f => {
         if (f.id === 'dp1') return enhDp1;
         if (f.id === 'dp2') return minDp2;
-        if (f.id === 'addl') return ctxAdjust.addlPct;
-        if (f.id === 'deliv' && !f.isMerged) return ctxAdjust.delivPct;
-        if (f.isMerged) return ctxAdjust.delivPct + instS2;
+        if (f.id === 'addl') return ctxStd.addlPct;
+        if (f.id === 'deliv' && !f.isMerged) return ctxStd.delivPct;
+        if (f.isMerged) return ctxStd.delivPct + instS2;
         return instS2;
     });
-    sc2.mode = 'ADJUST';
+    sc2.mode = stdMode;
     sc2.dp1Pct = enhDp1;
-    sc2.dateChanged = false;
-    sc2.dateChangeNotes = null;
+    sc2.dateChanged = userIsFlex;
+    sc2.dateChangeNotes = userIsFlex ? 'تواريخ مرنة (FLEXIBLE) مطابقة لاختيارك' : null;
 
     // Scenario 3: FLEXIBLE Mode - Advance 6-Month Bulk Payment for Real Discount
     let customDates_s3 = {};
@@ -16361,7 +19010,7 @@ window.runORForMilestones = function(isRefresh = false) {
             title: `🎯 أقل مقدم تعاقدي (${(minDp1 * 100).toFixed(1)}%) بأقساط متساوية منتظمة`,
             badge: 'النمط المعتمد', badgeColor: '#2563eb',
             subtitle: `دخول الصفقة بأقل مقدم تعاقدي (${(minDp1 * 100).toFixed(1)}%) وتوزيع باقي القيمة على أقساط متساوية تماماً على التواريخ القياسية دون مساس بالدفعات.`,
-            mode: 'ADJUST', dp1Pct: minDp1, dateChanged: false, dateChangeNotes: null,
+            mode: stdMode, dp1Pct: minDp1, delivPct: ctxStd.delivPct, dateChanged: userIsFlex, dateChangeNotes: sc1.dateChangeNotes,
             price: sc1.price, diffPct: sc1.diffPct, preDelivPct: sc1.preDelivPct, flows: sc1.flows,
             metrics: [
                 { label: 'مقدم التعاقد', val: (minDp1 * 100).toFixed(1) + '%', unit: `(${formatCurr(sc1.price * minDp1)})` },
@@ -16379,7 +19028,7 @@ window.runORForMilestones = function(isRefresh = false) {
             title: `💰 مقدم معزز (+2.5%) لأقل قسط دوري ممكن`,
             badge: 'أقل قسط دوري', badgeColor: '#10b981',
             subtitle: `زيادة بسيطة في المقدم (+2.5%) تمنح العميل قسطاً دورياً هو الأقل على الإطلاق مع الحفاظ على الدفعات في مواعيدها.`,
-            mode: 'ADJUST', dp1Pct: enhDp1, dateChanged: false, dateChangeNotes: null,
+            mode: stdMode, dp1Pct: enhDp1, delivPct: ctxStd.delivPct, dateChanged: userIsFlex, dateChangeNotes: sc2.dateChangeNotes,
             price: sc2.price, diffPct: sc2.diffPct, preDelivPct: sc2.preDelivPct, flows: sc2.flows,
             metrics: [
                 { label: 'المقدم المعزز', val: (enhDp1 * 100).toFixed(1) + '%', unit: `(${formatCurr(sc2.price * enhDp1)})` },
@@ -16428,7 +19077,7 @@ window.generateAndRenderORFacilities = function() {
     let ctxAdjust = window.createORSolverContext(false);
     let ctxFlex = window.createORSolverContext(true);
 
-    let msSum = ctxAdjust.dp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct;
+    let msSum = ctxAdjust.dp1Pct + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct + (ctxAdjust.extraMsPct || 0);
     let instPool = Math.max(0, 1.0 - msSum);
     let qPerYear = Math.round(12 / ctxAdjust.freqMonths);
     let totalYears = ctxAdjust.years;
@@ -16462,7 +19111,7 @@ window.generateAndRenderORFacilities = function() {
 
     // Package 2: ADJUST - Smart Investor Stepped Balloon + 2.5% DP
     let p2_dp1 = ctxAdjust.dp1Pct + 0.025;
-    let p2_inst_pool = Math.max(0, 1.0 - (p2_dp1 + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct));
+    let p2_inst_pool = Math.max(0, 1.0 - (p2_dp1 + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct + (ctxAdjust.extraMsPct || 0)));
     let sc2 = ctxAdjust.solve(f => {
         if (f.id === 'dp1') return p2_dp1;
         if (f.id === 'dp2') return ctxAdjust.dp2Pct;
@@ -16552,11 +19201,19 @@ window.generateAndRenderORFacilities = function() {
     let W_ms_other = 0; let S_ms_other = 0;
     ctxAdjust.tpl.forEach(f => {
         if (f.id === 'dp2' || f.id === 'addl') { S_ms_other += f.defaultPct || 0; W_ms_other += (f.defaultPct || 0) * (f.pvFactor || 1.0); }
-        else if (f.isMerged || (f.id === 'deliv' && !f.isMerged)) { S_ms_other += ctxAdjust.delivPct; W_ms_other += ctxAdjust.delivPct * (f.pvFactor || 1.0); }
+        else if (f.isExtra && !f.isMerged) {
+            let exP = (f._isFixedCash && f._exactFixedVal !== undefined && basePrice > 0) ? (f._exactFixedVal / basePrice) : (f.defaultPct || 0);
+            S_ms_other += exP; W_ms_other += exP * (f.pvFactor || 1.0);
+        }
+        else if (f.isMerged || (f.id === 'deliv' && !f.isMerged)) {
+            let mFixedP = (f.hasDeliv || f.id === 'deliv') ? ctxAdjust.delivPct : 0;
+            if (f.hasExtra) mFixedP += ((basePrice > 0 && f._extraCash ? (f._extraCash / basePrice) : 0) + (f._extraPct || 0));
+            S_ms_other += mFixedP; W_ms_other += mFixedP * (f.pvFactor || 1.0);
+        }
     });
     let p5_dp1 = (reqW - W_ms_other - (1.0 - S_ms_other) * W_inst) / (1.0 - W_inst);
     p5_dp1 = Math.max(0.01, Math.min(0.80, p5_dp1));
-    let p5_inst_pool = Math.max(0, 1.0 - (p5_dp1 + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct));
+    let p5_inst_pool = Math.max(0, 1.0 - (p5_dp1 + ctxAdjust.dp2Pct + ctxAdjust.addlPct + ctxAdjust.delivPct + (ctxAdjust.extraMsPct || 0)));
     let p5_inst = p5_inst_pool / ctxAdjust.totalInstCount;
     let sc5 = ctxAdjust.solve(f => {
         if (f.id === 'dp1') return p5_dp1;
@@ -16763,11 +19420,12 @@ window.updateActiveStackBar = function(flags) {
         { key: 'hasIntraYearShift', mode: 'balloon', btnId: 'pm-btn-balloon', label: '🎈 70/30' },
         { key: 'hasMeltActive',   mode: 'balloon',  btnId: 'pm-btn-balloon',  label: '🔥 تسييح دفعات' },
         { key: 'hasInstallmentShift', mode: 'zero', btnId: 'pm-btn-zero',     label: '🔀 تصفير أقساط' },
-        { key: 'hasManualDiscount', mode: 'manual', btnId: 'pm-btn-manual',   label: '🏷️ خصم/زيادة يدوية' }
+        { key: 'hasManualDiscount', mode: 'manual', btnId: 'pm-btn-manual',   label: '🏷️ خصم/زيادة يدوية' },
+        { key: 'isUpgradeMode',     mode: 'upgrade', btnId: 'pm-btn-upgrade', label: '🔄 Upgrade/Downgrade' }
     ];
 
     // Update checkmarks on tab buttons
-    ['pm-btn-standard','pm-btn-target','pm-btn-fixed','pm-btn-balloon','pm-btn-zero','pm-btn-manual'].forEach(id => {
+    ['pm-btn-standard','pm-btn-target','pm-btn-fixed','pm-btn-balloon','pm-btn-zero','pm-btn-manual','pm-btn-upgrade'].forEach(id => {
         let b = document.getElementById(id);
         if (!b) return;
         let baseTxt = b.getAttribute('data-base-label');
@@ -16861,17 +19519,47 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
         else if (fnLower.includes('sky')) detectedProj = 'Sky Ridge';
     }
 
-    let projSheetMap = { 'Zomra': 'ZOMRA', 'Perla': 'PERLA', 'ORB': 'ORB', 'Jirian': 'JIRIAN', 'Sky Ridge': 'SKY RIDGE' };
-    let projKey = projSheetMap[detectedProj] || 'ZOMRA';
-    let calcSheetName = names.includes(projKey) ? projKey : (names.includes('Calculator') ? 'Calculator' : names[0]);
-    let calcWs = wb.Sheets[calcSheetName];
-    let ratesSheetName = names.includes(`${projKey}_Rates`) ? `${projKey}_Rates` : (names.includes('Sheet1') ? 'Sheet1' : null);
-    let ratesWs = ratesSheetName ? wb.Sheets[ratesSheetName] : null;
-    let bppSheetName = names.includes(`${projKey}_Base`) ? `${projKey}_Base` : (names.includes('Base Payment Plan') ? 'Base Payment Plan' : null);
-    let bppWs = bppSheetName ? wb.Sheets[bppSheetName] : null;
-
     let cellVal = (ws, addr) => (ws && ws[addr] && ws[addr].v !== undefined) ? ws[addr].v : null;
     let cellFormula = (ws, addr) => (ws && ws[addr] && ws[addr].f !== undefined) ? String(ws[addr].f) : '';
+    let isSkipCalcSheet = (n) => /how\s*it\s*work|payment\s*plan|_base$|_rates$|^sheet\d*$/i.test(n);
+
+    let projSheetMap = { 'Zomra': 'ZOMRA', 'Perla': 'PERLA', 'ORB': 'ORB', 'Jirian': 'JIRIAN', 'Sky Ridge': 'SKY RIDGE' };
+    let projKey = projSheetMap[detectedProj] || String(detectedProj).toUpperCase();
+    let calcSheetName = names.includes(projKey) ? projKey : (names.includes('Calculator') ? 'Calculator' : null);
+    if (!calcSheetName) {
+        calcSheetName = names.find(n => {
+            if (isSkipCalcSheet(n)) return false;
+            let ws = wb.Sheets[n];
+            for (let r = 2; r <= 12; r++) {
+                let dTxt = String(cellVal(ws, 'D' + r) || '').toLowerCase();
+                if (dTxt.includes('base price') || dTxt.includes('downpayment')) return true;
+            }
+            return false;
+        }) || names.find(n => !isSkipCalcSheet(n)) || names[0];
+    }
+    let calcWs = wb.Sheets[calcSheetName];
+
+    let calcPrefix = String(calcSheetName || projKey).toUpperCase();
+    let ratesSheetName = names.includes(`${projKey}_Rates`) ? `${projKey}_Rates`
+        : (names.includes(`${calcPrefix}_Rates`) ? `${calcPrefix}_Rates`
+        : (names.includes('Sheet1') ? 'Sheet1' : null));
+    if (!ratesSheetName) {
+        ratesSheetName = names.find(n => {
+            let ws = wb.Sheets[n];
+            let b4 = String(cellVal(ws, 'B4') || '').toLowerCase();
+            let c4 = String(cellVal(ws, 'C4') || '').toLowerCase();
+            return b4.includes('period') || c4.includes('rate');
+        }) || null;
+    }
+    let ratesWs = ratesSheetName ? wb.Sheets[ratesSheetName] : null;
+
+    let bppSheetName = names.includes(`${projKey}_Base`) ? `${projKey}_Base`
+        : (names.includes(`${calcPrefix}_Base`) ? `${calcPrefix}_Base`
+        : (names.includes('Base Payment Plan') ? 'Base Payment Plan' : null));
+    let bppWs = bppSheetName ? wb.Sheets[bppSheetName] : null;
+    let ppSheetName = names.includes('Payment Plan') ? 'Payment Plan' : (names.find(n => /payment\s*plan/i.test(n) && !/base/i.test(n)) || null);
+    let ppWs = ppSheetName ? wb.Sheets[ppSheetName] : null;
+
     let excelSerialToIso = (serial) => {
         if (serial instanceof Date && !isNaN(serial.getTime())) return formatDate(serial);
         let n = Number(serial);
@@ -16882,10 +19570,190 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
         return null;
     };
 
+    // 1. Auto-detect Calculator row layout (handles Sky Ridge startRow=17/sumRow=14 vs ORB/Perla/Zomra/Jirian startRow=16/sumRow=13)
+    let startRow = 16;
+    if (calcWs) {
+        for (let r = 14; r <= 22; r++) {
+            let bStr = String(cellVal(calcWs, 'B' + r) || '').trim().toUpperCase();
+            let cV = cellVal(calcWs, 'C' + r);
+            let dF = cellFormula(calcWs, 'D' + r);
+            if (bStr.startsWith('DP') || (cV !== null && Number(cV) === 0 && /I2/i.test(dF))) {
+                startRow = r;
+                break;
+            }
+        }
+    }
+    let sumRow = startRow - 3;
+    let endRow = 58;
+    if (calcWs) {
+        let sumF = cellFormula(calcWs, 'F' + sumRow);
+        let mEnd = sumF.match(/SUM\s*\(\s*\$?F\$?\d+\s*:\s*\$?F\$?(\d+)\s*\)/i);
+        if (mEnd) endRow = Math.max(startRow + 10, Math.min(80, parseInt(mEnd[1], 10)));
+    }
+    let totalRows = endRow - startRow + 1;
+    let modeCell = 'O' + (sumRow - 4);
+    if (calcWs) {
+        for (let r = 7; r <= 12; r++) {
+            let oLbl = String(cellVal(calcWs, 'O' + r) || '').toLowerCase();
+            if (oLbl.includes('flexible')) {
+                modeCell = 'O' + (r + 1);
+                break;
+            }
+        }
+    }
+    let priceCell = 'M' + sumRow;
+    let excelGrid = { startRow, sumRow, totalRows, modeCell, priceCell };
+
+    // 2. Scan Top Base Plan Parameters dynamically (Col D labels)
+    let fallbackProf = window.getProjectProfile ? window.getProjectProfile(detectedProj) : null;
+    let basePrice = null;
+    let baseYears = null;
+    let baseInstCount = null;
+    let dp1Pct = null;
+    let dp2Pct = null;
+    let dp2Months = null;
+    let dp3Pct = null;
+    let delivPct = null;
+    let delivYears = null;
+
+    if (calcWs) {
+        for (let r = 2; r < sumRow; r++) {
+            let lbl = String(cellVal(calcWs, 'D' + r) || '').trim().toLowerCase();
+            let eRaw = cellVal(calcWs, 'E' + r);
+            let eNum = (eRaw !== null && eRaw !== '' && !isNaN(Number(eRaw))) ? Number(eRaw) : null;
+            if (lbl.includes('base price') && eNum !== null && eNum > 1000) {
+                basePrice = eNum;
+            } else if ((lbl.includes('no. of y') || lbl.includes('no of y')) && eNum !== null && eNum >= 1 && eNum <= 20) {
+                baseYears = Math.round(eNum);
+            } else if (/down\s*payment\s*1/i.test(lbl) && eNum !== null && eNum >= 0 && eNum <= 0.9) {
+                dp1Pct = eNum;
+            } else if (/down\s*payment\s*2/i.test(lbl) && eNum !== null && eNum >= 0 && eNum <= 0.9) {
+                dp2Pct = eNum;
+                let fNum = cellVal(calcWs, 'F' + r);
+                if (fNum !== null && !isNaN(Number(fNum)) && Number(fNum) > 0 && Number(fNum) <= 24) {
+                    dp2Months = Math.round(Number(fNum));
+                }
+            } else if (/down\s*payment\s*3/i.test(lbl) && eNum !== null && eNum >= 0 && eNum <= 0.9) {
+                dp3Pct = eNum;
+            } else if (lbl.includes('delivery bulk')) {
+                let cFlag = cellVal(calcWs, 'C' + r);
+                if (eNum !== null && eNum >= 0 && eNum <= 0.9) {
+                    delivPct = eNum;
+                } else if (cFlag === 1 && bppWs) {
+                    let p2 = cellVal(bppWs, 'P2');
+                    if (p2 !== null && !isNaN(Number(p2))) delivPct = Number(p2);
+                }
+            } else if (lbl.includes('delivery year') && eNum !== null && eNum > 0 && eNum <= 15) {
+                delivYears = eNum;
+            } else if (lbl.includes('no of installments') && eNum !== null && eNum >= 1 && eNum <= 120) {
+                baseInstCount = Math.round(eNum);
+            }
+        }
+        // Check BPP fallback for baseYears if E5 formula had no cached value
+        if (baseYears === null) {
+            let d2Str = String(cellVal(calcWs, 'D2') || '');
+            let mY = d2Str.match(/(\d+)\s*YR/i);
+            if (mY) baseYears = parseInt(mY[1], 10);
+            if (baseYears === null && bppWs && d2Str) {
+                for (let r = 2; r <= 20; r++) {
+                    if (String(cellVal(bppWs, 'B' + r) || '').trim() === d2Str.trim()) {
+                        let yv = cellVal(bppWs, 'C' + r);
+                        if (yv && !isNaN(Number(yv))) baseYears = Math.round(Number(yv));
+                        let ic = cellVal(bppWs, 'F' + r);
+                        if (baseInstCount === null && ic && !isNaN(Number(ic))) baseInstCount = Math.round(Number(ic));
+                        break;
+                    }
+                }
+            }
+        }
+        // Check D3/E3 for 6-Months / Early Bulk payment (e.g. Zomra =EDATE(I2,6) and E3=0.05)
+        let d3F = cellFormula(calcWs, 'D3');
+        let e3V = cellVal(calcWs, 'E3');
+        var addlPctDetected = 0;
+        var addlMonthsDetected = 6;
+        var hasAddlDetected = false;
+        if (/EDATE\s*\(\s*I2\s*,\s*(\d+)\s*\)/i.test(d3F) && e3V !== null && !isNaN(Number(e3V)) && Number(e3V) >= 0 && Number(e3V) <= 0.5) {
+            addlMonthsDetected = parseInt(d3F.match(/EDATE\s*\(\s*I2\s*,\s*(\d+)\s*\)/i)[1], 10);
+            addlPctDetected = Number(e3V);
+            hasAddlDetected = addlPctDetected > 0;
+        } else if (dp3Pct !== null && dp3Pct > 0) {
+            addlPctDetected = dp3Pct;
+            hasAddlDetected = true;
+        }
+    }
+
+    // 3. Detect DP2 rule, Installment Anchor (DP1 vs DP2), instCountMinusOne, Addl Fraction & Delivery Month
+    let instAnchor = (fallbackProf && fallbackProf.instAnchor) ? fallbackProf.instAnchor : 'dp2';
+    let dp2DiscountPeriod = (fallbackProf && fallbackProf.dp2DiscountPeriod !== undefined) ? fallbackProf.dp2DiscountPeriod : 1;
+    let hasDp2 = (dp2Pct !== null) ? (dp2Pct > 0) : (fallbackProf ? fallbackProf.hasDp2 : true);
+    let instCountMinusOne = (baseYears > 0 && baseInstCount > 0)
+        ? (baseInstCount === (baseYears * 4 - 1))
+        : (fallbackProf ? fallbackProf.instCountMinusOne : false);
+    let addlFraction = (fallbackProf && fallbackProf.addlFraction) ? fallbackProf.addlFraction : null;
+
+    if (calcWs) {
+        let rowDp2 = startRow + 1;
+        let rowFirstInst = startRow + 2;
+        let bDp2 = String(cellVal(calcWs, 'B' + rowDp2) || '').trim().toUpperCase();
+        if (bDp2.startsWith('DP')) {
+            let cDp2 = cellVal(calcWs, 'C' + rowDp2);
+            if (cDp2 !== null && !isNaN(Number(cDp2))) dp2DiscountPeriod = Math.round(Number(cDp2));
+            let dFirstF = cellFormula(calcWs, 'D' + rowFirstInst).toUpperCase();
+            if (dFirstF.includes('D' + rowDp2)) instAnchor = 'dp2';
+            else if (dFirstF.includes('D' + startRow)) instAnchor = 'dp1';
+        } else {
+            hasDp2 = false;
+            dp2DiscountPeriod = 0;
+            instAnchor = 'dp1';
+        }
+
+        // Check row startRow+3 (Row 19 in Zomra) for 6-Months fractional discounting formula
+        let rowAddl = startRow + 3;
+        let fAddlStr = cellFormula(calcWs, 'F' + rowAddl) + ' ' + cellFormula(calcWs, 'D' + rowAddl);
+        if (/\$?E\$?3/i.test(fAddlStr) || /EDATE\s*\(\s*I2\s*,/i.test(cellFormula(calcWs, 'D' + rowAddl))) {
+            let gF = cellFormula(calcWs, 'G' + rowAddl) + ' ' + cellFormula(calcWs, 'N' + rowAddl);
+            let mFrac = gF.match(/\*\s*(\d+)\s*\/\s*12/);
+            if (mFrac) addlFraction = parseInt(mFrac[1], 10) / 12;
+        }
+    }
+
+    let effDp2Months = (dp2Months !== null && dp2Months > 0) ? dp2Months : (fallbackProf ? fallbackProf.dp2Months : 3);
+    let hasDelivInBase = (delivPct !== null) ? (delivPct > 0) : (fallbackProf ? fallbackProf.hasDelivInBase : false);
+    let delivMonth = fallbackProf ? fallbackProf.delivMonth : 48;
+    if (detectedProj === 'Sky Ridge' && !hasDelivInBase) {
+        delivMonth = (fallbackProf && fallbackProf.delivMonth) ? fallbackProf.delivMonth : 6;
+    } else if (delivYears !== null && delivYears > 0 && calcWs) {
+        let i4F = cellFormula(calcWs, 'I4').toUpperCase();
+        let rowDp2Str = 'D' + (startRow + 1);
+        let rowDp1Str = 'D' + startRow;
+        if (i4F.includes(rowDp2Str) && hasDp2) {
+            delivMonth = Math.round(delivYears * 12) + effDp2Months;
+        } else if (i4F.includes(rowDp1Str)) {
+            delivMonth = Math.round(delivYears * 12);
+        } else if (hasDelivInBase || detectedProj !== 'Sky Ridge') {
+            delivMonth = Math.round(delivYears * 12) + (instAnchor === 'dp2' ? effDp2Months : 0);
+        }
+    }
+
+    let milestones = {
+        hasDp2: hasDp2,
+        dp2Months: effDp2Months,
+        hasAddl: hasAddlDetected,
+        addlPct: addlPctDetected,
+        addlMonths: addlMonthsDetected,
+        hasDelivInBase: hasDelivInBase,
+        delivMonth: delivMonth
+    };
+    if (dp1Pct !== null && dp1Pct > 0 && dp1Pct <= 0.5) milestones.dp1Pct = dp1Pct;
+    if (hasDp2 && dp2Pct !== null && dp2Pct >= 0 && dp2Pct <= 0.5) milestones.dp2Pct = dp2Pct;
+    else if (!hasDp2) milestones.dp2Pct = 0;
+    if (delivPct !== null && delivPct >= 0 && delivPct <= 0.5) milestones.delivPct = delivPct;
+
+    // 4. Extract Adjust rates & Exact Period Rates dynamically from Calculator rows + BPP sheet
     let mapCPeriodToYear = (proj, cVal) => {
         let pmt = Math.round(Number(cVal));
         if (isNaN(pmt) || pmt < 0) return null;
-        if (proj === 'Zomra') {
+        if (hasAddlDetected && dp2DiscountPeriod === 0) {
             if (pmt === 0) return 0;
             if (pmt <= 3) return 1;
             if (pmt <= 7) return 2;
@@ -16898,53 +19766,47 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
             if (pmt <= 36) return 9;
             return 10;
         }
-        if (proj === 'Jirian') {
+        if (dp2DiscountPeriod === 0 && !hasAddlDetected && instAnchor === 'dp1' && effDp2Months === 1) {
             if (pmt === 0) return 0;
-            if (pmt <= 4) return 1;
-            if (pmt <= 8) return 2;
-            if (pmt <= 12) return 3;
-            if (pmt <= 16) return 4;
-            if (pmt <= 20) return 5;
-            if (pmt <= 24) return 6;
-            if (pmt <= 28) return 7;
-            if (pmt <= 32) return 8;
-            if (pmt <= 36) return 9;
-            return 10;
+            return Math.min(12, Math.max(1, Math.ceil(pmt / 4)));
         }
-        // Perla / ORB / Sky Ridge
         if (pmt <= 1) return 0;
-        if (pmt <= 5) return 1;
-        if (pmt <= 9) return 2;
-        if (pmt <= 13) return 3;
-        if (pmt <= 17) return 4;
-        if (pmt <= 21) return 5;
-        if (pmt <= 25) return 6;
-        if (pmt <= 29) return 7;
-        if (pmt <= 33) return 8;
-        if (pmt <= 37) return 9;
-        return 10;
+        return Math.min(12, Math.max(1, Math.ceil((pmt - 1) / 4)));
     };
 
-    // 1. Extract Adjust rates: live Calculator!B/C/E takes precedence, BPP fills any remaining years
     let adjustRates = Object.assign({}, window.getBuiltinProjectRates(detectedProj));
+    let periodRates = {};
     let foundFromCalc = new Set();
+    let seenYears = new Set();
+    let year1MaxPmt = 0;
     if (calcWs) {
-        let seenYears = new Set();
-        for (let r = 16; r <= 58; r++) {
+        for (let r = startRow; r <= Math.max(endRow + 1, 59); r++) {
             let fVal = cellVal(calcWs, 'F' + r);
-            if (r > 18 && fVal !== null && !isNaN(Number(fVal)) && Number(fVal) === 0) continue;
+            if (r > startRow + 2 && fVal !== null && !isNaN(Number(fVal)) && Number(fVal) === 0) continue;
             let bVal = cellVal(calcWs, 'B' + r);
             let cVal = cellVal(calcWs, 'C' + r);
             let eVal = cellVal(calcWs, 'E' + r);
             if (eVal === null || isNaN(Number(eVal)) || Number(eVal) <= 0 || Number(eVal) >= 1) continue;
             let pctVal = Math.round(Number(eVal) * 10000) / 100;
+            let bStr = typeof bVal === 'string' ? bVal.trim().toUpperCase() : '';
+            let pmt = (cVal !== null && !isNaN(Number(cVal))) ? Math.round(Number(cVal)) : null;
+
+            if (pmt !== null && pmt >= 0) {
+                if (bStr.startsWith('DP')) {
+                    if (periodRates[pmt] === undefined) periodRates[pmt] = pctVal;
+                } else {
+                    periodRates[pmt] = pctVal;
+                }
+            }
+
             let yr = null;
-            if (cVal !== null && !isNaN(Number(cVal))) {
-                yr = mapCPeriodToYear(detectedProj, cVal);
-            } else if (typeof bVal === 'string' && bVal.trim().toUpperCase().startsWith('DP')) {
+            if (bStr.startsWith('DP')) {
                 yr = 0;
-            } else if (bVal !== null && !isNaN(Number(bVal))) {
+            } else if (bVal !== null && !isNaN(Number(bVal)) && Number(bVal) >= 1 && Number(bVal) <= 15) {
                 yr = Math.round(Number(bVal));
+                if (yr === 1 && pmt !== null) year1MaxPmt = Math.max(year1MaxPmt, pmt);
+            } else if (pmt !== null) {
+                yr = mapCPeriodToYear(detectedProj, pmt);
             }
             if (yr !== null && yr >= 0 && yr <= 15 && !seenYears.has(yr)) {
                 adjustRates[yr] = pctVal;
@@ -16954,13 +19816,13 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
         }
     }
     if (bppWs) {
-        for (let r = 2; r <= 16; r++) {
+        for (let r = 2; r <= 18; r++) {
             let kRaw = cellVal(bppWs, 'H' + r);
             let vRaw = cellVal(bppWs, 'I' + r);
             if (vRaw !== null && !isNaN(Number(vRaw)) && Number(vRaw) > 0 && Number(vRaw) < 1) {
                 let pctVal = Math.round(Number(vRaw) * 10000) / 100;
                 if (typeof kRaw === 'string' && kRaw.trim().toUpperCase().startsWith('DP')) {
-                    if (!foundFromCalc.has(0)) adjustRates[0] = pctVal;
+                    adjustRates[0] = pctVal;
                 } else if (kRaw !== null && !isNaN(Number(kRaw))) {
                     let yr = Math.round(Number(kRaw));
                     if (yr >= 1 && yr <= 15 && !foundFromCalc.has(yr)) adjustRates[yr] = pctVal;
@@ -16968,21 +19830,30 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
             }
         }
     }
-    // Fill remaining years 11..15 smoothly
-    let lastYrRate = adjustRates[10] !== undefined ? adjustRates[10] : adjustRates[8];
-    for (let yr = 11; yr <= 15; yr++) {
+    let lastYrRate = adjustRates[10] !== undefined ? adjustRates[10] : (adjustRates[baseYears || 8] ?? adjustRates[6] ?? 10);
+    for (let yr = 1; yr <= 15; yr++) {
         if (adjustRates[yr] === undefined) adjustRates[yr] = lastYrRate;
     }
 
-    // 2. Extract 6-month factor (e.g. *6/12 or *5/12 in Zomra Row 19)
-    let addlFraction = null;
-    if (calcWs && detectedProj === 'Zomra') {
-        let f19 = cellFormula(calcWs, 'G19') + ' ' + cellFormula(calcWs, 'N19');
-        let mFrac = f19.match(/\*\s*(\d+)\s*\/\s*12/);
-        if (mFrac) addlFraction = parseInt(mFrac[1], 10) / 12;
+    let yearBoundaryMode = 'standard';
+    if (hasAddlDetected || year1MaxPmt === 3) yearBoundaryMode = 'zomra';
+    else if (dp2DiscountPeriod === 0 && (year1MaxPmt === 4 || instAnchor === 'dp1')) yearBoundaryMode = 'jirian';
+
+    // 5. Extract Maintenance % from Payment Plan sheet if available
+    let mntTotalPct = (fallbackProf && fallbackProf.mntTotalPct) ? fallbackProf.mntTotalPct : 0.08;
+    if (ppWs) {
+        for (let r = 4; r <= 12; r++) {
+            let txt = String(cellVal(ppWs, 'B' + r) || '');
+            let mMnt = txt.match(/maintenance\s*deposit\s*\(?\s*(\d+(?:\.\d+)?)\s*%/i);
+            if (mMnt) {
+                let v = parseFloat(mMnt[1]) / 100;
+                if (v > 0 && v <= 0.3) mntTotalPct = v;
+                break;
+            }
+        }
     }
 
-    // 3. Extract Flexible origin date & daily rate curve
+    // 6. Extract Flexible origin date & full daily rate curve (up to 11,000 rows)
     let flexOriginDate = null;
     let flexCurve = [];
     if (ratesWs) {
@@ -16995,8 +19866,8 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
             if (iso) flexOriginDate = iso;
         }
         let prevRate = null;
-        let ref = ratesWs['!ref'] ? XLSX.utils.decode_range(ratesWs['!ref']) : { e: { r: 4500 } };
-        let maxR = Math.min(ref.e.r + 1, 6000);
+        let ref = ratesWs['!ref'] ? XLSX.utils.decode_range(ratesWs['!ref']) : { e: { r: 10500 } };
+        let maxR = Math.min(ref.e.r + 1, 11000);
         for (let r = 5; r <= maxR; r++) {
             let cVal = cellVal(ratesWs, 'C' + r);
             if (cVal === null || isNaN(Number(cVal))) break;
@@ -17013,38 +19884,21 @@ window.parseExcelWorkbookToConfig = function(wb, fileName, selectedProject, forc
         }
     }
 
-    // 4. Extract milestones (project-safe bounds so optional/blank cells never pollute other projects)
-    let milestones = {};
-    if (calcWs) {
-        let dp1V = cellVal(calcWs, 'E6');
-        let dp2V = cellVal(calcWs, 'E7');
-        let dp2M = cellVal(calcWs, 'F7');
-        let addlV = cellVal(calcWs, 'E3');
-        let delivV = cellVal(calcWs, 'E8');
-        if (dp1V !== null && !isNaN(Number(dp1V)) && Number(dp1V) > 0 && Number(dp1V) <= 0.5) {
-            milestones.dp1Pct = Number(dp1V);
-        }
-        if (detectedProj !== 'Sky Ridge') {
-            if (dp2V !== null && !isNaN(Number(dp2V)) && Number(dp2V) >= 0 && Number(dp2V) <= 0.5) {
-                milestones.dp2Pct = Number(dp2V);
-            }
-            if (dp2M !== null && !isNaN(Number(dp2M)) && Number(dp2M) > 0 && Number(dp2M) <= 24) {
-                milestones.dp2Months = Math.round(Number(dp2M));
-            }
-        }
-        if (detectedProj === 'Zomra' && addlV !== null && !isNaN(Number(addlV)) && Number(addlV) >= 0 && Number(addlV) <= 0.5) {
-            milestones.addlPct = Number(addlV);
-        }
-        if (delivV !== null && !isNaN(Number(delivV)) && Number(delivV) >= 0 && Number(delivV) <= 0.5) {
-            milestones.delivPct = Number(delivV);
-        }
-    }
-
     return {
         project: detectedProj,
         fileName: fileName,
         updatedAt: new Date().toLocaleDateString('en-GB'),
+        basePrice: basePrice,
+        baseYears: baseYears,
+        baseInstCount: baseInstCount,
+        instAnchor: instAnchor,
+        instCountMinusOne: instCountMinusOne,
+        dp2DiscountPeriod: dp2DiscountPeriod,
+        yearBoundaryMode: yearBoundaryMode,
+        mntTotalPct: mntTotalPct,
+        excelGrid: excelGrid,
         adjustRates,
+        periodRates,
         addlFraction,
         flexOriginDate,
         flexCurve,
@@ -17060,8 +19914,19 @@ window._renderExcelUpdaterPreview = function(parsed) {
     let previewEl = document.getElementById('excel-updater-preview');
     let applyBtn = document.getElementById('excel-updater-apply-btn');
 
-    let oldRates = Object.assign({}, window.getBuiltinProjectRates(parsed.project), (window.projectExcelOverrides[parsed.project]?.adjustRates) || {});
-    let diffsHtml = `<div style="margin-bottom:8px;"><strong>المشروع المكتشف:</strong> ${parsed.project} &nbsp;|&nbsp; <strong>الشيتات:</strong> ${parsed.calcSheetName}${parsed.bppSheetName ? ' + ' + parsed.bppSheetName : ''}${parsed.ratesSheetName ? ' + ' + parsed.ratesSheetName : ''}</div>`;
+    let curProf = window.getProjectProfile ? window.getProjectProfile(parsed.project) : {};
+    let oldRates = Object.assign({}, window.getBuiltinProjectRates(parsed.project), (curProf.adjustRates) || {});
+    let ms = parsed.milestones || {};
+    let grid = parsed.excelGrid || { startRow: 16, sumRow: 13, totalRows: 42, modeCell: 'O9', priceCell: 'M13' };
+
+    let diffsHtml = `<div style="margin-bottom:8px;"><strong>المشروع المستهدف:</strong> ${parsed.project} &nbsp;|&nbsp; <strong>الشيتات:</strong> ${parsed.calcSheetName}${parsed.bppSheetName ? ' + ' + parsed.bppSheetName : ''}${parsed.ratesSheetName ? ' + ' + parsed.ratesSheetName : ''}</div>`;
+    diffsHtml += `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:0.8rem; background:rgba(255,255,255,0.04); padding:8px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">` +
+        (parsed.basePrice ? `<span>💰 Base Price: <strong>${Math.round(parsed.basePrice).toLocaleString('en-US')}</strong></span>` : '') +
+        (parsed.baseYears ? `<span>📆 المدة: <strong>${parsed.baseYears}Y</strong> (${parsed.baseInstCount || '-'} قسط${parsed.instCountMinusOne ? ' [4Y-1]' : ''})</span>` : '') +
+        `<span>🛠️ الصيانة: <strong>${((parsed.mntTotalPct || 0.08) * 100).toFixed(1)}%</strong></span>` +
+        `<span>📊 الإكسيل: <code>${grid.modeCell}</code> / <code>${grid.priceCell}</code> (${grid.totalRows} صف)</span>` +
+        `</div>`;
+
     diffsHtml += `<div style="margin-bottom:6px; font-weight:bold; color:#38bdf8;">1) نسب الخصم السنوية (Adjust Rates):</div><div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:10px;">`;
     for (let y = 0; y <= 10; y++) {
         let oV = oldRates[y];
@@ -17089,15 +19954,12 @@ window._renderExcelUpdaterPreview = function(parsed) {
     if (parsed.addlFraction !== null) {
         diffsHtml += `<div style="margin-bottom:6px;"><strong>معامل دفعة الـ 6 شهور:</strong> <code>${Math.round(parsed.addlFraction * 12)}/12</code></div>`;
     }
-    if (parsed.milestones && Object.keys(parsed.milestones).length > 0) {
-        let ms = parsed.milestones;
-        diffsHtml += `<div><strong>نسب المقدمات والاستلام المكتشفة:</strong> ` +
-            (ms.dp1Pct !== undefined ? `DP1=${(ms.dp1Pct * 100).toFixed(2)}% ` : '') +
-            (ms.dp2Pct !== undefined ? `DP2=${(ms.dp2Pct * 100).toFixed(2)}% (بعد ${ms.dp2Months || 1} ش) ` : '') +
-            (ms.addlPct !== undefined ? `6M=${(ms.addlPct * 100).toFixed(2)}% ` : '') +
-            (ms.delivPct !== undefined ? `Deliv=${(ms.delivPct * 100).toFixed(2)}%` : '') +
-            `</div>`;
-    }
+    diffsHtml += `<div><strong>نسب المقدمات والاستلام المكتشفة:</strong> ` +
+        (ms.dp1Pct !== undefined ? `DP1=${(ms.dp1Pct * 100).toFixed(2)}% ` : '') +
+        (ms.hasDp2 ? `DP2=${((ms.dp2Pct || 0) * 100).toFixed(2)}% (بعد ${ms.dp2Months || 1} ش، خصم C=${parsed.dp2DiscountPeriod}) ` : 'بدون DP2 ') +
+        (ms.hasAddl ? `6M=${((ms.addlPct || 0) * 100).toFixed(2)}% (بعد ${ms.addlMonths || 6} ش) ` : '') +
+        `Deliv=${((ms.delivPct || 0) * 100).toFixed(2)}% (شهر ${ms.delivMonth || '-'}) &nbsp;|&nbsp; بداية الأقساط: <code>${parsed.instAnchor}</code>` +
+        `</div>`;
 
     window._pendingExcelUpdate = parsed;
     if (statusEl) {
@@ -17148,7 +20010,8 @@ window.handleExcelUpdaterFile = function(input) {
             let wb = XLSX.read(data, { type: 'array', cellFormula: true, cellNF: true });
             window._lastUploadedExcelWb = wb;
             window._lastUploadedFileName = file.name;
-            let parsed = window.parseExcelWorkbookToConfig(wb, file.name, selProj, false);
+            let isCustomTarget = Boolean(window.customProjects && window.customProjects[selProj]);
+            let parsed = window.parseExcelWorkbookToConfig(wb, file.name, selProj, isCustomTarget);
             let selEl = document.getElementById('excel-updater-project');
             if (selEl) selEl.value = parsed.project;
             window._renderExcelUpdaterPreview(parsed);
@@ -17204,8 +20067,665 @@ window.resetExcelProjectOverride = function() {
     }
 };
 
+window.renderProjectTabs = function() {
+    let customTabsEl = document.getElementById('custom-project-tabs');
+    if (customTabsEl) {
+        let keys = window.customProjects ? Object.keys(window.customProjects) : [];
+        customTabsEl.innerHTML = keys.map(k => {
+            let cp = window.customProjects[k];
+            let icon = (cp && cp.icon) ? cp.icon : '🏗️';
+            let isActive = (currentProject === k) ? ' active' : '';
+            let safeName = escapeHtml(k).replace(/'/g, "\\'");
+            return `<button class="tab-btn${isActive}" data-project="${escapeHtml(k)}" onclick="setProject('${safeName}')">${icon} ${escapeHtml(k)}</button>`;
+        }).join('');
+    }
+    let updaterSel = document.getElementById('excel-updater-project');
+    if (updaterSel) {
+        let curVal = updaterSel.value || currentProject;
+        let builtinsHtml = `
+            <option value="Zomra">🏢 زمرة — Zomra</option>
+            <option value="Perla">💎 بيرلا — Perla</option>
+            <option value="ORB">🌐 أورب — ORB</option>
+            <option value="Jirian">🏛️ جيريان — Jirian</option>
+            <option value="Sky Ridge">🏔️ سكاي ريدج — Sky Ridge</option>
+        `;
+        let customKeys = window.customProjects ? Object.keys(window.customProjects) : [];
+        let customHtml = customKeys.map(k => {
+            let cp = window.customProjects[k];
+            return `<option value="${escapeHtml(k)}">${(cp && cp.icon) ? cp.icon : '🏗️'} ${escapeHtml(k)} (مضاف)</option>`;
+        }).join('');
+        updaterSel.innerHTML = builtinsHtml + customHtml;
+        if (window.getAllProjectsList && window.getAllProjectsList().includes(curVal)) {
+            updaterSel.value = curVal;
+        }
+    }
+    document.querySelectorAll('.tab-btn[data-project]').forEach(b => {
+        if (b.dataset.project === currentProject) b.classList.add('active');
+        else b.classList.remove('active');
+    });
+};
+
+window._newProjParsedExcel = null;
+window._editingCustomProjectName = null;
+window._npBoxSeq = 0;
+
+window.setNpDateInputs = function(vals = {}) {
+    const ids = ['np-dp1-date', 'np-dp2-date', 'np-addl-date', 'np-deliv-date', 'np-mnt1-date', 'np-mnt2-date', 'np-first-inst-date'];
+    ids.forEach(id => {
+        let el = document.getElementById(id);
+        if (el) el.value = vals[id] || '';
+    });
+};
+
+window._npFreqMeta = {
+    q:  { fm: 3,  perYear: 4, label: 'ربع سنوي' },
+    sa: { fm: 6,  perYear: 2, label: 'نصف سنوي' },
+    an: { fm: 12, perYear: 1, label: 'سنوي' }
+};
+
+window.updateNpInstHints = function() {
+    let baseY = Math.max(1, parseInt(document.getElementById('np-base-years')?.value) || 8);
+    let altY = baseY >= 10 ? Math.max(1, baseY - 2) : (baseY + 2);
+    Object.keys(window._npFreqMeta).forEach(key => {
+        let meta = window._npFreqMeta[key];
+        let rule = document.getElementById(`np-${key}-rule`)?.value || 'full';
+        let count = parseInt(document.getElementById(`np-${key}-count`)?.value);
+        if (isNaN(count) || count <= 0) count = baseY * meta.perYear;
+        let altCount;
+        if (rule === 'minus1') altCount = Math.max(1, altY * meta.perYear - 1);
+        else if (rule === 'full') altCount = Math.max(1, altY * meta.perYear);
+        else {
+            let delta = count - (baseY * meta.perYear);
+            altCount = Math.max(1, altY * meta.perYear + delta);
+        }
+        let hintEl = document.getElementById(`np-${key}-hint`);
+        if (hintEl) hintEl.innerText = `${baseY} سنين = ${count} قسط | ${altY} سنين = ${altCount} قسط`;
+    });
+};
+
+window.onNewProjInstRuleChange = function(key) {
+    let meta = window._npFreqMeta[key];
+    if (!meta) return;
+    let baseY = Math.max(1, parseInt(document.getElementById('np-base-years')?.value) || 8);
+    let rule = document.getElementById(`np-${key}-rule`)?.value || 'full';
+    let countEl = document.getElementById(`np-${key}-count`);
+    if (countEl) {
+        if (rule === 'full') countEl.value = baseY * meta.perYear;
+        else if (rule === 'minus1') countEl.value = Math.max(1, baseY * meta.perYear - 1);
+    }
+    window.updateNpInstHints();
+};
+
+window.onNewProjInstCountInput = function(key) {
+    let meta = window._npFreqMeta[key];
+    if (!meta) return;
+    let baseY = Math.max(1, parseInt(document.getElementById('np-base-years')?.value) || 8);
+    let countEl = document.getElementById(`np-${key}-count`);
+    let ruleEl = document.getElementById(`np-${key}-rule`);
+    let c = parseInt(countEl?.value);
+    if (ruleEl && !isNaN(c) && c > 0) {
+        if (c === baseY * meta.perYear) ruleEl.value = 'full';
+        else if (c === Math.max(1, baseY * meta.perYear - 1)) ruleEl.value = 'minus1';
+        else ruleEl.value = 'custom';
+    }
+    window.updateNpInstHints();
+};
+
+window.onNewProjBaseYearsChange = function() {
+    let baseY = Math.max(1, parseInt(document.getElementById('np-base-years')?.value) || 8);
+    Object.keys(window._npFreqMeta).forEach(key => {
+        let meta = window._npFreqMeta[key];
+        let rule = document.getElementById(`np-${key}-rule`)?.value || 'full';
+        let countEl = document.getElementById(`np-${key}-count`);
+        if (countEl) {
+            if (rule === 'full') countEl.value = baseY * meta.perYear;
+            else if (rule === 'minus1') countEl.value = Math.max(1, baseY * meta.perYear - 1);
+        }
+    });
+    window.updateNpInstHints();
+};
+
+window.setNpInstCountControls = function(prof, baseYearsOverride = null) {
+    let baseY = Math.max(1, parseInt(baseYearsOverride || (prof && prof.baseYears) || document.getElementById('np-base-years')?.value) || 8);
+    let rules = (prof && prof.instCountRules) ? prof.instCountRules : null;
+    Object.keys(window._npFreqMeta).forEach(key => {
+        let meta = window._npFreqMeta[key];
+        let r = rules ? (rules[meta.fm] || rules[String(meta.fm)]) : null;
+        let ruleEl = document.getElementById(`np-${key}-rule`);
+        let countEl = document.getElementById(`np-${key}-count`);
+        if (!r) {
+            let mode = (meta.fm === 3 && prof && prof.instCountMinusOne) ? 'minus1' : 'full';
+            if (ruleEl) ruleEl.value = mode;
+            if (countEl) countEl.value = mode === 'minus1' ? Math.max(1, baseY * meta.perYear - 1) : (baseY * meta.perYear);
+        } else {
+            let mode = r.mode || 'full';
+            if (ruleEl) ruleEl.value = mode;
+            if (countEl) {
+                if (mode === 'minus1') countEl.value = Math.max(1, baseY * meta.perYear - 1);
+                else if (mode === 'full') countEl.value = baseY * meta.perYear;
+                else countEl.value = parseInt(r.customCount) > 0 ? parseInt(r.customCount) : (baseY * meta.perYear);
+            }
+        }
+    });
+    window.updateNpInstHints();
+};
+
+window.collectNpInstCountRules = function(baseYears) {
+    let baseY = Math.max(1, parseInt(baseYears) || 8);
+    let out = {};
+    Object.keys(window._npFreqMeta).forEach(key => {
+        let meta = window._npFreqMeta[key];
+        let rule = document.getElementById(`np-${key}-rule`)?.value || 'full';
+        let c = parseInt(document.getElementById(`np-${key}-count`)?.value);
+        if (isNaN(c) || c <= 0) c = baseY * meta.perYear;
+        let delta = c - (baseY * meta.perYear);
+        out[meta.fm] = { mode: rule, customCount: c, delta: delta };
+    });
+    return out;
+};
+
+window.onNewProjBoxCategoryChange = function(selEl) {
+    let row = selEl ? selEl.closest('.np-custom-box-row') : null;
+    if (!row) return;
+    let cat = selEl.value || 'price';
+    let finEl = row.querySelector('.np-box-fin-fields');
+    let noteEl = row.querySelector('.np-box-note-fields');
+    if (cat === 'note') {
+        if (finEl) finEl.style.display = 'none';
+        if (noteEl) noteEl.style.display = 'block';
+        row.style.borderColor = 'rgba(167,139,250,0.45)';
+    } else if (cat === 'fee') {
+        if (finEl) finEl.style.display = 'grid';
+        if (noteEl) noteEl.style.display = 'none';
+        row.style.borderColor = 'rgba(251,191,36,0.45)';
+    } else {
+        if (finEl) finEl.style.display = 'grid';
+        if (noteEl) noteEl.style.display = 'none';
+        row.style.borderColor = 'rgba(56,189,248,0.45)';
+    }
+};
+
+window.removeNewProjectCustomBox = function(btnEl) {
+    let row = btnEl ? btnEl.closest('.np-custom-box-row') : null;
+    if (row) row.remove();
+    let container = document.getElementById('np-custom-boxes-container');
+    if (container && container.querySelectorAll('.np-custom-box-row').length === 0) {
+        container.innerHTML = `<div class="np-empty-hint" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 8px;">يمكنك إضافة أي عدد من المربعات بحرية (دفعة سنوية، اشتراك نادي، تشطيب، أو مربع نص حر لكتابة أي ملاحظات أو شروط للمشروع).</div>`;
+    }
+};
+
+window.addNewProjectCustomBox = function(categoryOrData = 'price') {
+    let container = document.getElementById('np-custom-boxes-container');
+    if (!container) return;
+    let emptyHint = container.querySelector('.np-empty-hint');
+    if (emptyHint) emptyHint.remove();
+
+    let data = (categoryOrData && typeof categoryOrData === 'object')
+        ? categoryOrData
+        : { category: String(categoryOrData || 'price') };
+    let cat = (data.category === 'fee' || data.category === 'note') ? data.category : 'price';
+    let boxId = data.id || ('cpbox_' + (++window._npBoxSeq));
+    let labelVal = escapeHtml(data.label || '');
+    let valNum = (data.val !== undefined && data.val !== null && data.val !== '') ? data.val : '';
+    let valType = (data.valType === 'amt') ? 'amt' : 'pct';
+    let monthsVal = (data.months !== undefined && data.months !== null && data.months !== '') ? data.months : '';
+    let dateVal = escapeHtml(data.date || '');
+    let textVal = escapeHtml(data.text || '');
+
+    let borderCol = cat === 'note' ? 'rgba(167,139,250,0.45)' : (cat === 'fee' ? 'rgba(251,191,36,0.45)' : 'rgba(56,189,248,0.45)');
+    let rowEl = document.createElement('div');
+    rowEl.className = 'np-custom-box-row';
+    rowEl.dataset.boxId = boxId;
+    rowEl.style.cssText = `background: rgba(0,0,0,0.28); border: 1px solid ${borderCol}; border-radius: 6px; padding: 8px;`;
+    rowEl.innerHTML = `
+        <div style="display: grid; grid-template-columns: 1.15fr 1.2fr auto; gap: 6px; align-items: center; margin-bottom: 6px;">
+            <select class="np-box-category" onchange="onNewProjBoxCategoryChange(this)" style="padding: 5px; font-size: 0.8rem;">
+                <option value="price" ${cat === 'price' ? 'selected' : ''}>💰 دفعة ضمن سعر الوحدة (NPV)</option>
+                <option value="fee" ${cat === 'fee' ? 'selected' : ''}>🧾 مصاريف خارج السعر (صيانة/تشطيب/نادي)</option>
+                <option value="note" ${cat === 'note' ? 'selected' : ''}>📝 مربع نص حر / بند خاص</option>
+            </select>
+            <input type="text" class="np-box-label" value="${labelVal}" placeholder="اسم المربع (مثال: دفعة سنوية / اشتراك نادي / عمولة)" style="padding: 5px; font-size: 0.82rem;">
+            <button type="button" onclick="removeNewProjectCustomBox(this)" style="background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #f87171; border-radius: 5px; padding: 4px 9px; cursor: pointer; font-weight: bold;" title="حذف المربع">✕</button>
+        </div>
+        <div class="np-box-fin-fields" style="display: ${cat === 'note' ? 'none' : 'grid'}; grid-template-columns: 1fr 0.65fr 0.85fr 1.25fr; gap: 6px; align-items: center;">
+            <input type="number" step="0.01" class="np-box-val" value="${valNum}" placeholder="القيمة" style="padding: 5px; font-size: 0.82rem;">
+            <select class="np-box-valtype" style="padding: 5px; font-size: 0.82rem;">
+                <option value="pct" ${valType === 'pct' ? 'selected' : ''}>%</option>
+                <option value="amt" ${valType === 'amt' ? 'selected' : ''}>ج.م</option>
+            </select>
+            <input type="number" min="0" max="180" class="np-box-months" value="${monthsVal}" placeholder="بعد (شهور)" style="padding: 5px; font-size: 0.82rem;">
+            <input type="date" class="np-box-date" value="${dateVal}" title="تاريخ محدد (اختياري - أولوية عن الشهور)" style="padding: 5px; font-size: 0.82rem;">
+        </div>
+        <div class="np-box-note-fields" style="display: ${cat === 'note' ? 'block' : 'none'};">
+            <input type="text" class="np-box-text" value="${textVal}" placeholder="اكتب أي بيانات أو قيمة أو ملاحظة بحرية..." style="width: 100%; padding: 5px; font-size: 0.82rem; box-sizing: border-box;">
+        </div>
+    `;
+    container.appendChild(rowEl);
+};
+
+window.collectNewProjectCustomBoxes = function() {
+    let container = document.getElementById('np-custom-boxes-container');
+    if (!container) return [];
+    let boxes = [];
+    container.querySelectorAll('.np-custom-box-row').forEach((row, idx) => {
+        let cat = row.querySelector('.np-box-category')?.value || 'price';
+        let label = (row.querySelector('.np-box-label')?.value || '').trim();
+        let boxId = row.dataset.boxId || ('cpbox_' + (idx + 1));
+        if (cat === 'note') {
+            let text = (row.querySelector('.np-box-text')?.value || '').trim();
+            if (!label && !text) return;
+            boxes.push({ id: boxId, category: 'note', label: label || ('ملاحظة ' + (idx + 1)), text });
+        } else {
+            let valRaw = parseFloat(row.querySelector('.np-box-val')?.value);
+            if (isNaN(valRaw) || valRaw <= 0) return;
+            let valType = row.querySelector('.np-box-valtype')?.value === 'amt' ? 'amt' : 'pct';
+            let mRaw = parseFloat(row.querySelector('.np-box-months')?.value);
+            let months = (!isNaN(mRaw) && mRaw >= 0) ? Math.round(mRaw) : null;
+            let dateStr = (row.querySelector('.np-box-date')?.value || '').trim() || null;
+            boxes.push({
+                id: boxId,
+                category: cat,
+                label: label || (cat === 'fee' ? ('رسوم إضافية ' + (idx + 1)) : ('دفعة مخصصة ' + (idx + 1))),
+                valType,
+                val: valRaw,
+                months,
+                date: dateStr
+            });
+        }
+    });
+    return boxes;
+};
+
+window.openAddProjectModal = function(editProjName = null) {
+    if (editProjName && window.customProjects && window.customProjects[editProjName]) {
+        window.editCustomProject(editProjName);
+        return;
+    }
+    window._newProjParsedExcel = null;
+    window._editingCustomProjectName = null;
+    let titleEl = document.getElementById('add-project-modal-title');
+    if (titleEl) titleEl.innerText = '➕ إضافة مشروع جديد للسيستم';
+    let saveBtn = document.getElementById('new-proj-save-btn');
+    if (saveBtn) saveBtn.innerText = '✅ إضافة وفتح المشروع';
+
+    let nameEl = document.getElementById('new-proj-name');
+    if (nameEl) nameEl.value = '';
+    let fileEl = document.getElementById('new-proj-excel-file');
+    if (fileEl) fileEl.value = '';
+    let tplEl = document.getElementById('new-proj-template');
+    if (tplEl) tplEl.value = 'ORB';
+    let stEl = document.getElementById('new-proj-status');
+    if (stEl) { stEl.style.display = 'none'; stEl.innerHTML = ''; }
+    let pvEl = document.getElementById('new-proj-preview');
+    if (pvEl) { pvEl.style.display = 'none'; pvEl.innerHTML = ''; }
+    window.setNpDateInputs({});
+    let boxCont = document.getElementById('np-custom-boxes-container');
+    if (boxCont) {
+        boxCont.innerHTML = `<div class="np-empty-hint" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 8px;">يمكنك إضافة أي عدد من المربعات بحرية (دفعة سنوية، اشتراك نادي، تشطيب، أو مربع نص حر لكتابة أي ملاحظات أو شروط للمشروع).</div>`;
+    }
+    if (typeof window.onNewProjectTemplateChange === 'function') window.onNewProjectTemplateChange();
+    if (typeof window.renderCustomProjectsManageList === 'function') window.renderCustomProjectsManageList();
+    let modal = document.getElementById('add-project-modal');
+    if (modal) modal.classList.add('active');
+};
+
+window.editCustomProject = function(projName) {
+    let cp = window.customProjects ? window.customProjects[projName] : null;
+    if (!cp) return;
+    window._newProjParsedExcel = null;
+    window._editingCustomProjectName = projName;
+
+    let titleEl = document.getElementById('add-project-modal-title');
+    if (titleEl) titleEl.innerText = `✏️ تعديل مشروع: ${projName}`;
+    let saveBtn = document.getElementById('new-proj-save-btn');
+    if (saveBtn) saveBtn.innerText = '💾 حفظ تعديلات المشروع';
+
+    let setVal = (id, v) => { let el = document.getElementById(id); if (el) el.value = (v !== undefined && v !== null) ? v : ''; };
+    setVal('new-proj-name', cp.name || projName);
+    setVal('new-proj-icon', cp.icon || '🏗️');
+    setVal('new-proj-excel-file', '');
+    setVal('np-base-price', cp.defaultPrice || 15000000);
+    setVal('np-base-years', cp.baseYears || 8);
+    setVal('np-mnt-pct', +((cp.mntTotalPct !== undefined ? cp.mntTotalPct : 0.08) * 100).toFixed(2));
+    setVal('np-dp1', +((cp.dp1Pct || 0) * 100).toFixed(4));
+    setVal('np-dp2', cp.hasDp2 ? +((cp.dp2Pct || 0) * 100).toFixed(4) : 0);
+    setVal('np-dp2-months', cp.dp2Months || 3);
+    setVal('np-addl', cp.hasAddl ? +((cp.addlPct || 0) * 100).toFixed(4) : 0);
+    setVal('np-addl-months', cp.addlMonths || 6);
+    setVal('np-deliv', cp.hasDelivInBase ? +((cp.delivPct || 0) * 100).toFixed(4) : 0);
+    setVal('np-deliv-month', cp.delivMonth || 48);
+    setVal('np-mnt1-month', cp.mnt1Month || Math.max(6, (cp.delivMonth || 48) - 12));
+    setVal('np-mnt2-month', cp.mnt2Month || (cp.delivMonth || 48));
+
+    window.setNpDateInputs({
+        'np-dp1-date': cp.dp1Date || '',
+        'np-dp2-date': cp.dp2Date || '',
+        'np-addl-date': cp.addlDate || '',
+        'np-deliv-date': cp.delivDate || '',
+        'np-mnt1-date': cp.mnt1Date || '',
+        'np-mnt2-date': cp.mnt2Date || '',
+        'np-first-inst-date': cp.firstInstDate || ''
+    });
+    if (typeof window.setNpInstCountControls === 'function') window.setNpInstCountControls(cp, cp.baseYears || 8);
+
+    let boxCont = document.getElementById('np-custom-boxes-container');
+    if (boxCont) boxCont.innerHTML = '';
+    if (Array.isArray(cp.customMilestones) && cp.customMilestones.length > 0) {
+        cp.customMilestones.forEach(b => window.addNewProjectCustomBox(b));
+    } else if (boxCont) {
+        boxCont.innerHTML = `<div class="np-empty-hint" style="font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 8px;">يمكنك إضافة أي عدد من المربعات بحرية (دفعة سنوية، اشتراك نادي، تشطيب، أو مربع نص حر لكتابة أي ملاحظات أو شروط للمشروع).</div>`;
+    }
+
+    let stEl = document.getElementById('new-proj-status');
+    if (stEl) {
+        stEl.style.display = 'block';
+        stEl.style.background = 'rgba(56,189,248,0.12)';
+        stEl.style.border = '1px solid rgba(56,189,248,0.4)';
+        stEl.style.color = '#7dd3fc';
+        stEl.innerHTML = `✏️ أنت الآن في وضع تعديل مشروع <strong>${escapeHtml(projName)}</strong> — يمكنك تعديل التواريخ أو إضافة مربعات بحرية وسيتم الحفاظ على نسب الشيت المحفوظة.`;
+    }
+    let pvEl = document.getElementById('new-proj-preview');
+    if (pvEl) { pvEl.style.display = 'none'; pvEl.innerHTML = ''; }
+    if (typeof window.renderCustomProjectsManageList === 'function') window.renderCustomProjectsManageList();
+    let modal = document.getElementById('add-project-modal');
+    if (modal) modal.classList.add('active');
+};
+
+window.closeAddProjectModal = function() {
+    window._editingCustomProjectName = null;
+    let modal = document.getElementById('add-project-modal');
+    if (modal) modal.classList.remove('active');
+};
+
+window.renderCustomProjectsManageList = function() {
+    let box = document.getElementById('custom-projects-manage-list');
+    if (!box) return;
+    let keys = window.customProjects ? Object.keys(window.customProjects) : [];
+    if (keys.length === 0) {
+        box.innerHTML = '';
+        return;
+    }
+    box.innerHTML = `<div style="border-top:1px solid var(--border); padding-top:8px;">
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">📂 المشاريع المضافة على هذا المتصفح (${keys.length}):</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${keys.map(k => {
+                let cp = window.customProjects[k];
+                let safe = escapeHtml(k).replace(/'/g, "\\'");
+                return `<span style="display:inline-flex; align-items:center; gap:6px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); padding:3px 9px; border-radius:999px; font-size:0.8rem;">
+                    <span>${(cp && cp.icon) || '🏗️'} ${escapeHtml(k)}</span>
+                    <button type="button" onclick="editCustomProject('${safe}')" style="background:none; border:none; color:#38bdf8; cursor:pointer; font-weight:bold; padding:0 2px;" title="تعديل التواريخ والمربعات">✏️</button>
+                    <button type="button" onclick="deleteCustomProject('${safe}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-weight:bold; padding:0 2px;" title="حذف المشروع">✕</button>
+                </span>`;
+            }).join('')}
+        </div>
+    </div>`;
+};
+
+window.onNewProjectTemplateChange = function() {
+    if (window._newProjParsedExcel || window._editingCustomProjectName) return;
+    let tplKey = document.getElementById('new-proj-template')?.value || 'ORB';
+    let p = window.getProjectProfile ? window.getProjectProfile(tplKey) : null;
+    if (!p) return;
+    let setVal = (id, v) => { let el = document.getElementById(id); if (el) el.value = v; };
+    let delivM = p.delivMonth || 48;
+    setVal('np-base-price', p.defaultPrice || 15000000);
+    setVal('np-base-years', p.baseYears || 8);
+    setVal('np-mnt-pct', +((p.mntTotalPct || 0.08) * 100).toFixed(2));
+    setVal('np-dp1', +((p.dp1Pct || 0.05) * 100).toFixed(4));
+    setVal('np-dp2', p.hasDp2 ? +((p.dp2Pct || 0.05) * 100).toFixed(4) : 0);
+    setVal('np-dp2-months', p.dp2Months || 3);
+    setVal('np-addl', p.hasAddl ? +((p.addlPct || 0) * 100).toFixed(4) : 0);
+    setVal('np-addl-months', p.addlMonths || 6);
+    setVal('np-deliv', p.hasDelivInBase ? +((p.delivPct || 0) * 100).toFixed(4) : 0);
+    setVal('np-deliv-month', delivM);
+    setVal('np-mnt1-month', p.mnt1Month || Math.max(6, delivM - 12));
+    setVal('np-mnt2-month', p.mnt2Month || delivM);
+    if (typeof window.setNpInstCountControls === 'function') window.setNpInstCountControls(p, p.baseYears || 8);
+};
+
+window.handleNewProjectExcelFile = function(input) {
+    let file = input && input.files && input.files[0];
+    if (!file) return;
+    let stEl = document.getElementById('new-proj-status');
+    let pvEl = document.getElementById('new-proj-preview');
+    if (typeof XLSX === 'undefined') {
+        alert('مكتبة قراءة الإكسيل (SheetJS) لم يتم تحميلها.');
+        return;
+    }
+    if (stEl) {
+        stEl.style.display = 'block';
+        stEl.style.background = 'rgba(56,189,248,0.12)';
+        stEl.style.border = '1px solid rgba(56,189,248,0.4)';
+        stEl.style.color = '#7dd3fc';
+        stEl.innerHTML = '⏳ جاري قراءة وتحليل شيت المشروع الجديد...';
+    }
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            let data = new Uint8Array(e.target.result);
+            let wb = XLSX.read(data, { type: 'array', cellFormula: true, cellNF: true });
+            let parsed = window.parseExcelWorkbookToConfig(wb, file.name, '__NEW_PROJECT__', true);
+            window._newProjParsedExcel = parsed;
+
+            let ms = parsed.milestones || {};
+            let setVal = (id, v) => { let el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+            if (parsed.basePrice) setVal('np-base-price', Math.round(parsed.basePrice));
+            if (parsed.baseYears) setVal('np-base-years', parsed.baseYears);
+            if (parsed.mntTotalPct !== undefined) setVal('np-mnt-pct', +(parsed.mntTotalPct * 100).toFixed(2));
+            setVal('np-dp1', ms.dp1Pct !== undefined ? +(ms.dp1Pct * 100).toFixed(4) : 5);
+            setVal('np-dp2', ms.hasDp2 && ms.dp2Pct !== undefined ? +(ms.dp2Pct * 100).toFixed(4) : 0);
+            setVal('np-dp2-months', ms.dp2Months || 3);
+            setVal('np-addl', ms.hasAddl && ms.addlPct !== undefined ? +(ms.addlPct * 100).toFixed(4) : 0);
+            setVal('np-addl-months', ms.addlMonths || 6);
+            setVal('np-deliv', ms.hasDelivInBase && ms.delivPct !== undefined ? +(ms.delivPct * 100).toFixed(4) : 0);
+            let dm = ms.delivMonth || 48;
+            setVal('np-deliv-month', dm);
+            setVal('np-mnt1-month', ms.mnt1Month || Math.max(6, dm - 12));
+            setVal('np-mnt2-month', ms.mnt2Month || dm);
+            if (typeof window.setNpInstCountControls === 'function') {
+                let byEx = parsed.baseYears || parseInt(document.getElementById('np-base-years')?.value) || 8;
+                let biEx = parsed.baseInstCount || 0;
+                let qRule;
+                if (parsed.instCountMinusOne) qRule = { mode: 'minus1', customCount: byEx * 4 - 1, delta: -1 };
+                else if (biEx > 0 && biEx !== byEx * 4) qRule = { mode: 'custom', customCount: biEx, delta: biEx - byEx * 4 };
+                else qRule = { mode: 'full', customCount: byEx * 4, delta: 0 };
+                window.setNpInstCountControls({
+                    baseYears: byEx,
+                    instCountMinusOne: Boolean(parsed.instCountMinusOne),
+                    instCountRules: { 3: qRule, 6: { mode: 'full', customCount: byEx * 2, delta: 0 }, 12: { mode: 'full', customCount: byEx, delta: 0 } }
+                }, byEx);
+            }
+
+            let nameEl = document.getElementById('new-proj-name');
+            if (nameEl && !nameEl.value.trim()) {
+                let suggested = file.name.replace(/\.(xlsm|xlsx|xls)$/i, '').replace(/npv\s*calculator\s*[-–_]?\s*/i, '').replace(/\(smart\)/i, '').trim();
+                if (suggested) nameEl.value = suggested;
+            }
+
+            if (stEl) {
+                stEl.style.background = 'rgba(16,185,129,0.14)';
+                stEl.style.border = '1px solid rgba(16,185,129,0.45)';
+                stEl.style.color = '#6ee7b7';
+                stEl.innerHTML = `✅ تم استخراج إعدادات الشيت <strong>${escapeHtml(file.name)}</strong> (${parsed.calcSheetName}) بنجاح! راجع القيم واضغط "${window._editingCustomProjectName ? 'حفظ تعديلات المشروع' : 'إضافة وفتح المشروع'}".`;
+            }
+            if (pvEl) {
+                let grid = parsed.excelGrid || { totalRows: 42, modeCell: 'O9', priceCell: 'M13' };
+                let rHtml = `<div><strong>الشيتات المقروءة:</strong> ${parsed.calcSheetName}${parsed.bppSheetName ? ' + ' + parsed.bppSheetName : ''}${parsed.ratesSheetName ? ' + ' + parsed.ratesSheetName : ''} | <strong>هيكل الإكسيل:</strong> ${grid.totalRows} صف (${grid.modeCell} / ${grid.priceCell})</div>`;
+                rHtml += `<div style="margin-top:4px; color:#93c5fd;"><strong>نسب Adjust:</strong> ` +
+                    [0,1,2,3,4,5,6,7,8,9,10].map(y => `${y===0?'DP':'Y'+y}: ${parsed.adjustRates[y]}%`).join(' | ') + `</div>`;
+                if (parsed.flexCurve && parsed.flexCurve.length > 0) {
+                    rHtml += `<div style="margin-top:4px; color:#fbbf24;"><strong>Flexible Origin:</strong> ${parsed.flexOriginDate === 'contract' ? 'تاريخ التعاقد' : parsed.flexOriginDate} | <strong>عدد الشرائح:</strong> ${parsed.flexCurve.length}</div>`;
+                }
+                pvEl.style.display = 'block';
+                pvEl.innerHTML = rHtml;
+            }
+        } catch (err) {
+            console.error(err);
+            if (stEl) {
+                stEl.style.background = 'rgba(239,68,68,0.15)';
+                stEl.style.border = '1px solid rgba(239,68,68,0.45)';
+                stEl.style.color = '#fca5a5';
+                stEl.innerHTML = `❌ تعذر قراءة الشيت: ${escapeHtml(err.message)}`;
+            }
+        }
+    };
+    reader.readAsArrayBuffer(file);
+};
+
+window.saveNewCustomProject = function() {
+    let rawName = (document.getElementById('new-proj-name')?.value || '').trim();
+    if (!rawName) {
+        alert('⚠️ من فضلك أدخل اسم المشروع الجديد أولاً.');
+        return;
+    }
+    if (window.BUILTIN_PROJECT_NAMES.some(b => b.toLowerCase() === rawName.toLowerCase())) {
+        alert(`⚠️ الاسم "${rawName}" مستخدم بالفعل لمشروع أساسي. استخدم اسم جديد أو استخدم نافذة "📥 تحديث من الإكسيل" لتحديث المشروع الأساسي.`);
+        return;
+    }
+    let oldName = window._editingCustomProjectName;
+    let existingEditingProf = (oldName && window.customProjects && window.customProjects[oldName]) ? window.customProjects[oldName] : null;
+    let icon = document.getElementById('new-proj-icon')?.value || '🏗️';
+    let tplKey = document.getElementById('new-proj-template')?.value || 'ORB';
+    let baseTplProf = existingEditingProf || (window.getProjectProfile ? window.getProjectProfile(tplKey) : JSON.parse(JSON.stringify(window.BUILTIN_PROJECT_PROFILES['ORB'])));
+    let parsed = window._newProjParsedExcel;
+
+    let readNum = (id, def) => {
+        let v = parseFloat(document.getElementById(id)?.value);
+        return isNaN(v) ? def : v;
+    };
+    let readDateStr = (id) => {
+        let s = (document.getElementById(id)?.value || '').trim();
+        return s ? s : null;
+    };
+
+    let dp1Pct = Math.max(0, readNum('np-dp1', 5)) / 100.0;
+    let dp2Pct = Math.max(0, readNum('np-dp2', 5)) / 100.0;
+    let dp2Months = Math.max(1, Math.round(readNum('np-dp2-months', 3)));
+    let addlPct = Math.max(0, readNum('np-addl', 0)) / 100.0;
+    let addlMonths = Math.max(1, Math.round(readNum('np-addl-months', (parsed && parsed.milestones && parsed.milestones.addlMonths) ? parsed.milestones.addlMonths : 6)));
+    let delivPct = Math.max(0, readNum('np-deliv', 0)) / 100.0;
+    let delivMonth = Math.max(1, Math.round(readNum('np-deliv-month', 48)));
+    let mnt1Month = Math.max(1, Math.round(readNum('np-mnt1-month', Math.max(6, delivMonth - 12))));
+    let mnt2Month = Math.max(1, Math.round(readNum('np-mnt2-month', delivMonth)));
+    let basePrice = Math.max(1000, readNum('np-base-price', 15000000));
+    let baseYears = Math.max(1, Math.round(readNum('np-base-years', 8)));
+    let mntTotalPct = Math.max(0, readNum('np-mnt-pct', 8)) / 100.0;
+
+    let dp1Date = readDateStr('np-dp1-date');
+    let dp2Date = readDateStr('np-dp2-date');
+    let addlDate = readDateStr('np-addl-date');
+    let delivDate = readDateStr('np-deliv-date');
+    let mnt1Date = readDateStr('np-mnt1-date');
+    let mnt2Date = readDateStr('np-mnt2-date');
+    let firstInstDate = readDateStr('np-first-inst-date');
+    let customMilestones = window.collectNewProjectCustomBoxes ? window.collectNewProjectCustomBoxes() : [];
+    let instCountRules = window.collectNpInstCountRules ? window.collectNpInstCountRules(baseYears) : null;
+
+    let hasDp2 = dp2Pct > 0;
+    let hasAddl = addlPct > 0;
+    let hasDelivInBase = delivPct > 0;
+
+    let newProf = {
+        id: rawName,
+        name: rawName,
+        labelAr: rawName,
+        icon: icon,
+        isBuiltin: false,
+        defaultPrice: basePrice,
+        baseYears: baseYears,
+        dp1Pct: dp1Pct,
+        dp1Date: dp1Date,
+        dp2Pct: dp2Pct,
+        dp2Months: dp2Months,
+        dp2Date: dp2Date,
+        hasDp2: hasDp2,
+        hasAddl: hasAddl,
+        addlPct: addlPct,
+        addlMonths: addlMonths,
+        addlDate: addlDate,
+        addlFraction: (parsed && parsed.addlFraction) ? parsed.addlFraction : baseTplProf.addlFraction,
+        delivPct: delivPct,
+        delivMonth: delivMonth,
+        delivDate: delivDate,
+        hasDelivInBase: hasDelivInBase,
+        firstInstDate: firstInstDate,
+        customMilestones: customMilestones,
+        instAnchor: parsed ? parsed.instAnchor : (existingEditingProf ? baseTplProf.instAnchor : (hasDp2 ? baseTplProf.instAnchor : 'dp1')),
+        instCountRules: instCountRules,
+        instCountMinusOne: instCountRules && instCountRules[3] ? (instCountRules[3].mode === 'minus1') : (parsed ? Boolean(parsed.instCountMinusOne) : Boolean(baseTplProf.instCountMinusOne)),
+        dp2DiscountPeriod: parsed ? parsed.dp2DiscountPeriod : (existingEditingProf ? baseTplProf.dp2DiscountPeriod : (hasDp2 ? baseTplProf.dp2DiscountPeriod : 0)),
+        yearBoundaryMode: parsed ? parsed.yearBoundaryMode : baseTplProf.yearBoundaryMode,
+        mntTotalPct: mntTotalPct,
+        mnt1Pct: mntTotalPct / 2,
+        mnt2Pct: mntTotalPct / 2,
+        mnt1Month: mnt1Month,
+        mnt1Date: mnt1Date,
+        mnt2Month: mnt2Month,
+        mnt2Date: mnt2Date,
+        hasFinishing: Boolean(baseTplProf.hasFinishing && !parsed),
+        finishingPct: baseTplProf.finishingPct || 0,
+        finishingMonth: baseTplProf.finishingMonth || 9,
+        flexOriginDate: (parsed && parsed.flexOriginDate) ? parsed.flexOriginDate : (baseTplProf.flexOriginDate || 'contract'),
+        flexCurve: (parsed && Array.isArray(parsed.flexCurve) && parsed.flexCurve.length > 0) ? parsed.flexCurve : JSON.parse(JSON.stringify(baseTplProf.flexCurve)),
+        adjustRates: Object.assign({}, (parsed && parsed.adjustRates) ? parsed.adjustRates : baseTplProf.adjustRates),
+        periodRates: (parsed && parsed.periodRates) ? Object.assign({}, parsed.periodRates) : (baseTplProf.periodRates ? Object.assign({}, baseTplProf.periodRates) : null),
+        excelGrid: (parsed && parsed.excelGrid) ? Object.assign({}, parsed.excelGrid) : JSON.parse(JSON.stringify(baseTplProf.excelGrid)),
+        sourceFile: parsed ? parsed.fileName : (baseTplProf.sourceFile || null),
+        createdAt: (existingEditingProf && existingEditingProf.createdAt) ? existingEditingProf.createdAt : new Date().toLocaleDateString('en-GB')
+    };
+
+    if (!window.customProjects) window.customProjects = {};
+    if (oldName && oldName !== rawName && window.customProjects[oldName]) {
+        delete window.customProjects[oldName];
+        if (window.projectExcelOverrides && window.projectExcelOverrides[oldName]) {
+            window.projectExcelOverrides[rawName] = window.projectExcelOverrides[oldName];
+            delete window.projectExcelOverrides[oldName];
+            try { localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides)); } catch (e) {}
+        }
+    } else if (!oldName && window.projectExcelOverrides && window.projectExcelOverrides[rawName]) {
+        delete window.projectExcelOverrides[rawName];
+        try { localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides)); } catch (e) {}
+    }
+    window.customProjects[rawName] = newProf;
+    try {
+        localStorage.setItem(window.CUSTOM_PROJECTS_KEY, JSON.stringify(window.customProjects));
+    } catch (e) {}
+
+    window._newProjParsedExcel = null;
+    window._editingCustomProjectName = null;
+    if (typeof window.renderProjectTabs === 'function') window.renderProjectTabs();
+    window.closeAddProjectModal();
+    setProject(rawName);
+    if (window.showToast) {
+        let actionWord = oldName ? 'حفظ تعديلات' : 'إضافة';
+        window.showToast(`✅ تم ${actionWord} مشروع "${rawName}" بنجاح! جميع التواريخ والمربعات وجداول السداد جاهزة للعمل.`, true, 6000);
+    }
+};
+
+window.deleteCustomProject = function(projName) {
+    if (!window.customProjects || !window.customProjects[projName]) return;
+    delete window.customProjects[projName];
+    if (window.projectExcelOverrides && window.projectExcelOverrides[projName]) {
+        delete window.projectExcelOverrides[projName];
+        try { localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides)); } catch (e) {}
+    }
+    try {
+        localStorage.setItem(window.CUSTOM_PROJECTS_KEY, JSON.stringify(window.customProjects));
+    } catch (e) {}
+    if (typeof window.renderProjectTabs === 'function') window.renderProjectTabs();
+    if (typeof window.renderCustomProjectsManageList === 'function') window.renderCustomProjectsManageList();
+    if (currentProject === projName) setProject('Zomra');
+    if (window.showToast) {
+        window.showToast(`🗑️ تم حذف المشروع "${projName}".`, true, 4000);
+    }
+};
+
 window.exportExcelOverridesJson = function() {
-    let payload = JSON.stringify(window.projectExcelOverrides || {}, null, 2);
+    let payloadObj = {
+        excelOverrides: window.projectExcelOverrides || {},
+        customProjects: window.customProjects || {}
+    };
+    let payload = JSON.stringify(payloadObj, null, 2);
     let blob = new Blob([payload], { type: 'application/json' });
     let a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -17222,15 +20742,22 @@ window.importExcelOverridesJson = function(input) {
         try {
             let obj = JSON.parse(e.target.result);
             if (!obj || typeof obj !== 'object') throw new Error('JSON غير صالح');
-            window.projectExcelOverrides = Object.assign({}, window.projectExcelOverrides || {}, obj);
+            if (obj.excelOverrides || obj.customProjects) {
+                if (obj.excelOverrides) window.projectExcelOverrides = Object.assign({}, window.projectExcelOverrides || {}, obj.excelOverrides);
+                if (obj.customProjects) window.customProjects = Object.assign({}, window.customProjects || {}, obj.customProjects);
+            } else {
+                window.projectExcelOverrides = Object.assign({}, window.projectExcelOverrides || {}, obj);
+            }
             localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
+            localStorage.setItem(window.CUSTOM_PROJECTS_KEY, JSON.stringify(window.customProjects));
+            if (typeof window.renderProjectTabs === 'function') window.renderProjectTabs();
             if (typeof window.updateExcelUpdaterBadge === 'function') window.updateExcelUpdaterBadge();
     if (typeof window.updateSavedQuotesBadge === 'function') window.updateSavedQuotesBadge();
     if (typeof window.updateComparePlansBadge === 'function') window.updateComparePlansBadge();
     if (typeof window.initExecutiveUiPrefs === 'function') window.initExecutiveUiPrefs();
             window.closeExcelUpdaterModal();
             setProject(currentProject);
-            if (window.showToast) window.showToast('✅ تم استيراد إعدادات النسب المحدثة بنجاح!', true, 5000);
+            if (window.showToast) window.showToast('✅ تم استيراد إعدادات النسب والمشاريع المضافة بنجاح!', true, 5000);
         } catch (err) {
             alert('❌ تعذر قراءة ملف JSON: ' + err.message);
         }
@@ -17273,7 +20800,9 @@ window._getStaticSnapshotFieldIds = function() {
         'intra-year-scope', 'intra-specific-inst-ids', 'zero-inst-ids', 'inst-shift-dest-mode',
         'target-inst-ids', 'pre-deliv-inst-pct', 'post-deliv-inst-pct', 'manual-discount-action',
         'manual-discount-val', 'manual-discount-type', 'manual-discount-mode',
-        'manual-disapproval-toggle', 'compare-base-export-toggle'
+        'manual-disapproval-toggle', 'compare-base-export-toggle', 'table-edit-absorb-mode',
+        'upgrade-mode-toggle', 'upgrade-mode-type', 'upgrade-dp-val', 'upgrade-dp-type',
+        'upgrade-dp-date', 'upgrade-first-inst-date', 'upgrade-inst-count', 'upgrade-end-date', 'upgrade-freq', 'upgrade-include-mnt'
     ];
 };
 
@@ -17311,11 +20840,14 @@ window.captureFullDealSnapshot = function(customTitle, customNotes) {
         globals: {
             customMilestonesState: window._deepCloneJson(window.customMilestonesState, { splitDP1: null, splitDP2: null, extraPayments: [] }),
             fixedMultiYearsState: window._deepCloneJson(window._fixedMultiYearsState, {}),
+            extraFixedRules: window._deepCloneJson(window.extraFixedRules, []),
             globalTableOverrides: window._deepCloneJson(window.globalTableOverrides, {}),
             meltState: window._deepCloneJson(window.meltState, {}),
             globalDistState: window._deepCloneJson(window.globalDistState, { mode: 'auto', typedPrePct: null, typedPostPct: null }),
             installmentShiftState: window._deepCloneJson(window.installmentShiftState, { zeroInsts: [], targetInsts: [] }),
-            isManuallyDisapproved: Boolean(window.isManuallyDisapproved)
+            isManuallyDisapproved: Boolean(window.isManuallyDisapproved),
+            shiftAppliedFromOR: Boolean(window._shiftAppliedFromOR),
+            lastEditedFlowId: window._lastEditedFlowId || null
         }
     };
 
@@ -17448,11 +20980,14 @@ window.restoreDealSnapshot = function(snapshot) {
         // Restore JS global state objects before dynamic UI renders
         window.customMilestonesState = window._deepCloneJson(globals.customMilestonesState, { splitDP1: null, splitDP2: null, extraPayments: [] });
         window._fixedMultiYearsState = window._deepCloneJson(globals.fixedMultiYearsState, {});
+        window.extraFixedRules = window._deepCloneJson(globals.extraFixedRules, []);
         window.globalTableOverrides = window._deepCloneJson(globals.globalTableOverrides, {});
         window.meltState = window._deepCloneJson(globals.meltState, {});
         window.globalDistState = window._deepCloneJson(globals.globalDistState, { mode: 'auto', typedPrePct: null, typedPostPct: null });
         window.installmentShiftState = window._deepCloneJson(globals.installmentShiftState, { zeroInsts: [], targetInsts: [] });
         window.isManuallyDisapproved = Boolean(globals.isManuallyDisapproved);
+        window._shiftAppliedFromOR = Boolean(globals.shiftAppliedFromOR);
+        window._lastEditedFlowId = globals.lastEditedFlowId || null;
 
         // Primary specs first (overriding setProject defaults)
         ['base-price', 'contract-date', 'duration-years', 'payment-frequency', 'flexible-toggle', 'client-name', 'unit-number', 'custom-inst-count', 'first-inst-date', 'first-inst-end-mode'].forEach(id => {
@@ -17491,6 +21026,8 @@ window.restoreDealSnapshot = function(snapshot) {
         if (typeof toggleFixedInst === 'function') toggleFixedInst();
         if (typeof window.onFixedScopeChange === 'function') window.onFixedScopeChange();
         if (typeof window.onFixedTargetModeChange === 'function') window.onFixedTargetModeChange();
+        if (typeof window.renderExtraFixedRulesUI === 'function') window.renderExtraFixedRulesUI();
+        if (typeof window.toggleUpgradeModeUIOnly === 'function') window.toggleUpgradeModeUIOnly();
         if (typeof onIntraYearToggle === 'function') onIntraYearToggle();
         if (typeof window.onIntraScopeChange === 'function') window.onIntraScopeChange();
         if (typeof window.onManualActionChange === 'function') window.onManualActionChange();
@@ -17536,13 +21073,129 @@ window.restoreDealSnapshot = function(snapshot) {
             }
         }
 
+        if (typeof window.onShiftDestModeChange === 'function') window.onShiftDestModeChange();
+
         if (typeof updateExportHeaderInfo === 'function') updateExportHeaderInfo();
         calculate();
+        if (typeof renderInstShiftStatusBox === 'function') renderInstShiftStatusBox();
+        if (typeof window.renderZeroShiftPickers === 'function') window.renderZeroShiftPickers(window.globalCustomFlows);
         return true;
     } finally {
         window._restoringDealSnapshot = false;
     }
 };
+
+// ---------------- UNDO / REDO STEP HISTORY ENGINE (CTRL+Z / CTRL+Y) ----------------
+window._dealUndoStack = [];
+window._dealRedoStack = [];
+window._dealLastStateKey = null;
+window._MAX_UNDO_STEPS = 40;
+
+window._buildDealStateKey = function(snap) {
+    try {
+        return JSON.stringify({ p: snap.project, s: snap.state });
+    } catch (e) {
+        return String(Date.now());
+    }
+};
+
+window.updateUndoRedoButtons = function() {
+    let undoCount = Math.max(0, (window._dealUndoStack ? window._dealUndoStack.length : 0) - 1);
+    let redoCount = window._dealRedoStack ? window._dealRedoStack.length : 0;
+    let canUndo = undoCount > 0;
+    let canRedo = redoCount > 0;
+
+    let hdrUndo = document.getElementById('undo-deal-btn');
+    if (hdrUndo) {
+        hdrUndo.disabled = !canUndo;
+        hdrUndo.style.opacity = canUndo ? '1' : '0.45';
+        hdrUndo.innerText = canUndo ? `↩️ تراجع (${undoCount})` : '↩️ تراجع';
+    }
+    let hdrRedo = document.getElementById('redo-deal-btn');
+    if (hdrRedo) {
+        hdrRedo.disabled = !canRedo;
+        hdrRedo.style.opacity = canRedo ? '1' : '0.45';
+        hdrRedo.innerText = canRedo ? `↪️ إعادة (${redoCount})` : '↪️ إعادة';
+    }
+    let tblUndo = document.getElementById('table-undo-btn');
+    if (tblUndo) {
+        tblUndo.disabled = !canUndo;
+        tblUndo.style.opacity = canUndo ? '1' : '0.45';
+        tblUndo.innerText = canUndo ? `↩️ تراجع خطوة (${undoCount})` : '↩️ تراجع خطوة';
+    }
+    let tblRedo = document.getElementById('table-redo-btn');
+    if (tblRedo) {
+        tblRedo.disabled = !canRedo;
+        tblRedo.style.opacity = canRedo ? '1' : '0.45';
+        tblRedo.innerText = canRedo ? `↪️ (${redoCount})` : '↪️';
+    }
+};
+
+window.recordDealHistoryStep = function() {
+    if (window._restoringDealSnapshot || typeof window.captureFullDealSnapshot !== 'function') return;
+    let snap = window.captureFullDealSnapshot();
+    let key = window._buildDealStateKey(snap);
+    if (key === window._dealLastStateKey) {
+        if (typeof window.updateUndoRedoButtons === 'function') window.updateUndoRedoButtons();
+        return;
+    }
+    if (!window._dealUndoStack) window._dealUndoStack = [];
+    window._dealUndoStack.push({ snap: snap, key: key });
+    if (window._dealUndoStack.length > (window._MAX_UNDO_STEPS || 40)) {
+        window._dealUndoStack.shift();
+    }
+    window._dealRedoStack = [];
+    window._dealLastStateKey = key;
+    if (typeof window.updateUndoRedoButtons === 'function') window.updateUndoRedoButtons();
+};
+
+window.undoDealAction = function() {
+    if (!window._dealUndoStack || window._dealUndoStack.length <= 1) return false;
+    let current = window._dealUndoStack.pop();
+    if (!window._dealRedoStack) window._dealRedoStack = [];
+    window._dealRedoStack.push(current);
+    let prev = window._dealUndoStack[window._dealUndoStack.length - 1];
+    window._dealLastStateKey = prev.key;
+    window.restoreDealSnapshot(prev.snap);
+    window.updateUndoRedoButtons();
+    if (window.showToast) window.showToast('↩️ تم التراجع خطوة للخلف واستعادة الحالة السابقة.', true, 2500);
+    return true;
+};
+
+window.redoDealAction = function() {
+    if (!window._dealRedoStack || window._dealRedoStack.length === 0) return false;
+    let next = window._dealRedoStack.pop();
+    if (!window._dealUndoStack) window._dealUndoStack = [];
+    window._dealUndoStack.push(next);
+    window._dealLastStateKey = next.key;
+    window.restoreDealSnapshot(next.snap);
+    window.updateUndoRedoButtons();
+    if (window.showToast) window.showToast('↪️ تم إعادة الخطوة الملغاة.', true, 2500);
+    return true;
+};
+
+if (typeof document !== 'undefined' && !window._undoKeyListenerBound) {
+    window._undoKeyListenerBound = true;
+    document.addEventListener('keydown', function(e) {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        let tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
+        let type = (document.activeElement && document.activeElement.type) ? document.activeElement.type.toLowerCase() : '';
+        let isTextEntry = (tag === 'textarea') || (tag === 'input' && (type === 'text' || type === 'number' || type === 'date' || type === 'search' || type === ''));
+        if (isTextEntry && !e.altKey) return;
+        let k = (e.key || '').toLowerCase();
+        if (k === 'z' && !e.shiftKey) {
+            if (window._dealUndoStack && window._dealUndoStack.length > 1) {
+                e.preventDefault();
+                window.undoDealAction();
+            }
+        } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+            if (window._dealRedoStack && window._dealRedoStack.length > 0) {
+                e.preventDefault();
+                window.redoDealAction();
+            }
+        }
+    });
+}
 
 // ---------------- FEATURE 4: SAVED QUOTES HISTORY ----------------
 window._getSavedQuotes = function() {
@@ -18315,7 +21968,7 @@ window.renderVisualPaymentChart = function(flowsArg, priceArg, durYearsArg) {
     `;
 
     // Annual Bars SVG
-    let delivMonth = (currentProject === 'Sky Ridge') ? 6 : ((currentProject === 'ORB') ? 51 : ((currentProject === 'Zomra') ? 37 : ((currentProject === 'Perla') ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth(currentProject);
     let delivYear = (delivFlow && delivFlow._instYear) ? delivFlow._instYear : Math.max(1, Math.ceil(delivMonth / 12));
 
     let yearMap = {};
