@@ -6368,9 +6368,14 @@ window.buildUpgradeDowngradeTemplate = function(unitPrice, contractDateStr) {
         let profU = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
         let mntHalf = profU ? ((profU.mntTotalPct || 0.08) / 2) : 0.04;
         let delivM = profU ? (profU.delivMonth || 48) : 48;
-        let mnt1M = Math.max(6, delivM - 12);
+        let mnt1M = (profU && profU.mnt1Month) ? profU.mnt1Month : Math.max(6, delivM - 12);
+        let mnt2M = (profU && profU.mnt2Month) ? profU.mnt2Month : delivM;
         flows.push({ id: 'mnt1', label: `Maintenance 1 (${Math.round(mntHalf * 100)}%)`, date: formatDate(addMonths(dpDateStr, mnt1M)), months: mnt1M, isMnt: true, mntPct: mntHalf });
-        flows.push({ id: 'mnt2', label: `Maintenance 2 (${Math.round(mntHalf * 100)}%)`, date: formatDate(addMonths(dpDateStr, delivM)), months: delivM, isMnt: true, mntPct: mntHalf });
+        flows.push({ id: 'mnt2', label: `Maintenance 2 (${Math.round(mntHalf * 100)}%)`, date: formatDate(addMonths(dpDateStr, mnt2M)), months: mnt2M, isMnt: true, mntPct: mntHalf });
+        if (profU && profU.hasFinishing && (profU.finishingPct || 0) > 0) {
+            let finM = profU.finishingMonth || 9;
+            flows.push({ id: 'finishing', label: `Finishing Fee (${Math.round(profU.finishingPct * 100)}%)`, date: formatDate(addMonths(dpDateStr, finM)), months: finM, isMnt: true, isFinishing: true, mntPct: profU.finishingPct });
+        }
     }
 
     flows._upgradeMeta = {
@@ -10699,9 +10704,15 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         if (f.isMnt) {
 
-            f.exactPct = 0.04;
+            let pctVal = (f.mntPct !== undefined && f.mntPct !== null)
+                ? f.mntPct
+                : ((typeof basePriceCache === 'number' && basePriceCache > 0 && f.amount > 0)
+                    ? (f.amount / basePriceCache)
+                    : 0.04);
 
-            f.displayPct = '4.00';
+            f.exactPct = pctVal;
+
+            f.displayPct = (pctVal * 100).toFixed(2);
 
         }
 
@@ -14464,8 +14475,9 @@ function renderTable(flows, tbodyId) {
         let hasFin = mnts.some(f => f.isFinishing);
         let profMntTbl = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
         let mntPctNum = profMntTbl ? Math.round((profMntTbl.mntTotalPct || 0.08) * 100) : (currentProject === 'Sky Ridge' ? 10 : 8);
+        let finPctNum = (hasFin && profMntTbl && profMntTbl.finishingPct) ? Math.round(profMntTbl.finishingPct * 100) : (hasFin ? 5 : 0);
 
-        let mntHeaderTitle = hasFin ? 'Maintenance & Finishing Schedule' : `Maintenance Schedule (${mntPctNum}%)`;
+        let mntHeaderTitle = hasFin ? `Maintenance (${mntPctNum}%) & Finishing (${finPctNum}%) Schedule` : `Maintenance Schedule (${mntPctNum}%)`;
 
         trMntHead.innerHTML = `<td colspan="5" style="font-weight:bold;">${mntHeaderTitle}</td>`;
 
@@ -14515,7 +14527,6 @@ function renderTable(flows, tbodyId) {
 
         trMntTotal.style.backgroundColor = '#bdd7ee';
 
-        let finPctNum = (hasFin && profMntTbl && profMntTbl.finishingPct) ? Math.round(profMntTbl.finishingPct * 100) : (hasFin ? 5 : 0);
         let totalPctText = (mntPctNum + finPctNum).toFixed(2) + '%';
 
         trMntTotal.innerHTML = `
@@ -15305,7 +15316,9 @@ function buildExportPlanHtml(opts) {
 
     let profExpMnt = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
     let mntTotalPctExp = profExpMnt ? (profExpMnt.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
-    let mntTotal = price * mntTotalPctExp;
+    let finPctExp = (profExpMnt && profExpMnt.hasFinishing && profExpMnt.finishingPct) ? profExpMnt.finishingPct : 0.05;
+    let mntTotal = basePriceCache * mntTotalPctExp;
+    let mntAndFinTotal = mntFlows.reduce((s, f) => s + (f.amount || 0), 0);
 
     let incPct = (price - basePriceCache) / basePriceCache;
 
@@ -15384,9 +15397,9 @@ function buildExportPlanHtml(opts) {
 
         <tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Unit Base Price :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(basePriceCache)}</td></tr>
 
-        ${(mntFlows.length > 0 || !isUpgradeExp) ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Maintenance (${Math.round(mntTotalPctExp * 100)}%) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => !f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (price * mntTotalPctExp))}</td></tr>` : ''}
+        ${(mntFlows.length > 0 || !isUpgradeExp) ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Maintenance (${Math.round(mntTotalPctExp * 100)}%) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => !f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (basePriceCache * mntTotalPctExp))}</td></tr>` : ''}
 
-        ${mntFlows.some(f => f.isFinishing) ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Finishing (5%) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (price * 0.05))}</td></tr>` : ''}
+        ${mntFlows.some(f => f.isFinishing) ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Finishing (${Math.round(finPctExp * 100)}%) :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${formatNum(mntFlows.filter(f => f.isFinishing).reduce((s,f)=>s+(f.amount||0), 0) || (basePriceCache * finPctExp))}</td></tr>` : ''}
 
         ${(totalGarageAmt > 0 || mntFlows.some(f => f.isFinishing)) ? `
         ${totalGarageAmt > 0 ? `<tr><td colspan="2" class="export-bold" style="text-align: left; border-left: 1.5px solid black; padding: ${cellPadding}; padding-left: 12px;">Garage Option :</td><td colspan="3" style="text-align: left; border-right: 1.5px solid black; padding: ${cellPadding}; padding-left: 14px;">${garSched ? garSched.title : ''}</td></tr>` : ''}
@@ -15658,11 +15671,11 @@ function buildExportPlanHtml(opts) {
 
         
 
-        let grandTotal = price + mntTotal + totalGarageAmt;
+        let grandTotal = price + (mntAndFinTotal || mntTotal) + totalGarageAmt;
 
         html += `<tr>
 
-            <td colspan="2" class="export-header-blue" style="background:#1b365d; color:#ffd700; border-left: 1.5px solid black; border-bottom: 1.5px solid black; text-align: center; font-weight:bold; padding: ${cellPadding};">GRAND TOTAL (OFFER + MNT + GARAGE)</td>
+            <td colspan="2" class="export-header-blue" style="background:#1b365d; color:#ffd700; border-left: 1.5px solid black; border-bottom: 1.5px solid black; text-align: center; font-weight:bold; padding: ${cellPadding};">GRAND TOTAL (OFFER + MNT${hasFinishingInMnt ? ' + FINISHING' : ''} + GARAGE)</td>
 
             <td class="export-header-blue" style="background:#1b365d; color:#ffd700; border-bottom: 1.5px solid black; padding: ${cellPadding}; font-weight:bold;">100%</td>
 
@@ -16101,7 +16114,8 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
     let basePrice = basePriceCache || 0;
 
     let profTplWb = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
-    let mntTotal = basePrice * (profTplWb ? (profTplWb.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08));
+    let mntTotalPctWb = profTplWb ? (profTplWb.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
+    let mntTotal = basePrice * mntTotalPctWb;
 
     let incAmt = offerPrice - basePrice;
 
@@ -16171,6 +16185,8 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
 
 
+    ws.getCell('D5').value = `Maintenance (${Math.round(mntTotalPctWb * 100)}%) :`;
+    ws.getCell('E5').value = `Maintenance (${Math.round(mntTotalPctWb * 100)}%) :`;
     ws.getCell('F5').value = Math.round(mntTotal);
 
     ws.getCell('F5').numFmt = '#,##0';
@@ -16597,7 +16613,8 @@ function exportExcelFallback(offerPrice) {
     let basePrice = basePriceCache || 0;
 
     let profTplWb = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
-    let mntTotal = basePrice * (profTplWb ? (profTplWb.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08));
+    let mntTotalPctWb = profTplWb ? (profTplWb.mntTotalPct || 0.08) : (currentProject === 'Sky Ridge' ? 0.10 : 0.08);
+    let mntTotal = basePrice * mntTotalPctWb;
 
     let incAmt = offerPrice - basePrice;
 
@@ -16631,11 +16648,14 @@ function exportExcelFallback(offerPrice) {
 
     if (unitNo) ws_data.push(['Unit No :', unitNo, '', '', '']);
 
+    let finPctFb = (profTplWb && profTplWb.hasFinishing && profTplWb.finishingPct) ? profTplWb.finishingPct : 0;
     ws_data.push(
 
         ['Unit Base Price :', basePrice, '', '', ''],
 
-        ['Maintenance (8%) :', mntTotal, '', '', ''],
+        [`Maintenance (${Math.round(mntTotalPctWb * 100)}%) :`, mntTotal, '', '', ''],
+
+        ...(finPctFb > 0 ? [[`Finishing (${Math.round(finPctFb * 100)}%) :`, basePrice * finPctFb, '', '', '']] : []),
 
         [isDiscount ? 'Discount Amount :' : 'Increase Amount :', Math.abs(incAmt), '', '', ''],
 
@@ -16781,9 +16801,10 @@ function exportExcelFallback(offerPrice) {
 
         ws_data.push(['Total Parking / Garage:', '', 'Fixed', Math.round(garSched.totalAmount), '']);
 
-        let grandTotal = Math.round(offerPrice + mntTotal + garSched.totalAmount);
+        let totalMntAndFinFb = mnts.reduce((s, m) => s + (m.amount || 0), 0);
+        let grandTotal = Math.round(offerPrice + totalMntAndFinFb + garSched.totalAmount);
 
-        ws_data.push(['GRAND TOTAL (UNIT + MAINTENANCE + GARAGE):', '', '', grandTotal, '']);
+        ws_data.push([`GRAND TOTAL (UNIT + MAINTENANCE${mnts.some(m => m.isFinishing) ? ' + FINISHING' : ''} + GARAGE):`, '', '', grandTotal, '']);
 
     }
 
@@ -16815,7 +16836,9 @@ function exportExcelFallback(offerPrice) {
 
             ['Unit Base Price :', basePrice, '', '', ''],
 
-            ['Maintenance (8%) :', basePrice * 0.08, '', '', ''],
+            [`Maintenance (${Math.round(mntTotalPctWb * 100)}%) :`, basePrice * mntTotalPctWb, '', '', ''],
+
+            ...(finPctFb > 0 ? [[`Finishing (${Math.round(finPctFb * 100)}%) :`, basePrice * finPctFb, '', '', '']] : []),
 
             ['Increase % :', 0, '', '', ''],
 
@@ -16889,9 +16912,15 @@ function exportExcelFallback(offerPrice) {
 
         if (baseMnt.length > 0) {
 
+            let hasFinBase = baseMnt.some(m => m.isFinishing);
+            let mntPctNumBase = Math.round(mntTotalPctWb * 100);
+            let finPctNumBase = Math.round(finPctFb * 100);
+            let baseMntTitle = hasFinBase ? 'Maintenance & Finishing Schedule' : 'Maintenance Schedule';
+            let baseMntSub = hasFinBase ? `${mntPctNumBase}% Mnt + ${finPctNumBase}% Finishing` : `${mntPctNumBase}% of Base Price`;
+
             ws_data_base.push(['', '', '', '', '']);
 
-            ws_data_base.push(['Maintenance Schedule', '', '8% of Base Price', '', '']);
+            ws_data_base.push([baseMntTitle, '', baseMntSub, '', '']);
 
             ws_data_base.push(['Type', 'Description', '%', 'Amount', 'Date']);
 
@@ -16899,11 +16928,17 @@ function exportExcelFallback(offerPrice) {
 
             let mntPctSum = 0;
 
+            let baseMntCounter = 0;
+
             baseMnt.forEach(m => {
 
-                let mPct = basePrice > 0 ? (m.amount / basePrice) : 0;
+                let mPct = (m.displayPct ? parseFloat(m.displayPct) / 100 : (m.mntPct !== undefined ? m.mntPct : (basePrice > 0 ? (m.amount / basePrice) : 0)));
 
-                ws_data_base.push(['Maintenance', m.label, mPct, m.amount || 0, formatDateExport(m.date)]);
+                let typeLabel = m.isFinishing ? 'Finishing' : 'Maintenance';
+
+                let descLabel = m.isFinishing ? 'Finishing' : `Maintenance 0${++baseMntCounter}`;
+
+                ws_data_base.push([typeLabel, descLabel, mPct, m.amount || 0, formatDateExport(m.date)]);
 
                 mntSum += (m.amount || 0);
 
@@ -16911,7 +16946,7 @@ function exportExcelFallback(offerPrice) {
 
             });
 
-            ws_data_base.push(['Total Maintenance:', '', mntPctSum, mntSum, '']);
+            ws_data_base.push([hasFinBase ? 'Total Maintenance & Finishing:' : 'Total Maintenance:', '', mntPctSum, mntSum, '']);
 
         }
 
@@ -21881,7 +21916,8 @@ window.updateExecutiveDashboardVisuals = function(actualPrice, offerPreDelivPct,
     let kpiPriceEl = document.getElementById('kpi-final-price');
     let kpiGrandSub = document.getElementById('kpi-grand-sub');
     if (kpiPriceEl) kpiPriceEl.innerText = Math.round(price).toLocaleString('en-US') + ' ج.م';
-    if (kpiGrandSub) kpiGrandSub.innerText = `الإجمالي بالصيانة${garAmt > 0 ? ' والجراج' : ''}: ${grandTot.toLocaleString('en-US')} ج.م`;
+    let hasFinKpi = mnt.some(f => f.isFinishing);
+    if (kpiGrandSub) kpiGrandSub.innerText = `الإجمالي بالصيانة${hasFinKpi ? ' والتشطيب' : ''}${garAmt > 0 ? ' والجراج' : ''}: ${grandTot.toLocaleString('en-US')} ج.م`;
 
     // DP & Year 1
     let dpFlows = nonMnt.filter(f => f.isDP || (f.months || 0) <= 1);
