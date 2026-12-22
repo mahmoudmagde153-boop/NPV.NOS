@@ -130,10 +130,21 @@ window.getAllProjectsList = function() {
     return [...window.BUILTIN_PROJECT_NAMES, ...customKeys.filter(k => !window.BUILTIN_PROJECT_NAMES.includes(k))];
 };
 
+window._projectProfileCache = {};
+window._profileCacheVersion = 1;
+window.invalidateProjectProfileCache = function() {
+    window._projectProfileCache = {};
+    window._profileCacheVersion = (window._profileCacheVersion || 0) + 1;
+};
+
 window.getProjectProfile = function(proj) {
-    let base = window.BUILTIN_PROJECT_PROFILES[proj] || (window.customProjects && window.customProjects[proj]) || window.BUILTIN_PROJECT_PROFILES['ORB'];
+    let key = proj || 'ORB';
+    if (window._projectProfileCache && window._projectProfileCache[key]) {
+        return window._projectProfileCache[key];
+    }
+    let base = window.BUILTIN_PROJECT_PROFILES[key] || (window.customProjects && window.customProjects[key]) || window.BUILTIN_PROJECT_PROFILES['ORB'];
     let p = JSON.parse(JSON.stringify(base));
-    let ov = (window.projectExcelOverrides && window.projectExcelOverrides[proj]) || null;
+    let ov = (window.projectExcelOverrides && window.projectExcelOverrides[key]) || null;
     if (ov) {
         if (ov.adjustRates) p.adjustRates = Object.assign({}, p.adjustRates, ov.adjustRates);
         if (ov.periodRates) p.periodRates = Object.assign({}, ov.periodRates);
@@ -166,6 +177,8 @@ window.getProjectProfile = function(proj) {
             if (ms.delivMonth !== undefined && ms.delivMonth > 0) p.delivMonth = ms.delivMonth;
         }
     }
+    if (!window._projectProfileCache) window._projectProfileCache = {};
+    window._projectProfileCache[key] = p;
     return p;
 };
 
@@ -513,23 +526,20 @@ function addMonths(date, months) {
 
 
 
+const _EGP_CURR_FMT = (typeof Intl !== 'undefined' && Intl.NumberFormat)
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EGP', minimumFractionDigits: 0, maximumFractionDigits: 0 })
+    : null;
+const _PLAIN_NUM_FMT = (typeof Intl !== 'undefined' && Intl.NumberFormat)
+    ? new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+    : null;
+
 function formatCurr(num) {
 
     if (num === null || num === undefined || isNaN(num)) return '0 EGP';
 
     try {
 
-        return new Intl.NumberFormat('en-US', { 
-
-            style: 'currency', 
-
-            currency: 'EGP',
-
-            minimumFractionDigits: 0,
-
-            maximumFractionDigits: 0 
-
-        }).format(Math.round(num));
+        return _EGP_CURR_FMT ? _EGP_CURR_FMT.format(Math.round(num)) : ((Math.round(num) || 0).toLocaleString('en-US') + ' EGP');
 
     } catch(e) {
 
@@ -547,13 +557,7 @@ function formatNum(num) {
 
     try {
 
-        return new Intl.NumberFormat('en-US', { 
-
-            maximumFractionDigits: 0,
-
-            minimumFractionDigits: 0 
-
-        }).format(Math.round(num));
+        return _PLAIN_NUM_FMT ? _PLAIN_NUM_FMT.format(Math.round(num)) : (Math.round(num) || 0).toLocaleString('en-US');
 
     } catch(e) {
 
@@ -966,7 +970,7 @@ window.delayedCalculate = function() {
 
         }
 
-    }, 300);
+    }, 140);
 
 }
 
@@ -6188,7 +6192,6 @@ window.toggleUpgradeMode = function() {
     window.globalTableOverrides = {};
     window._lastEditedFlowId = null;
     calculate();
-    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
 };
 
 window.onUpgradeFreqChange = function() {
@@ -7454,9 +7457,22 @@ function generateFlowsTemplate(contractDateStr, years, freqMonths, isBase = fals
 
 }
 
+function _cloneFlowTemplate(tpl) {
+    if (!Array.isArray(tpl)) return [];
+    let len = tpl.length;
+    let out = new Array(len);
+    for (let i = 0; i < len; i++) {
+        let src = tpl[i];
+        let copy = Object.assign({}, src);
+        if (src.mergedIds) copy.mergedIds = src.mergedIds.slice();
+        out[i] = copy;
+    }
+    return out;
+}
+
 function calculateBaseFlows(price, template, contractDateStr) {
 
-    let flows = JSON.parse(JSON.stringify(template));
+    let flows = _cloneFlowTemplate(template);
 
     
 
@@ -7811,7 +7827,7 @@ function calculateCustomFlows(price, template, options = {}) {
 
     
 
-    let flows = JSON.parse(JSON.stringify(template));
+    let flows = _cloneFlowTemplate(template);
 
     let remAmt = price;
 
@@ -10805,9 +10821,11 @@ window.getPureOriginalBaseline = function(proj, years, freqMonths, contractDateS
 
     let baseInsts = flows.filter(f => (f.isInst || f.isMerged) && !f.isMnt);
 
+    let profCum = window.getProjectProfile ? window.getProjectProfile(proj) : null;
+    let isMinusOneCum = Boolean(profCum && profCum.instCountMinusOne && freqMonths === 3 && baseInsts.length === years * 4 - 1);
     baseInsts.forEach((f, idx) => {
 
-        f._instYear = Math.floor(idx / instsPerYear) + 1;
+        f._instYear = isMinusOneCum ? Math.min(years, Math.floor((idx + 1) / instsPerYear) + 1) : (Math.floor(idx / instsPerYear) + 1);
 
     });
 
@@ -10815,7 +10833,7 @@ window.getPureOriginalBaseline = function(proj, years, freqMonths, contractDateS
 
     let isZomra = (proj === 'Zomra');
 
-    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 51 : (isZomra ? 37 : (proj === 'Perla' ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth ? window.getProjectDelivMonth(proj) : 48;
 
     
 
@@ -10875,7 +10893,7 @@ window.getOfferCumulativeAnalysis = function(flows, years, proj) {
 
     let isZomra = (proj === 'Zomra');
 
-    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 51 : (isZomra ? 37 : (proj === 'Perla' ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth ? window.getProjectDelivMonth(proj) : 48;
 
     
 
@@ -11826,7 +11844,6 @@ window.resetMeltPayments = function() {
     });
     resetDistPresetInternal();
     calculate();
-    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
 };
 
 function recalcMeltDistribution() {
@@ -11834,7 +11851,6 @@ function recalcMeltDistribution() {
     if (!hasAnyMelt) {
         resetDistPresetInternal();
         calculate();
-        if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
         return;
     }
     if (!window.globalDistState) window.globalDistState = {};
@@ -11842,7 +11858,6 @@ function recalcMeltDistribution() {
     window.globalDistState.typedPrePct = null;
     window.globalDistState.typedPostPct = null;
     calculate();
-    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
 }
 
 function renderMeltImpactSummary(flows) {
@@ -13717,7 +13732,12 @@ function calculate() {
 
         if (baseTotPvEl) baseTotPvEl.innerText = formatCurr(basePvCache);
 
-        renderTable(baseFlows, 'base-tbody');
+        let baseRenderKey = [currentProject, basePrice, contractDateStr, baseYears, baseFreq, document.getElementById('base-inst-count')?.value || '', isFlexMode ? 1 : 0, window._profileCacheVersion || 1].join('|');
+        let baseTbodyEl = document.getElementById('base-tbody');
+        if (window._lastBaseTableKey !== baseRenderKey || !baseTbodyEl || !baseTbodyEl.children.length) {
+            renderTable(baseFlows, 'base-tbody');
+            window._lastBaseTableKey = baseRenderKey;
+        }
 
         updatePreDeliveryTracker(baseFlows, 'base-pre-delivery');
 
@@ -13983,6 +14003,7 @@ function calculate() {
         
 
         let offerPv = globalCustomFlows.filter(f => !f.isMnt).reduce((sum, f) => sum + (f.pv || 0), 0);
+        window.lastOfferPv = offerPv;
 
         
 
@@ -14292,9 +14313,7 @@ function renderTable(flows, tbodyId) {
         return;
     }
 
-    tbody.innerHTML = '';
-
-    
+    let frag = document.createDocumentFragment();
 
     let totalAmt = 0;
 
@@ -14377,7 +14396,7 @@ function renderTable(flows, tbodyId) {
 
             `;
 
-            tbody.appendChild(tr);
+            frag.appendChild(tr);
 
             totalAmt += (cf.amount || 0);
 
@@ -14407,7 +14426,7 @@ function renderTable(flows, tbodyId) {
 
             `;
 
-            tbody.appendChild(tr);
+            frag.appendChild(tr);
 
             totalAmt += (cf.amount || 0);
 
@@ -14457,7 +14476,7 @@ function renderTable(flows, tbodyId) {
 
     `;
 
-    tbody.appendChild(trTotal);
+    frag.appendChild(trTotal);
 
 
 
@@ -14502,7 +14521,7 @@ function renderTable(flows, tbodyId) {
 
         trMntHead.innerHTML = `<td colspan="5" style="font-weight:bold;">${mntHeaderTitle}</td>`;
 
-        tbody.appendChild(trMntHead);
+        frag.appendChild(trMntHead);
 
         
 
@@ -14536,7 +14555,7 @@ function renderTable(flows, tbodyId) {
 
             `;
 
-            tbody.appendChild(trM);
+            frag.appendChild(trM);
 
             mntSum += cf.amount;
 
@@ -14564,7 +14583,7 @@ function renderTable(flows, tbodyId) {
 
         `;
 
-        tbody.appendChild(trMntTotal);
+        frag.appendChild(trMntTotal);
 
     }
 
@@ -14584,7 +14603,7 @@ function renderTable(flows, tbodyId) {
 
         trGarHead.innerHTML = `<td colspan="5" style="font-weight:bold; padding: 6px 8px;">🚗 Parking / Garage Schedule (${garSched.title})</td>`;
 
-        tbody.appendChild(trGarHead);
+        frag.appendChild(trGarHead);
 
         
 
@@ -14608,7 +14627,7 @@ function renderTable(flows, tbodyId) {
 
             `;
 
-            tbody.appendChild(trG);
+            frag.appendChild(trG);
 
         });
 
@@ -14632,7 +14651,7 @@ function renderTable(flows, tbodyId) {
 
         `;
 
-        tbody.appendChild(trGarTotal);
+        frag.appendChild(trGarTotal);
 
         
 
@@ -14654,11 +14673,11 @@ function renderTable(flows, tbodyId) {
 
         trGrand.innerHTML = `
 
-            <td style="text-align:right; font-weight:bold; padding: 8px 10px; color: #ffd700;">GRAND TOTAL (OFFER + MNT + GARAGE):</td>
+            <td style="text-align:right; font-weight:bold; padding: 8px 10px; color: #ffd700;">GRAND TOTAL (OFFER + MNT${mnts.some(f => f.isFinishing) ? ' + FINISHING' : ''} + GARAGE):</td>
 
             <td></td>
 
-            <td style="font-weight:bold; color: #ffd700;">100% + Mnt + Gar</td>
+            <td style="font-weight:bold; color: #ffd700;">100% + Mnt${mnts.some(f => f.isFinishing) ? ' + Fin' : ''} + Gar</td>
 
             <td style="color:#ffffff; font-weight:bold; font-size:1.08rem;">${formatCurr(grandTotal)}</td>
 
@@ -14666,11 +14685,12 @@ function renderTable(flows, tbodyId) {
 
         `;
 
-        tbody.appendChild(trGrand);
+        frag.appendChild(trGrand);
 
     }
 
-    
+    tbody.textContent = '';
+    tbody.appendChild(frag);
 
     if (tbodyId === 'offer-tbody') {
 
@@ -20139,6 +20159,7 @@ window.applyExcelUpdaterChanges = function() {
     let chosenProj = document.getElementById('excel-updater-project')?.value || parsed.project;
     parsed.project = chosenProj;
     window.projectExcelOverrides[chosenProj] = parsed;
+    if (window.invalidateProjectProfileCache) window.invalidateProjectProfileCache();
     try {
         localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
     } catch (e) {}
@@ -20157,6 +20178,7 @@ window.resetExcelProjectOverride = function() {
     let proj = document.getElementById('excel-updater-project')?.value || currentProject;
     if (window.projectExcelOverrides && window.projectExcelOverrides[proj]) {
         delete window.projectExcelOverrides[proj];
+        if (window.invalidateProjectProfileCache) window.invalidateProjectProfileCache();
         try {
             localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
         } catch (e) {}
@@ -20792,6 +20814,7 @@ window.saveNewCustomProject = function() {
         try { localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides)); } catch (e) {}
     }
     window.customProjects[rawName] = newProf;
+    if (window.invalidateProjectProfileCache) window.invalidateProjectProfileCache();
     try {
         localStorage.setItem(window.CUSTOM_PROJECTS_KEY, JSON.stringify(window.customProjects));
     } catch (e) {}
@@ -20814,6 +20837,7 @@ window.deleteCustomProject = function(projName) {
         delete window.projectExcelOverrides[projName];
         try { localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides)); } catch (e) {}
     }
+    if (window.invalidateProjectProfileCache) window.invalidateProjectProfileCache();
     try {
         localStorage.setItem(window.CUSTOM_PROJECTS_KEY, JSON.stringify(window.customProjects));
     } catch (e) {}
@@ -20853,6 +20877,7 @@ window.importExcelOverridesJson = function(input) {
             } else {
                 window.projectExcelOverrides = Object.assign({}, window.projectExcelOverrides || {}, obj);
             }
+            if (window.invalidateProjectProfileCache) window.invalidateProjectProfileCache();
             localStorage.setItem(window.EXCEL_OVERRIDES_KEY, JSON.stringify(window.projectExcelOverrides));
             localStorage.setItem(window.CUSTOM_PROJECTS_KEY, JSON.stringify(window.customProjects));
             if (typeof window.renderProjectTabs === 'function') window.renderProjectTabs();
@@ -20959,8 +20984,10 @@ window.captureFullDealSnapshot = function(customTitle, customNotes) {
     let basePrice = parseFloat(fields['base-price']) || (typeof basePriceCache !== 'undefined' ? basePriceCache : 0) || 0;
     let finalPrice = (typeof window.lastCalculatedPrice === 'number' && !isNaN(window.lastCalculatedPrice))
         ? window.lastCalculatedPrice
-        : (parseFloat((document.getElementById('offer-total-amt')?.innerText || '').replace(/[^\d.-]/g, '')) || basePrice);
-    let totalPv = parseFloat((document.getElementById('offer-total-pv')?.innerText || '').replace(/[^\d.-]/g, '')) || 0;
+        : (parseFloat((document.getElementById('offer-total-amt')?.textContent || '').replace(/[^\d.-]/g, '')) || basePrice);
+    let totalPv = (typeof window.lastOfferPv === 'number' && !isNaN(window.lastOfferPv))
+        ? window.lastOfferPv
+        : (parseFloat((document.getElementById('offer-total-pv')?.textContent || '').replace(/[^\d.-]/g, '')) || 0);
     let durationYears = parseInt(fields['duration-years']) || 8;
     let freqVal = String(fields['payment-frequency'] || '4');
     let freqMonths = (freqVal === '1') ? 12 : ((freqVal === '2') ? 6 : 3);
@@ -20987,14 +21014,14 @@ window.captureFullDealSnapshot = function(customTitle, customNotes) {
     let avgInstAmt = instCount > 0 ? (instFlows.reduce((s, f) => s + (f.amount || 0), 0) / instCount) : 0;
     let monthlyAvgEq = (instCount > 0 && freqMonths > 0) ? (instFlows.reduce((s, f) => s + (f.amount || 0), 0) / (instCount * freqMonths)) : 0;
 
-    let delivMonth = (proj === 'Sky Ridge') ? 6 : ((proj === 'ORB') ? 51 : ((proj === 'Zomra') ? 37 : ((proj === 'Perla') ? 51 : 48)));
+    let delivMonth = window.getProjectDelivMonth ? window.getProjectDelivMonth(proj) : 48;
     let preDelivAmt = nonMnt.filter(f => (f.months || 0) <= delivMonth).reduce((s, f) => s + (f.amount || 0), 0);
     let preDelivPct = (typeof window.lastOfferPreDelivPct === 'number') ? window.lastOfferPreDelivPct : (finalPrice > 0 ? (preDelivAmt / finalPrice * 100) : 0);
 
     let maintenanceAmt = mntFlows.reduce((s, f) => s + (f.amount || 0), 0);
     let garageEl = document.getElementById('offer-total-garage');
     let garageWrap = document.getElementById('offer-garage-summary-item');
-    let garageAmt = (garageEl && garageWrap && garageWrap.style.display !== 'none') ? (parseFloat(garageEl.innerText.replace(/[^\d.-]/g, '')) || 0) : 0;
+    let garageAmt = (garageEl && garageWrap && garageWrap.style.display !== 'none') ? (parseFloat((garageEl.textContent || '').replace(/[^\d.-]/g, '')) || 0) : 0;
     let grandTotal = finalPrice + maintenanceAmt + garageAmt;
 
     // Year-by-year collection breakdown matching annual table logic
@@ -21016,7 +21043,7 @@ window.captureFullDealSnapshot = function(customTitle, customNotes) {
 
     let diffAmount = finalPrice - basePrice;
     let diffPct = basePrice > 0 ? (diffAmount / basePrice * 100) : 0;
-    let approvalText = (document.getElementById('approval-badge-container')?.innerText || '').trim().split('\n')[0] || (state.globals.isManuallyDisapproved ? 'غير موافق عليه' : 'موافق عليه');
+    let approvalText = (document.getElementById('approval-badge-container')?.textContent || '').trim().split('\n')[0] || (state.globals.isManuallyDisapproved ? 'غير موافق عليه' : 'موافق عليه');
     let isApproved = !state.globals.isManuallyDisapproved && !approvalText.includes('مرفوض') && !approvalText.includes('غير موافق') && !approvalText.includes('Disapproved');
 
     let clientName = (fields['client-name'] || '').trim();
