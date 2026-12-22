@@ -16391,7 +16391,7 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
             if (isFirst) r.getCell(4).value = grp.name;
 
-            let excelItemLabel = window.formatPdfPaymentLabel(item, iIdx + 1);
+            let excelItemLabel = window.formatPdfPaymentLabel(item, itemCounter);
             r.getCell(6).value = excelItemLabel;
 
             r.getCell(7).value = exactRatio;
@@ -16448,6 +16448,26 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
     let hasFinishing = mnts.some(m => m.isFinishing);
 
+    // Clear stale template maintenance rows before populating
+    for (let mr = totalRowIdx + 5; mr <= totalRowIdx + 7; mr++) {
+        let mClear = ws.getRow(mr);
+        [4, 5, 6, 7, 8, 9].forEach(c => { mClear.getCell(c).value = null; });
+        mClear.hidden = false;
+    }
+
+    if (mnts.length === 0) {
+        // Hide entire maintenance section cleanly (e.g. Upgrade & Downgrade without maintenance)
+        for (let hr = totalRowIdx + 2; hr <= totalRowIdx + 8; hr++) {
+            ws.getRow(hr).hidden = true;
+        }
+        return;
+    }
+
+    for (let hr = totalRowIdx + 2; hr <= totalRowIdx + 4; hr++) {
+        ws.getRow(hr).hidden = false;
+    }
+    ws.getRow(totalRowIdx + 8).hidden = false;
+
     if (hasFinishing) {
 
         try { ws.getCell('D' + (totalRowIdx + 2)).value = 'Maintenance & Finishing'; } catch(e){}
@@ -16460,11 +16480,11 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
         let mAmt = Math.round(m.amount || 0);
 
-        let mntPct = (m.displayPct ? parseFloat(m.displayPct) / 100 : (m.mntPct || (offerPrice > 0 ? (mAmt / offerPrice) : 0.05)));
+        let mntPct = (m.displayPct ? parseFloat(m.displayPct) / 100 : (m.mntPct !== undefined ? m.mntPct : (basePrice > 0 ? (mAmt / basePrice) : 0.05)));
 
         let r = ws.getRow(mntRowIdx++);
 
-        
+        r.hidden = false;
 
         [4, 5, 6, 7].forEach(c => {
 
@@ -16506,7 +16526,9 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
     });
 
-
+    for (let mr = mntRowIdx; mr <= totalRowIdx + 7; mr++) {
+        ws.getRow(mr).hidden = true;
+    }
 
     let rTot = ws.getRow(totalRowIdx + 8);
 
@@ -16548,39 +16570,51 @@ async function exportExcel() {
 
         if (window.ExcelJS && typeof EMBEDDED_EXCEL_TEMPLATE_B64 !== 'undefined') {
 
-            const bin = atob(EMBEDDED_EXCEL_TEMPLATE_B64);
+            try {
 
-            const bytes = new Uint8Array(bin.length);
+                const bin = atob(EMBEDDED_EXCEL_TEMPLATE_B64);
 
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const bytes = new Uint8Array(bin.length);
 
-
-
-            const workbook = new ExcelJS.Workbook();
-
-            await workbook.xlsx.load(bytes.buffer);
-
-            await populateTemplateWorkbook(workbook, offerPrice);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
 
 
 
-            const outBuffer = await workbook.xlsx.writeBuffer();
+                const workbook = new ExcelJS.Workbook();
 
-            const blob = new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                await workbook.xlsx.load(bytes.buffer);
 
-            const url = window.URL.createObjectURL(blob);
+                await populateTemplateWorkbook(workbook, offerPrice);
 
-            const a = document.createElement('a');
 
-            a.href = url;
 
-            a.download = 'Payment_Plan_' + currentProject + '.xlsx';
+                const outBuffer = await workbook.xlsx.writeBuffer();
 
-            a.click();
+                const blob = new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 
-            window.URL.revokeObjectURL(url);
+                const url = window.URL.createObjectURL(blob);
 
-            return;
+                const a = document.createElement('a');
+
+                a.href = url;
+
+                a.download = 'Payment_Plan_' + String(currentProject || 'Plan').replace(/\s+/g, '_') + '.xlsx';
+
+                document.body.appendChild(a);
+
+                a.click();
+
+                document.body.removeChild(a);
+
+                setTimeout(() => window.URL.revokeObjectURL(url), 1500);
+
+                return;
+
+            } catch (tplErr) {
+
+                console.warn('ExcelJS template export failed, falling back to SheetJS:', tplErr);
+
+            }
 
         }
 
@@ -16820,6 +16854,7 @@ function exportExcelFallback(offerPrice) {
 
     if (isComparing && globalBaseFlows && globalBaseFlows.length > 0) {
 
+        let benchmarks = (typeof getProjectBenchmarks === 'function') ? getProjectBenchmarks() : {};
         let basePrePct = benchmarks['8y'] ? benchmarks['8y'].pct : (currentProject === 'Zomra' ? 46.88 : 53.55);
 
         let ws_data_base = [
