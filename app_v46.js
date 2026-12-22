@@ -9157,6 +9157,16 @@ function calculateCustomFlows(price, template, options = {}) {
 
             actualPostPct = remPct;
 
+        } else if (hasMeltActive && (distMode === 'melt' || distMode === 'auto') && typeof window.computeLiveMeltSplit === 'function') {
+
+            let liveMelt = window.computeLiveMeltSplit(remPct, nPre, nPost, profDyn, _durY);
+
+            actualPrePct = liveMelt.prePct;
+
+            actualPostPct = liveMelt.postPct;
+
+            distMode = 'melt';
+
         } else if (distMode === 'custom' && typedPre !== null && !isNaN(typedPre)) {
 
             actualPrePct = Math.max(0, Math.min(remPct, typedPre));
@@ -9564,11 +9574,15 @@ function calculateCustomFlows(price, template, options = {}) {
         // Respect active Melt pre/post distribution when Melt is combined with Fixed + Annual Balloon
         let preInstList = allInstFlows.filter(f => f.months <= delivMonth);
         let postInstList = allInstFlows.filter(f => f.months > delivMonth);
-        let useMeltSplit = hasMeltActive && window.globalDistState && window.globalDistState.mode === 'custom'
+        let useLiveMelt = hasMeltActive && (distMode === 'melt' || distMode === 'auto') && typeof window.computeLiveMeltSplit === 'function' && preInstList.length > 0 && postInstList.length > 0;
+        let useCustomDist = !useLiveMelt && hasMeltActive && window.globalDistState && window.globalDistState.mode === 'custom'
             && window.globalDistState.typedPrePct !== null && window.globalDistState.typedPostPct !== null
             && preInstList.length > 0 && postInstList.length > 0;
-        let preEachPct = useMeltSplit ? ((window.globalDistState.typedPrePct / 100.0) / preInstList.length) : stdRemInstPct;
-        let postEachPct = useMeltSplit ? ((window.globalDistState.typedPostPct / 100.0) / postInstList.length) : stdRemInstPct;
+        let liveMeltSplit = useLiveMelt ? window.computeLiveMeltSplit(remPct, preInstList.length, postInstList.length, profDyn, durYears) : null;
+        let preEachPct = useLiveMelt ? ((liveMeltSplit.prePct / 100.0) / preInstList.length)
+            : (useCustomDist ? ((window.globalDistState.typedPrePct / 100.0) / preInstList.length) : stdRemInstPct);
+        let postEachPct = useLiveMelt ? ((liveMeltSplit.postPct / 100.0) / postInstList.length)
+            : (useCustomDist ? ((window.globalDistState.typedPostPct / 100.0) / postInstList.length) : stdRemInstPct);
 
         for (let y = 1; y <= durYears; y++) {
             let msInYear = standaloneMsFlows.filter(f => getMsYear(f) === y);
@@ -10586,9 +10600,9 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         if (diffCents !== 0) {
 
-            // First Priority for absorbing small rounding diffs: Delivery flow (if not explicitly locked by user)
+            // First Priority for absorbing small rounding diffs: Delivery+Installment MERGED flow (never mutate standalone fixed-% Delivery!)
 
-            let delivFlow = activeNonMnt.find(f => (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery'))) && !f.isFixedOverride);
+            let delivFlow = activeNonMnt.find(f => f.isMerged && (f.id === 'deliv' || (f.mergedIds && f.mergedIds.includes('deliv')) || (f.label && f.label.includes('Delivery'))) && !f.isFixedOverride && !f._isTargetDeliv);
 
             
 
@@ -10610,7 +10624,9 @@ function applyPerfectPercentages(flows, totalAmt) {
 
                 if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => f._isTargetMilestone || f._isTargetDeliv);
 
-                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => !f.isDP && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon));
+                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => (f.isInst || f.isMerged) && !f._isZeroShifted);
+
+                if (adjustable.length === 0) adjustable = activeNonMnt.filter(f => !f.isDP);
 
                 if (adjustable.length === 0) adjustable = activeNonMnt;
 
@@ -10668,7 +10684,10 @@ function applyPerfectPercentages(flows, totalAmt) {
 
         if (finalGap !== 0 && activeNonMnt.length > 0) {
 
-            let lastActive = activeNonMnt.filter(f => (f.isInst || f.isMerged) && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon)).pop() || activeNonMnt[activeNonMnt.length - 1];
+            let lastActive = activeNonMnt.filter(f => (f.isInst || f.isMerged) && ((!f._isFixedInst && !f.isFixedOverride) || f._isYearEndBalloon)).pop()
+                || activeNonMnt.filter(f => f._isTargetMilestone || f._isTargetDeliv).pop()
+                || activeNonMnt.filter(f => (f.isInst || f.isMerged) && !f._isZeroShifted).pop()
+                || activeNonMnt[activeNonMnt.length - 1];
 
             lastActive._cents = Math.round(parseFloat(lastActive.displayPct) * 100) + finalGap;
 
@@ -11543,6 +11562,17 @@ function updateDistUI(distInfo) {
 
             indicator.style.color = 'var(--text-muted)';
 
+        } else if (mode === 'melt') {
+
+            let hasPreMelt = window.meltState && Object.values(window.meltState).some(s => (typeof s === 'string' ? s : (s && s.target)) === 'pre');
+            if (hasPreMelt) {
+                indicator.innerText = `الوضع: تسييح الدفعات على ما قبل الاستلام (قبل: ${actualPrePct.toFixed(2)}% | بعد: ${actualPostPct.toFixed(2)}%)`;
+                indicator.style.color = 'var(--accent-blue)';
+            } else {
+                indicator.innerText = `الوضع: تسييح الدفعات بالتساوي على جميع الأقساط (قبل: ${actualPrePct.toFixed(2)}% | بعد: ${actualPostPct.toFixed(2)}%)`;
+                indicator.style.color = 'var(--gold)';
+            }
+
         } else if (mode === 'custom') {
 
             indicator.innerText = `الوضع: مخصص يدوي (قبل: ${actualPrePct.toFixed(2)}% | بعد: ${actualPostPct.toFixed(2)}%)`;
@@ -11566,6 +11596,53 @@ function updateDistUI(distInfo) {
 // --- Melt Milestone Payments Functions ---
 
 window.meltState = window.meltState || {};
+
+window.computeLiveMeltSplit = function(remPct, nPre, nPost, profDyn, years) {
+    let meltedPrePct = 0;
+    let meltedAllPct = 0;
+    let yrs = parseInt(years) || parseInt(document.getElementById('duration-years')?.value) || 8;
+    let prof = profDyn || (window.getProjectProfile ? window.getProjectProfile(currentProject) : null);
+
+    let getDefaultMilestonePct = (id) => {
+        if (prof) {
+            if (id === 'dp1') return (prof.dp1Pct || 0) * 100;
+            if (id === 'dp2') return prof.hasDp2 ? (prof.dp2Pct || 0) * 100 : 0;
+            if (id === 'addl') return prof.hasAddl ? (prof.addlPct || 0) * 100 : 0;
+            if (id === 'deliv') return (yrs >= 3 && (prof.delivPct || 0) > 0) ? (prof.delivPct || 0) * 100 : 0;
+            if (Array.isArray(prof.customBoxes)) {
+                let box = prof.customBoxes.find((b, i) => (b.id || ('cp_box_' + i)) === id);
+                if (box && (box.val || 0) > 0) {
+                    return box.type === 'amt' && basePriceCache > 0 ? (box.val / basePriceCache) * 100 : parseFloat(box.val) || 0;
+                }
+            }
+        }
+        if (id === 'dp1') return (currentProject === 'Sky Ridge') ? 10.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
+        if (id === 'dp2') return (currentProject === 'Sky Ridge') ? 0.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
+        if (id === 'addl') return 5.0;
+        if (id === 'deliv') return (currentProject === 'Zomra' && yrs >= 3) ? 5.0 : 0.0;
+        return 0.0;
+    };
+
+    if (window.meltState) {
+        for (let [mId, scopeRaw] of Object.entries(window.meltState)) {
+            let scope = (typeof scopeRaw === 'string') ? scopeRaw : (scopeRaw && scopeRaw.target ? scopeRaw.target : 'all');
+            let defVal = getDefaultMilestonePct(mId);
+            if (scope === 'pre') meltedPrePct += defVal;
+            else if (scope === 'all') meltedAllPct += defVal;
+        }
+    }
+
+    let nTotal = nPre + nPost;
+    if (nTotal === 0) return { prePct: 0, postPct: 0, meltedPrePct, meltedAllPct };
+    if (nPost === 0) return { prePct: remPct, postPct: 0, meltedPrePct, meltedAllPct };
+    if (nPre === 0) return { prePct: 0, postPct: remPct, meltedPrePct, meltedAllPct };
+
+    let effMeltedPre = Math.min(remPct, meltedPrePct);
+    let evenPool = Math.max(0, remPct - effMeltedPre);
+    let prePct = evenPool * (nPre / nTotal) + effMeltedPre;
+    let postPct = evenPool * (nPost / nTotal);
+    return { prePct, postPct, meltedPrePct, meltedAllPct };
+};
 
 
 
@@ -11631,7 +11708,13 @@ function getMilestoneDefs() {
 function renderMeltControls() {
     let container = document.getElementById('melt-controls-container');
     if (!container) return;
-    
+
+    let years = parseInt(document.getElementById('duration-years')?.value) || 8;
+    let renderKey = currentProject + '|' + years + '|' + JSON.stringify(window.meltState || {});
+    if (container.dataset.meltRenderKey === renderKey && container.children.length > 0) {
+        return;
+    }
+
     let milestones = getMilestoneDefs();
     let html = '';
     
@@ -11678,6 +11761,7 @@ function renderMeltControls() {
     });
     
     container.innerHTML = html;
+    container.dataset.meltRenderKey = renderKey;
 }
 
 window.applyMelt = function(milestoneId, targetScope) {
@@ -11742,88 +11826,23 @@ window.resetMeltPayments = function() {
     });
     resetDistPresetInternal();
     calculate();
+    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
 };
 
 function recalcMeltDistribution() {
-    let years = parseInt(document.getElementById('duration-years')?.value) || 8;
-    let freqMonths = window.getFreqMonths('payment-frequency');
-    let delivMonth = window.getProjectDelivMonth(currentProject);
-    
-    let tpl = generateFlowsTemplate(formatDate(new Date()), years, freqMonths, true);
-    let dynamicInsts = tpl.filter(f => (f.isInst || f.isMerged));
-    let nPre = dynamicInsts.filter(f => f.months <= delivMonth).length;
-    let nPost = dynamicInsts.filter(f => f.months > delivMonth).length;
-    let nTotal = nPre + nPost;
-    
-    let profR = window.getProjectProfile ? window.getProjectProfile(currentProject) : null;
-    let hasDelivR = tpl.some(t => t.id === 'deliv' || (t.mergedIds && t.mergedIds.includes('deliv')));
-    let standardMilestonesPct = profR
-        ? ((profR.dp1Pct || 0) + (profR.hasDp2 ? (profR.dp2Pct || 0) : 0) + (profR.hasAddl ? (profR.addlPct || 0) : 0) + (hasDelivR ? (profR.delivPct || 0) : 0)) * 100
-        : ((currentProject === 'Zomra') ? (years >= 3 ? 15.0 : 10.0) : 10.0);
-    let standardBaselinePool = 100.0 - standardMilestonesPct;
-    let basePrePct = nTotal > 0 ? standardBaselinePool * (nPre / nTotal) : 0;
-    let basePostPct = nTotal > 0 ? standardBaselinePool * (nPost / nTotal) : 0;
-    
-    let getDefMilestonePct = (id) => {
-        let el = document.getElementById(id + '-val');
-        let tp = document.getElementById(id + '-type');
-        if (el && el.value.trim() !== '') {
-            let v = parseFloat(el.value);
-            if (!isNaN(v) && (v > 0 || !(window.meltState && window.meltState[id]))) {
-                if (tp && tp.value === 'amt' && basePriceCache > 0) return (v / basePriceCache) * 100.0;
-                return v;
-            }
-        }
-        if (profR) {
-            if (id === 'dp1') return (profR.dp1Pct || 0) * 100;
-            if (id === 'dp2') return profR.hasDp2 ? (profR.dp2Pct || 0) * 100 : 0;
-            if (id === 'addl') return profR.hasAddl ? (profR.addlPct || 0) * 100 : 0;
-            if (id === 'deliv') return (years >= 3 && (profR.delivPct || 0) > 0) ? profR.delivPct * 100 : 0;
-        }
-        if (id === 'dp1') return (currentProject === 'Sky Ridge') ? 10.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
-        if (id === 'dp2') return (currentProject === 'Sky Ridge') ? 0.0 : ((currentProject === 'Zomra') ? 2.5 : 5.0);
-        if (id === 'addl') return 5.0;
-        if (id === 'deliv') return (currentProject === 'Zomra' && years >= 3) ? 5.0 : 0.0;
-        return 0.0;
-    };
-    
-    let meltedPrePct = 0;
-    let meltedAllPct = 0;
-    let hasAnyMelt = false;
-    
-    if (window.meltState) {
-        for (let [mId, scopeRaw] of Object.entries(window.meltState)) {
-            let scope = (typeof scopeRaw === 'string') ? scopeRaw : (scopeRaw && scopeRaw.target ? scopeRaw.target : 'all');
-            let defVal = getDefMilestonePct(mId);
-            hasAnyMelt = true;
-            if (scope === 'pre') {
-                meltedPrePct += defVal;
-            } else if (scope === 'all') {
-                meltedAllPct += defVal;
-            }
-        }
-    }
-    
+    let hasAnyMelt = Boolean(window.meltState && Object.keys(window.meltState).length > 0);
     if (!hasAnyMelt) {
         resetDistPresetInternal();
         calculate();
+        if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
         return;
     }
-    
-    let targetPrePct = basePrePct + meltedPrePct + (nTotal > 0 ? meltedAllPct * (nPre / nTotal) : 0);
-    let targetPostPct = basePostPct + (nTotal > 0 ? meltedAllPct * (nPost / nTotal) : 0);
-    
     if (!window.globalDistState) window.globalDistState = {};
-    window.globalDistState.mode = 'custom';
-    window.globalDistState.typedPrePct = targetPrePct;
-    window.globalDistState.typedPostPct = targetPostPct;
-    
-    let preInput = document.getElementById('pre-deliv-inst-pct');
-    let postInput = document.getElementById('post-deliv-inst-pct');
-    if (preInput) preInput.value = targetPrePct.toFixed(4);
-    if (postInput) postInput.value = targetPostPct.toFixed(4);
-    
+    window.globalDistState.mode = 'melt';
+    window.globalDistState.typedPrePct = null;
+    window.globalDistState.typedPostPct = null;
     calculate();
+    if (typeof window.recordDealHistoryStep === 'function') window.recordDealHistoryStep();
 }
 
 function renderMeltImpactSummary(flows) {
@@ -11841,10 +11860,12 @@ function renderMeltImpactSummary(flows) {
     let preInsts = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f.months <= delivMonth);
     let postInsts = (flows || []).filter(f => (f.isInst || f.isMerged) && !f.isMnt && f.months > delivMonth);
     
-    let preAmt = preInsts.length > 0 ? (preInsts[0]._instPortionAmt || preInsts[0].amount) : 0;
-    let postAmt = postInsts.length > 0 ? (postInsts[0]._instPortionAmt || postInsts[0].amount) : 0;
-    let prePct = preInsts.length > 0 ? (preInsts[0].displayPct || (preInsts[0].exactPct * 100).toFixed(2)) : '0.00';
-    let postPct = postInsts.length > 0 ? (postInsts[0].displayPct || (postInsts[0].exactPct * 100).toFixed(2)) : '0.00';
+    let samplePre = preInsts.find(f => !f._isZeroShifted && !f.isMerged) || preInsts[0];
+    let samplePost = postInsts.find(f => !f._isZeroShifted && !f.isMerged) || postInsts[0];
+    let preAmt = samplePre ? (samplePre._instPortionAmt !== undefined ? samplePre._instPortionAmt : samplePre.amount) : 0;
+    let postAmt = samplePost ? (samplePost._instPortionAmt !== undefined ? samplePost._instPortionAmt : samplePost.amount) : 0;
+    let prePct = samplePre ? (samplePre.displayPct || (samplePre.exactPct * 100).toFixed(2)) : '0.00';
+    let postPct = samplePost ? (samplePost.displayPct || (samplePost.exactPct * 100).toFixed(2)) : '0.00';
     
     let listItems = [];
     let milestoneDefs = getMilestoneDefs();
@@ -16355,7 +16376,13 @@ async function populateTemplateWorkbook(workbook, offerPrice) {
 
             let itemAmt = Math.round(item.amount || 0);
 
-            let exactRatio = (!item || item._isZeroShifted || !item.amount || item.amount <= 0) ? 0.0 : (offerPrice > 0 ? (itemAmt / offerPrice) : 0.0);
+            let exactRatio = (!item || (item._isZeroShifted && !item.isMerged) || !item.amount || item.amount <= 0)
+                ? 0.0
+                : ((item._cents !== undefined)
+                    ? (item._cents / 10000.0)
+                    : ((item._pctVal !== undefined && item._pctVal !== null)
+                        ? (item._pctVal / 100.0)
+                        : (item.displayPct ? (parseFloat(item.displayPct) / 100.0) : (offerPrice > 0 ? (itemAmt / offerPrice) : 0.0))));
 
             
 
@@ -16919,7 +16946,13 @@ function exportExcelFallback(offerPrice) {
 
             let baseAmt = Math.round(f.amount || 0);
 
-            let itemPct = basePrice > 0 ? (baseAmt / basePrice) : 0;
+            let itemPct = (!f || (f._isZeroShifted && !f.isMerged) || !f.amount || f.amount <= 0)
+                ? 0.0
+                : ((f._cents !== undefined)
+                    ? (f._cents / 10000.0)
+                    : ((f._pctVal !== undefined && f._pctVal !== null)
+                        ? (f._pctVal / 100.0)
+                        : (f.displayPct ? (parseFloat(f.displayPct) / 100.0) : (basePrice > 0 ? (baseAmt / basePrice) : 0.0))));
 
             ws_data_base.push([
 
@@ -17387,7 +17420,7 @@ window.formatFlowsToExcelRows = function(flows, offerPrice) {
             exactPct = f.scenarioPct * 100;
         } else if (!f.isMerged && f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash && !f._isYearEndBalloon) {
             exactPct = f._exactFixedPct;
-        } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
+        } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && !f._isTargetMilestone && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
             exactPct = f.defaultPct * 100;
         } else if (price > 0 && f.amount > 0) {
             let ratioPct = (f.amount / price) * 100;
@@ -17419,8 +17452,10 @@ window.formatFlowsToExcelRows = function(flows, offerPrice) {
     let diff = 1.0 - sumCheck;
     if (Math.abs(diff) > 1e-9 && Math.abs(diff) < 1e-4) {
         for (let i = totalTemplateRows - 1; i >= 0; i--) {
+            let gItem = grid[i];
+            let isInstSlot = gItem && (gItem.isInst || gItem.isMerged);
             let isMilestoneRow = (i === 0 || (i === 1 && !isSky) || (isZomra && i === 3));
-            if (!isMilestoneRow && excelRows[i] !== '0%') {
+            if (isInstSlot && !isMilestoneRow && excelRows[i] !== '0%') {
                 let curVal = parseFloat(excelRows[i].replace('%', ''));
                 let adjVal = curVal + (diff * 100.0);
                 let s = adjVal.toFixed(8).replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.00+$/, '');
@@ -17461,7 +17496,7 @@ window.getExcelPercentagesText = function(isRawActiveOnly = false) {
                 exactPct = f.scenarioPct * 100;
             } else if (f._exactFixedPct !== undefined && f._exactFixedPct !== null && !f._isFixedCash && !f._isYearEndBalloon) {
                 exactPct = f._exactFixedPct;
-            } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
+            } else if (!f.isInst && !f.isMerged && !f._isTargetDeliv && !f._isTargetMilestone && f.defaultPct !== undefined && f.defaultPct !== null && !f._isFixedCash && !f._exactFixedVal) {
                 exactPct = f.defaultPct * 100;
             } else {
                 let amt = Math.round(f.amount || 0);
